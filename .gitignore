@@ -1,0 +1,60 @@
+# ── Dépendances ──────────────────────────────
+node_modules/
+
+# ── Build ────────────────────────────────────
+dist/
+*.tsbuildinfo
+
+# ── Variables d'environnement (secrets) ─────
+.env
+.env.*
+!.env.example
+*.local
+
+# ── Logs ─────────────────────────────────────
+*.log
+npm-debug.log*
+firebase-debug.log*
+firestore-debug.log
+ui-debug.log
+
+# ── Firebase ─────────────────────────────────
+.firebase/
+.firebaserc.local
+# Clés de compte de service (ne jamais commiter)
+*-adminsdk-*.json
+serviceAccountKey.json
+
+# ── Android (artefacts de build) ─────────────
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/captures/
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/app/src/main/res/xml/config.xml
+android/capacitor-cordova-android-plugins/
+*.apk
+*.aab
+
+# ── Signature Android (CRITIQUE) ─────────────
+*.jks
+*.keystore
+keystore.properties
+
+# ── Éditeurs / IDE ───────────────────────────
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.suo
+
+# ── Système ──────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── Tests / coverage ─────────────────────────
+coverage/
