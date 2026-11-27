@@ -40,39 +40,37 @@ Les recherches publiées, notifications et comptes d’agents vérifiés sont pr
 
 Ce modèle décrit les entités et leurs relations. Il est conceptuel : Firestore est une base NoSQL, donc les collections et documents devront être organisés selon les écrans et requêtes du MVP. Les identifiants de documents Firestore servent d’identifiants. Les règles de sécurité Firestore doivent limiter chaque action au propriétaire concerné et protéger les données personnelles.
 
-### `users/{userId}`
+categories/{categorieId}              ('maison', 'terrain', 'voiture')
+  libelle, actif, ordre
 
-- `name` : nom affiché
-- `email` : email, facultatif si l’utilisateur s’inscrit par téléphone
-- `phone` : téléphone, facultatif si l’utilisateur s’inscrit par email
-- `photoUrl` : URL de la photo de profil, facultative
-- `createdAt`, `updatedAt`
+utilisateurs/{uid}                    (uid = id Firebase Auth)
+  nom, telephone, urlPhoto?, creeLe, modifieLe
+y
+utilisateurs/{uid}/favoris/{annonceId}
+  annonceId, creeLe,
+  titre, urlMiniature, prix, devise   (copies pour l'affichage rapide)
 
-L’authentification et les secrets de connexion sont gérés par Firebase Authentication. Aucun mot de passe n’est enregistré dans le profil Firestore.
+annonces/{annonceId}
+  proprietaireId
+  titre, description
+  categorieId                         (référence à categories)
+  typeTransaction: 'vente' | 'location'
+  prix: number, devise: 'MGA'
+  periodicite: 'heure' | 'jour' | 'semaine' | 'mois'   (absent pour une vente)
+  localisation: { ville: 'antananarivo', quartier?: string }
+  photos: [{ cheminStorage, url, ordre }]               (3 à 5)
+  statut: 'publiee' | 'louee' | 'vendue' | 'supprimee'
+  creeLe, modifieLe, publieLe
 
-### `categories/{categoryId}`
-
-- `label` : libellé (par exemple maison, terrain, voiture)
-- `active` : catégorie disponible ou non
-
-### `listings/{listingId}`
-
-- `title`, `description`
-- `categoryId`, `ownerId`
-- `transactionType` : `sale` ou `rent`
-- `price` : nombre positif
-- `currency` : devise explicite
-- `period` : `hour`, `day`, `week` ou `month` pour une location ; absent pour une vente
-- `location.city` : ville (obligatoire pour le MVP)
-- `location.district` : quartier, facultatif
-- `status` : `draft`, `published`, `rented`, `sold` ou `deleted`
-- `createdAt`, `updatedAt`, `publishedAt`
+signalements/{annonceId}_{uid}
+  annonceId, signaleurId, motif,
+  statut: 'en_attente' | 'traite' | 'rejete', creeLe
 
 Une annonce en location doit avoir une période ; une annonce en vente ne doit pas en avoir. Seul son propriétaire peut la modifier ou la supprimer. Les changements de statut autorisés sont : brouillon vers publiée ; publiée vers louée/vendue ou supprimée ; une annonce louée ou vendue peut être republiée par son propriétaire après mise à jour. Une annonce supprimée est masquée des listes publiques.
 
 ### Photos d’annonce
 
-Les fichiers sont enregistrés dans Firebase Storage, sous un chemin associé à l’annonce. Chaque photo est décrite par un objet dans `listings/{listingId}.photos` :
+Les fichiers sont enregistrés dans Firebase Storage, sous un chemin associé à l’annonce. Chaque photo est décrite par un objet dans `annonces/{annonceId}.photos` :
 
 - `storagePath` : chemin du fichier dans Storage
 - `url` : URL de téléchargement, si nécessaire à l’affichage
@@ -82,15 +80,15 @@ Une annonce du MVP contient de 3 à 5 photos. La suppression d’une photo ou d�
 
 ### Favoris
 
-Collection conceptuelle `favorites` contenant `userId`, `listingId` et `createdAt`. Le couple `(userId, listingId)` est unique : un utilisateur ne peut enregistrer qu’une fois la même annonce. En pratique, un identifiant déterministe construit à partir de ces deux identifiants peut garantir cette unicité dans Firestore.
+Collection conceptuelle `favorites` contenant `userId`, `annonceId` et `createdAt`. Le couple `(userId, annonceId)` est unique : un utilisateur ne peut enregistrer qu’une fois la même annonce. En pratique, un identifiant déterministe construit à partir de ces deux identifiants peut garantir cette unicité dans Firestore.
 
 ### Signalements
 
-Collection `reports` contenant `listingId`, `reporterId`, `reason`, `createdAt` et `status` (`pending`, `reviewed`, `dismissed`). Un utilisateur ne peut signaler qu’une annonce publiée ; les signalements sont visibles uniquement par les personnes autorisées à les traiter.
+Collection `reports` contenant `annonceId`, `reporterId`, `reason`, `createdAt` et `status` (`pending`, `reviewed`, `dismissed`). Un utilisateur ne peut signaler qu’une annonce publiée ; les signalements sont visibles uniquement par les personnes autorisées à les traiter.
 
 ### Historique des statuts (facultatif pour le MVP)
 
-Si un historique est nécessaire, enregistrer chaque changement dans une sous-collection `listings/{listingId}/statusHistory` avec `status` et `createdAt`. Le champ `status` du document annonce reste la source de vérité pour son état courant.
+Si un historique est nécessaire, enregistrer chaque changement dans une sous-collection `annonces/{annonceId}/statusHistory` avec `status` et `createdAt`. Le champ `status` du document annonce reste la source de vérité pour son état courant.
 
 ## Hors périmètre du MVP
 
