@@ -1,8 +1,94 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if false;
+
+    function connecte() {
+      return request.auth != null;
+    }
+    function estUtilisateur(uid) {
+      return connecte() && request.auth.uid == uid;
+    }
+    // getAfter : lit l'état APRÈS le batch, donc fonctionne quand
+    // l'annonce et son historique/photos sont créés ensemble
+    function proprioAnnonce(annonceId) {
+      return estUtilisateur(
+        getAfter(/databases/$(database)/documents/annonces/$(annonceId)).data.proprietaireId
+      );
+    }
+    // miniature facultative, taille limitée (en caractères)
+    function miniatureValide(data) {
+      return !('miniature' in data)
+        || (data.miniature is string && data.miniature.size() < 60000);
+    }
+
+    // ── Catégories : lecture publique, écriture via la console seulement
+    match /categories/{categorieId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // ── Utilisateurs : profil lisible par les utilisateurs connectés
+    match /utilisateurs/{uid} {
+      allow read: if connecte();
+      allow write: if estUtilisateur(uid);
+
+      // Favoris : privés
+      match /favoris/{annonceId} {
+        allow read, write: if estUtilisateur(uid);
+      }
+
+      // Notifications : le propriétaire lit et supprime,
+      // tout utilisateur connecté peut en créer une (signalement)
+      match /notifications/{notifId} {
+        allow read, delete: if estUtilisateur(uid);
+        allow create: if connecte()
+          && request.resource.data.type == 'annonce_signalee';
+        allow update: if false;
+      }
+    }
+
+    // ── Annonces
+    match /annonces/{annonceId} {
+      allow read: if resource.data.statut != 'supprime'
+                  || estUtilisateur(resource.data.proprietaireId);
+
+      allow create: if connecte()
+        && request.resource.data.proprietaireId == request.auth.uid
+        && request.resource.data.statut == 'publie'
+        && request.resource.data.prix is int
+        && request.resource.data.prix > 0
+        && miniatureValide(request.resource.data);
+
+      allow update: if estUtilisateur(resource.data.proprietaireId)
+        && request.resource.data.proprietaireId == resource.data.proprietaireId
+        && miniatureValide(request.resource.data);
+
+      // Suppression douce : statut = 'supprime' (via update)
+      allow delete: if false;
+
+      // Historique des statuts : création et lecture par le propriétaire, jamais de modification
+      match /historiqueStatuts/{historiqueId} {
+        allow read: if proprioAnnonce(annonceId);
+        allow create: if proprioAnnonce(annonceId);
+        allow update, delete: if false;
+      }
+
+      // Photos (base64) : lecture publique, écriture par le propriétaire
+      match /photos/{photoId} {
+        allow read: if true;
+        allow create, update: if proprioAnnonce(annonceId)
+          && request.resource.data.donnees is string
+          && request.resource.data.donnees.size() < 400000
+          && request.resource.data.ordre is int;
+        allow delete: if proprioAnnonce(annonceId);
+      }
+    }
+
+    // ── Signalements : création seulement, lecture via la console
+    match /signalements/{signalementId} {
+      allow create: if connecte()
+        && request.resource.data.signaleurId == request.auth.uid;
+      allow read, update, delete: if false;
     }
   }
 }

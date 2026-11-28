@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli'
 
 const config: CapacitorConfig = {
-  appId: 'mg.tonnom.rental',
-  appName: 'Rental App',
+  appId: 'dealio',
+  appName: 'Dealio',
   webDir: 'dist',
   android: {
     allowMixedContent: false,

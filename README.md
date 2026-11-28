@@ -1,4 +1,4 @@
-# Rental App
+# Dealio
 
 Ionic Vue + Capacitor + Firebase.
 

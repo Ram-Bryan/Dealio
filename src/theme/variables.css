@@ -1,8 +1,24 @@
 :root {
-  --ion-color-primary: #2563eb;
-  --ion-color-primary-rgb: 37, 99, 235;
+  --ion-color-primary: #0f766e;
+  --ion-color-primary-rgb: 15, 118, 110;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #2158cf;
-  --ion-color-primary-tint: #3b73ed;
+  --ion-color-primary-shade: #0d6861;
+  --ion-color-primary-tint: #278480;
+
+  --ion-color-warning: #f59e0b;
+  --ion-color-success: #16a34a;
+  --ion-color-danger: #dc2626;
+
+  --ion-background-color: #f3f4f6;
+  --ion-text-color: #111827;
+  --ion-font-family: system-ui, -apple-system, 'Roboto', sans-serif;
+
+  /* custom tokens */
+  --app-surface: #ffffff;
+  --app-border: #e5e7eb;
+  --app-text-secondary: #6b7280;
+  --app-radius: 12px;
+  --app-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --app-space: 16px;
 }
