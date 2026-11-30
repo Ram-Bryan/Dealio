@@ -32,6 +32,12 @@ export function validerMotDePasse(valeur: string): string | null {
   return null
 }
 
+export function validerMotDePasseSaisi(valeur: string): string | null {
+  if (!valeur.trim()) return MESSAGES_VALIDATION.motDePasseRequis
+
+  return null
+}
+
 export function validerConditions(acceptee: boolean): string | null {
   return acceptee ? null : MESSAGES_VALIDATION.conditionsRequises
 }

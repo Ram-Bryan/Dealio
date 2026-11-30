@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
 import { MESSAGES_VALIDATION } from '@/constants/validation'
-import { validerConditions, validerEmail, validerMotDePasse, validerNom } from './validation'
+import {
+  validerConditions,
+  validerEmail,
+  validerMotDePasse,
+  validerMotDePasseSaisi,
+  validerNom,
+} from './validation'
 
 describe('validerNom', () => {
   it('refuse un nom vide ou trop court', () => {
@@ -39,6 +45,14 @@ describe('validerMotDePasse', () => {
 
   it('accepte six caractères', () => {
     expect(validerMotDePasse('123456')).toBeNull()
+  })
+})
+
+describe('validerMotDePasseSaisi', () => {
+  it('refuse uniquement un mot de passe vide', () => {
+    expect(validerMotDePasseSaisi('')).toBe(MESSAGES_VALIDATION.motDePasseRequis)
+    expect(validerMotDePasseSaisi('   ')).toBe(MESSAGES_VALIDATION.motDePasseRequis)
+    expect(validerMotDePasseSaisi('123')).toBeNull()
   })
 })
 
