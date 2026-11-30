@@ -20,3 +20,18 @@ export function normaliserTelephone(saisie: string): string {
 export function validerTelephone(telephone: string): boolean {
   return REGEX_TELEPHONE_MG.test(telephone)
 }
+
+export function formaterTelephoneMobile(saisie: string): string {
+  let chiffres = saisie.replace(/\D/g, '')
+  if (chiffres.startsWith('261')) chiffres = chiffres.slice(3)
+  else if (chiffres.startsWith('0')) chiffres = chiffres.slice(1)
+
+  chiffres = chiffres.slice(0, 10)
+  if (chiffres.length <= 2) return chiffres
+  if (chiffres.length <= 4) return `${chiffres.slice(0, 2)} ${chiffres.slice(2)}`
+  if (chiffres.length <= 7) {
+    return `${chiffres.slice(0, 2)} ${chiffres.slice(2, 4)} ${chiffres.slice(4)}`
+  }
+
+  return `${chiffres.slice(0, 2)} ${chiffres.slice(2, 4)} ${chiffres.slice(4, 7)} ${chiffres.slice(7)}`
+}

@@ -1,7 +1,10 @@
 import {
   createUserWithEmailAndPassword,
+  RecaptchaVerifier,
   signInWithEmailAndPassword,
+  signInWithPhoneNumber,
   signOut,
+  type ConfirmationResult,
   type User,
 } from 'firebase/auth'
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore'
@@ -39,6 +42,11 @@ const MESSAGES_FIREBASE: Record<string, string> = {
   'auth/user-not-found': IDENTIFIANTS_INCORRECTS,
   'auth/wrong-password': IDENTIFIANTS_INCORRECTS,
   'auth/user-disabled': 'Ce compte est désactivé. Contactez le support.',
+  'auth/invalid-phone-number': 'Saisissez un numéro malgache valide.',
+  'auth/invalid-verification-code': 'Code SMS incorrect. Réessayez.',
+  'auth/code-expired': 'Ce code a expiré. Demandez-en un nouveau.',
+  'auth/missing-verification-code': 'Saisissez le code reçu par SMS.',
+  'auth/captcha-check-failed': 'La vérification de sécurité a échoué. Réessayez.',
   'auth/network-request-failed': 'Connexion réseau indisponible. Réessayez.',
   'auth/too-many-requests': 'Trop de tentatives. Réessayez plus tard.',
   'auth/operation-not-allowed': 'L’inscription par email est indisponible.',
@@ -91,4 +99,27 @@ export async function connecter(email: string, motDePasse: string): Promise<Resu
 
 export async function deconnecter(): Promise<void> {
   await signOut(auth)
+}
+
+export function creerVerificateurRecaptcha(container: HTMLElement | string): RecaptchaVerifier {
+  return new RecaptchaVerifier(auth, container, { size: 'invisible' })
+}
+
+export async function envoyerCodeTelephone(
+  telephone: string,
+  verificateur: RecaptchaVerifier,
+): Promise<ConfirmationResult> {
+  return signInWithPhoneNumber(auth, telephone, verificateur)
+}
+
+export async function connecterAvecTelephone(
+  resultat: ConfirmationResult,
+  code: string,
+): Promise<ResultatConnexion> {
+  await resultat.confirm(code)
+  const utilisateur = auth.currentUser
+  if (!utilisateur) throw new Error('La connexion n’a pas pu être finalisée. Réessayez.')
+
+  const profil = await lireProfil(utilisateur.uid)
+  return { utilisateur, profil, profilIncomplet: profil === null }
 }

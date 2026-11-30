@@ -1,10 +1,11 @@
 import { defineStore } from 'pinia'
 import { computed, shallowRef, ref } from 'vue'
-import type { User } from 'firebase/auth'
+import type { ConfirmationResult, User } from 'firebase/auth'
 import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from '@/firebase/config'
 import {
   connecter as connecterService,
+  connecterAvecTelephone as connecterTelephoneService,
   deconnecter as deconnecterService,
   inscrire as inscrireService,
   traduireErreurAuth,
@@ -82,6 +83,22 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  async function connecterAvecTelephone(
+    resultat: ConfirmationResult,
+    code: string,
+  ): Promise<void> {
+    chargement.value = true
+    try {
+      const resultatFinal = await connecterTelephoneService(resultat, code)
+      profilIncomplet.value = resultatFinal.profilIncomplet
+      definirSession(resultatFinal.utilisateur, resultatFinal.profil)
+    } catch (erreur) {
+      throw new Error(traduireErreurAuth(erreur))
+    } finally {
+      chargement.value = false
+    }
+  }
+
   async function deconnecter(): Promise<void> {
     chargement.value = true
     try {
@@ -107,6 +124,7 @@ export const useAuthStore = defineStore('auth', () => {
     definirSession,
     attendreSession,
     connecter,
+    connecterAvecTelephone,
     deconnecter,
     inscrire,
   }

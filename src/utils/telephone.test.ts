@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { normaliserTelephone, validerTelephone } from './telephone'
+import { formaterTelephoneMobile, normaliserTelephone, validerTelephone } from './telephone'
 
 describe('normaliserTelephone', () => {
   it.each([
@@ -13,6 +13,18 @@ describe('normaliserTelephone', () => {
     ['', ''],
   ])('normalise %s en %s', (saisie, attendu) => {
     expect(normaliserTelephone(saisie)).toBe(attendu)
+  })
+})
+
+describe('formaterTelephoneMobile', () => {
+  it.each([
+    ['0341234567', '34 12 345 67'],
+    ['+261341234567', '34 12 345 67'],
+    ['34 12 345 67', '34 12 345 67'],
+    ['341', '34 1'],
+    ['', ''],
+  ])('formate %s en %s', (saisie, attendu) => {
+    expect(formaterTelephoneMobile(saisie)).toBe(attendu)
   })
 })
 
