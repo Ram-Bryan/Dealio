@@ -10,29 +10,44 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { IonButton, IonIcon } from '@ionic/vue'
 import { heart, heartOutline } from 'ionicons/icons'
 import type { Periodicite } from '@/constants/periodicites'
 import { useAuthStore } from '@/stores/auth'
-import { ajouterFavori, retirerFavori, estFavori } from '@/services/favoris'
+import { useFavorisStore } from '@/stores/favoris'
 
 const props = defineProps<{ annonceId: string; titre: string; prix: number; periodicite?: Periodicite; villeNom: string; miniature?: string }>()
 const auth = useAuthStore()
+const favoris = useFavorisStore()
 const router = useRouter()
-const favori = ref(false)
+const favori = computed(() => Boolean(favoris.etats[props.annonceId]))
 
-onMounted(async () => { if (auth.estConnecte) favori.value = await estFavori(props.annonceId).catch(() => false) })
+async function synchroniser() {
+  await auth.attendreSession()
+  if (auth.estConnecte) await favoris.synchroniserAnnonce(props.annonceId)
+  else favoris.etats[props.annonceId] = false
+}
+
+void synchroniser()
+watch(() => props.annonceId, synchroniser)
+watch(() => auth.estConnecte, synchroniser)
 
 async function basculer() {
-  if (!auth.estConnecte) { await router.push('/connexion'); return }
-  try {
-    if (favori.value) await retirerFavori(props.annonceId)
-    else await ajouterFavori({ annonceId: props.annonceId, titre: props.titre, prix: props.prix, periodicite: props.periodicite, villeNom: props.villeNom, miniature: props.miniature })
-    favori.value = !favori.value
-  } catch (error) {
-    console.error(error)
+  await auth.attendreSession()
+  if (!auth.estConnecte) {
+    await router.push('/connexion')
+    return
   }
+
+  await favoris.basculer({
+    annonceId: props.annonceId,
+    titre: props.titre,
+    prix: props.prix,
+    periodicite: props.periodicite,
+    villeNom: props.villeNom,
+    miniature: props.miniature,
+  })
 }
 </script>

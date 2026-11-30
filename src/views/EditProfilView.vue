@@ -11,7 +11,7 @@
 
     <ion-content class="edit-profile-content">
       <main class="edit-profile-main">
-        <ion-note v-if="erreur" color="danger" class="general-error">{{ erreur }}</ion-note>
+        <ErrorAlert :message="erreur" />
 
         <section class="profile-card">
           <div class="avatar-preview">
@@ -61,13 +61,15 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonContent, IonNote, alertController } from '@ionic/vue'
+import { IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonContent, alertController } from '@ionic/vue'
 import { getCountryCallingCode, type CountryCode } from 'libphonenumber-js'
 import FormField from '@/components/FormField.vue'
 import TelephoneInput from '@/components/TelephoneInput.vue'
 import PrimaryButton from '@/components/PrimaryButton.vue'
+import ErrorAlert from '@/components/ErrorAlert.vue'
 import { useAuthStore } from '@/stores/auth'
 import { mettreAJourProfil, supprimerCompte } from '@/services/utilisateurs'
+import { messageErreurClient } from '@/utils/errors'
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -115,7 +117,7 @@ async function enregistrer() {
     await mettreAJourProfil({ nom: nom.value, telephone: numeroComplet() })
     await router.replace('/profil')
   } catch (e) {
-    erreur.value = e instanceof Error ? e.message : 'Erreur'
+    erreur.value = messageErreurClient(e, 'Impossible d’enregistrer les modifications')
   } finally {
     chargement.value = false
   }
@@ -132,7 +134,7 @@ async function supprimer() {
           await supprimerCompte()
           await router.replace('/connexion')
         } catch (e) {
-          erreur.value = e instanceof Error ? e.message : 'Erreur'
+          erreur.value = messageErreurClient(e, 'Impossible de supprimer le compte')
         }
       } },
     ],

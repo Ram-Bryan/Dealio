@@ -1,4 +1,4 @@
-import { collection, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, setDoc, startAfter, DocumentSnapshot } from 'firebase/firestore'
+import { collection, deleteDoc, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, startAfter, type DocumentSnapshot } from 'firebase/firestore'
 import { db } from '@/firebase/config'
 import { auth } from '@/firebase/config'
 import type { AvecId } from '@/types/common'
@@ -33,8 +33,17 @@ export async function estFavori(annonceId: string): Promise<boolean> {
 
 export async function listerFavoris(pageSize = 12, curseur?: DocumentSnapshot): Promise<{ favoris: AvecId<Favori>[]; curseur: DocumentSnapshot | null }> {
   const uid = utilisateur().uid
-  let requete = query(collection(db, 'utilisateurs', uid, 'favoris'), orderBy('creeLe', 'desc'), limit(pageSize))
-  if (curseur) requete = query(collection(db, 'utilisateurs', uid, 'favoris'), orderBy('creeLe', 'desc'), startAfter(curseur), limit(pageSize))
+  let requete = query(collection(db, 'utilisateurs', uid, 'favoris'), limit(pageSize))
+  if (curseur) requete = query(collection(db, 'utilisateurs', uid, 'favoris'), startAfter(curseur), limit(pageSize))
   const snapshot = await getDocs(requete)
-  return { favoris: snapshot.docs.map((item) => ({ id: item.id, ...(item.data() as Favori) })), curseur: snapshot.docs.at(-1) ?? null }
+  const favoris = snapshot.docs
+    .map((item) => ({ id: item.id, ...(item.data() as Favori) }))
+    .sort((a, b) => {
+      const ta = typeof (a.creeLe as { toMillis?: () => number })?.toMillis === 'function'
+        ? (a.creeLe as { toMillis: () => number }).toMillis() : 0
+      const tb = typeof (b.creeLe as { toMillis?: () => number })?.toMillis === 'function'
+        ? (b.creeLe as { toMillis: () => number }).toMillis() : 0
+      return tb - ta
+    })
+  return { favoris, curseur: snapshot.docs.at(-1) ?? null }
 }

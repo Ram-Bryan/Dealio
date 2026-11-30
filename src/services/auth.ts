@@ -31,7 +31,7 @@ export async function inscrire(email: string, motDePasse: string, nom: string, t
     return resultat.user
   } catch (error: unknown) {
     if (error instanceof Error && 'code' in error) throw new Error(traduireErreurAuth(String((error as Error & { code: string }).code)))
-    throw error
+    throw new Error('Impossible de créer le compte. Réessayez.')
   }
 }
 
@@ -42,7 +42,7 @@ export async function connecter(email: string, motDePasse: string): Promise<User
     return resultat.user
   } catch (error: unknown) {
     if (error instanceof Error && 'code' in error) throw new Error(traduireErreurAuth(String((error as Error & { code: string }).code)))
-    throw error
+    throw new Error('Impossible de se connecter. Réessayez.')
   }
 }
 

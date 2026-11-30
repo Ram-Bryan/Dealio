@@ -34,8 +34,10 @@ defineEmits<{ retry: [] }>()
 <style scoped>
 .error-message {
   color: var(--ion-color-danger);
-  background: #fff7f7;
-  border: 1px solid #fecaca;
+  background: linear-gradient(135deg, #fff7f7 0%, #ffefef 100%);
+  border: 1px solid rgba(220, 38, 38, 0.14);
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(220, 38, 38, 0.06);
 }
 
 .error-row {

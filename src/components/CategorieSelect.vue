@@ -29,6 +29,7 @@ import { chevronDownOutline } from 'ionicons/icons'
 import { listerCategories } from '@/services/categories'
 import type { AvecId } from '@/types/common'
 import type { Categorie } from '@/types/categorie'
+import { messageErreurClient } from '@/utils/errors'
 
 defineProps<{ modelValue: string | null }>()
 defineEmits<{ 'update:modelValue': [value: string | null] }>()
@@ -38,7 +39,7 @@ const erreurCharge = ref('')
 
 onMounted(async () => {
   try { categories.value = await listerCategories() }
-  catch (error) { erreurCharge.value = error instanceof Error ? error.message : 'Impossible de charger les catégories' }
+  catch (error) { erreurCharge.value = messageErreurClient(error, 'Impossible de charger les catégories') }
   finally { chargement.value = false }
 })
 </script>

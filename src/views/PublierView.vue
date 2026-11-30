@@ -14,7 +14,8 @@
         <!-- DÉTAILS + LOCALISATION -->
         <section class="form-section">
           <header class="section-header"><h2>Détails & localisation</h2></header>
-          <ion-note v-if="erreur" class="general-error" color="danger">{{ erreur }}</ion-note>
+
+          <ErrorAlert :message="erreur" />
 
           <FormField
             id="titre"
@@ -146,17 +147,19 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton,
-  IonContent, IonNote, IonIcon, IonTextarea, IonActionSheet,
+  IonContent, IonIcon, IonTextarea, IonActionSheet,
   IonSegment, IonSegmentButton, IonLabel, IonSelect, IonSelectOption,
 } from '@ionic/vue'
 import { cameraOutline, closeOutline, chevronDownOutline, imageOutline } from 'ionicons/icons'
 import FormField from '@/components/FormField.vue'
 import PrimaryButton from '@/components/PrimaryButton.vue'
+import ErrorAlert from '@/components/ErrorAlert.vue'
 import CategorieSelect from '@/components/CategorieSelect.vue'
 import VilleSelect, { type VilleSelection } from '@/components/VilleSelect.vue'
 import { usePhotoPicker } from '@/composables/usePhotoPicker'
 import { PERIODICITES, PERIODICITES_IDS, type Periodicite } from '@/constants/periodicites'
 import { creerAnnonce, modifierAnnonce, lireAnnonce } from '@/services/annonces'
+import { estAnnulation, messageErreurClient } from '@/utils/errors'
 
 const route = useRoute()
 const router = useRouter()
@@ -194,7 +197,7 @@ onMounted(async () => {
     periodicite.value = r.annonce.periodicite
     picker.reinitialiser(r.photos)
   } catch (e) {
-    erreur.value = e instanceof Error ? e.message : 'Erreur'
+    erreur.value = messageErreurClient(e, 'Impossible de charger l’annonce')
   }
 })
 
@@ -211,7 +214,11 @@ const photoSheetButtons = [
     icon: imageOutline,
     handler: async () => {
       photoSheetOuvert.value = false
-      await ajouterDepuisGalerie()
+      try {
+        await ajouterDepuisGalerie()
+      } catch (e) {
+        if (!estAnnulation(e)) erreur.value = messageErreurClient(e, 'Impossible d’ouvrir la galerie')
+      }
     },
   },
   {
@@ -219,7 +226,11 @@ const photoSheetButtons = [
     icon: cameraOutline,
     handler: async () => {
       photoSheetOuvert.value = false
-      await ajouterDepuisCamera()
+      try {
+        await ajouterDepuisCamera()
+      } catch (e) {
+        if (!estAnnulation(e)) erreur.value = messageErreurClient(e, 'Impossible d’ouvrir la caméra')
+      }
     },
   },
 ]
@@ -292,7 +303,7 @@ async function publier() {
     if (mode) await modifierAnnonce(id, formulaire, photos.value, picker.miniature.value ?? null)
     await router.replace(`/annonces/${id}`)
   } catch (e) {
-    erreur.value = e instanceof Error ? e.message : 'Erreur lors de la publication'
+    erreur.value = messageErreurClient(e, 'Impossible d’enregistrer l’annonce')
   } finally {
     envoi.value = false
   }
@@ -314,7 +325,7 @@ async function publier() {
 .publish-form {
   width: min(640px, 100%);
   margin: 0 auto;
-  padding: 8px 20px 24px;
+  padding: 8px 20px calc(96px + env(safe-area-inset-bottom));
 }
 
 /* ---------- Sections ---------- */

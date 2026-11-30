@@ -13,6 +13,7 @@ export interface FiltresAnnonces {
   categorieId?: string
   typeTransaction?: 'vente' | 'location'
   villeId?: string
+  villeNom?: string
   prixMin?: number
   prixMax?: number
 }
@@ -52,12 +53,11 @@ export async function listerAnnonces(filtres: FiltresAnnonces = {}, curseur?: Do
     const snapshot = await getDocs(requete)
     return { annonces: snapshot.docs.map((item) => ({ id: item.id, ...(item.data() as Annonce) })), curseur: snapshot.docs.at(-1) ?? null }
   } catch (error: unknown) {
-    console.error("[listerAnnonces]", { filtres, curseurPresent: Boolean(curseur), pageSize, error })
     if (error instanceof Error) {
       const code = (error as Error & { code?: string }).code
-      if (code === 'permission-denied') throw new Error('Lecture refusée par les règles Firestore.')
-      if (code === 'failed-precondition' || error.message.includes('index')) throw new Error('Index Firestore manquant pour cette requête.')
-      throw new Error(error.message)
+      if (code === 'permission-denied') throw new Error('Lecture refusée. Réessayez plus tard.')
+      if (code === 'failed-precondition' || error.message.includes('index')) throw new Error('Cette liste est temporairement indisponible. Réessayez plus tard.')
+      throw new Error('Impossible de charger les annonces. Vérifiez votre connexion.')
     }
     throw new Error('Impossible de charger les annonces')
   }

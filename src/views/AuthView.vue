@@ -52,9 +52,7 @@
               :error="passwordErreur"
             />
 
-            <ion-note v-if="erreurGenerale" class="general-error" color="danger">
-              {{ erreurGenerale }}
-            </ion-note>
+            <ErrorAlert :message="erreurGenerale" />
 
             <PrimaryButton
               :label="mode === 'inscription' ? 'Créer mon compte' : 'Se connecter'"
@@ -91,13 +89,15 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { IonPage, IonContent, IonNote } from '@ionic/vue'
+import { IonPage, IonContent } from '@ionic/vue'
 import { getCountryCallingCode, type CountryCode } from 'libphonenumber-js'
 import FormField from '@/components/FormField.vue'
 import TelephoneInput from '@/components/TelephoneInput.vue'
 import PrimaryButton from '@/components/PrimaryButton.vue'
+import ErrorAlert from '@/components/ErrorAlert.vue'
 import { inscrire, connecter } from '@/services/auth'
 import { connecterGoogle } from '@/services/auth/google'
+import { messageErreurClient } from '@/utils/errors'
 
 const route = useRoute()
 const router = useRouter()
@@ -174,7 +174,7 @@ async function agirEmail() {
     }
     await finirConnexion(null)
   } catch (error) {
-    erreurGenerale.value = error instanceof Error ? error.message : 'Une erreur est survenue'
+    erreurGenerale.value = messageErreurClient(error, 'Impossible de vous connecter. Vérifiez vos informations.')
   } finally {
     chargement.value = false
   }
@@ -199,7 +199,7 @@ async function agirGoogle() {
       await finirConnexion(user)
     }
   } catch (error) {
-    erreurGenerale.value = error instanceof Error ? error.message : 'Connexion Google impossible'
+    erreurGenerale.value = messageErreurClient(error, 'Connexion Google impossible. Réessayez.')
   } finally {
     chargementGoogle.value = false
   }

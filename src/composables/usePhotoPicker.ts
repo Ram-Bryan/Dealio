@@ -46,7 +46,7 @@ export function usePhotoPicker(): PhotoPicker {
   async function ajouter(source: CameraSource) {
     if (photos.value.length >= 4) throw new Error('Maximum 4 photos')
 
-    if (!Capacitor.isNativePlatform()) {
+    if (!Capacitor.isNativePlatform() && source === CameraSource.Photos) {
       await ajouterDepuisFichier()
       return
     }

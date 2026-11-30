@@ -25,7 +25,17 @@
       <main class="content">
         <!-- Titre + Prix -->
         <header class="title-block">
-          <h1>{{ data.annonce.titre }}</h1>
+          <div class="title-row">
+            <h1>{{ data.annonce.titre }}</h1>
+            <BoutonFavori
+              :annonce-id="data.annonce.id"
+              :titre="data.annonce.titre"
+              :prix="data.annonce.prix"
+              :periodicite="data.annonce.periodicite"
+              :ville-nom="data.annonce.localisation.villeNom"
+              :miniature="data.annonce.miniature"
+            />
+          </div>
           <div class="price">
             <span class="price-value">{{ formaterPrix(data.annonce.prix) }}</span>
             <span v-if="data.annonce.periodicite" class="price-period">/{{ data.annonce.periodicite }}</span>
@@ -132,6 +142,7 @@ import { TYPES_TRANSACTION } from '@/constants/typesTransaction'
 import { useAuthStore } from '@/stores/auth'
 import { normaliserTelephone } from '@/utils/telephone'
 import ModalSignalement from '@/components/ModalSignalement.vue'
+import BoutonFavori from '@/components/BoutonFavori.vue'
 import placeholder from '@/assets/images/placeholder-annonce.svg'
 import type { Annonce, PhotoAnnonce } from '@/types/annonce'
 import type { Utilisateur } from '@/types/utilisateur'
@@ -262,6 +273,7 @@ function fermerZoom() { photoZoom.value = null }
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, sans-serif;
 }
 .title-block { margin-bottom: 20px; }
+.title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .title-block h1 {
   margin: 0 0 12px;
   font-size: 22px;

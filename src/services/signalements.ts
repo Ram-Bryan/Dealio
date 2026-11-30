@@ -43,14 +43,10 @@ export async function signalerAnnonce(annonceId: string, motifBrut: string): Pro
     await batch.commit()
   } catch (error: unknown) {
     const firebaseError = error as Error & { code?: string }
-    if (import.meta.env.DEV) {
-      console.error('[signalerAnnonce]', firebaseError.code, error)
-    }
 
     if (firebaseError.code === 'permission-denied') {
       throw new Error('Vous avez déjà signalé cette annonce.')
     }
-    if (error instanceof Error) throw error
-    throw new Error('Impossible d’envoyer le signalement')
+    throw new Error('Impossible d’envoyer le signalement. Réessayez.')
   }
 }

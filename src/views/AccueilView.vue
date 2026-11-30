@@ -84,6 +84,14 @@
         </ion-infinite-scroll>
       </main>
     </ion-content>
+
+    <ModalFiltres
+      :is-open="ouvrirFiltres"
+      :filtres="filtres"
+      @close="ouvrirFiltres = false"
+      @appliquer="appliquerFiltres"
+      @reinitialiser="reinitialiserFiltres"
+    />
   </ion-page>
 </template>
 
@@ -101,9 +109,11 @@ import SkeletonLoading from '@/components/SkeletonLoading.vue'
 import ErrorMessage from '@/components/ErrorMessage.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import BoutonFavori from '@/components/BoutonFavori.vue'
+import ModalFiltres from '@/components/ModalFiltres.vue'
 import placeholder from '@/assets/images/placeholder-annonce.svg'
 import { listerAnnonces, formaterPrix, type FiltresAnnonces, type ResultatListe } from '@/services/annonces'
 import { TYPES_TRANSACTION } from '@/constants/typesTransaction'
+import { messageErreurClient } from '@/utils/errors'
 import type { AvecId } from '@/types/common'
 import type { Annonce } from '@/types/annonce'
 
@@ -126,13 +136,25 @@ async function charger(reset = false) {
     curseur = r.curseur
     fin.value = !r.curseur || r.annonces.length === 0
   } catch (e) {
-    erreur.value = e instanceof Error ? e.message : 'Erreur réseau'
+    erreur.value = messageErreurClient(e, 'Impossible de charger les annonces')
   } finally {
     chargement.value = false
   }
 }
 async function chargerPlus(e: any) { await charger(false); e.target.complete() }
 async function rafraichir(e: any) { await charger(true); e.target.complete() }
+
+async function appliquerFiltres(nouveauxFiltres: FiltresAnnonces) {
+  filtres.value = nouveauxFiltres
+  ouvrirFiltres.value = false
+  await charger(true)
+}
+
+async function reinitialiserFiltres() {
+  filtres.value = {}
+  ouvrirFiltres.value = false
+  await charger(true)
+}
 
 onMounted(() => charger(true))
 </script>

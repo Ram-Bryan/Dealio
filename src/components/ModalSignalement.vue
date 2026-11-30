@@ -25,9 +25,7 @@
         />
       </div>
 
-      <ion-note v-if="erreur" color="danger" class="general-error">
-        {{ erreur }}
-      </ion-note>
+      <ErrorAlert :message="erreur" />
 
       <PrimaryButton
         label="Envoyer le signalement"
@@ -43,11 +41,13 @@
 import { ref } from 'vue'
 import {
   IonModal, IonHeader, IonToolbar, IonTitle, IonButtons,
-  IonButton, IonIcon, IonContent, IonTextarea, IonNote,
+  IonButton, IonIcon, IonContent, IonTextarea,
 } from '@ionic/vue'
 import { arrowBackOutline } from 'ionicons/icons'
 import PrimaryButton from '@/components/PrimaryButton.vue'
+import ErrorAlert from '@/components/ErrorAlert.vue'
 import { signalerAnnonce } from '@/services/signalements'
+import { messageErreurClient } from '@/utils/errors'
 
 const props = defineProps<{ annonceId: string; annonceTitre: string }>()
 const emit = defineEmits<{ (e: 'close'): void }>()
@@ -63,7 +63,7 @@ async function envoyer() {
     await signalerAnnonce(props.annonceId, motif.value)
     emit('close')
   } catch (e) {
-    erreur.value = e instanceof Error ? e.message : 'Impossible d’envoyer le signalement'
+    erreur.value = messageErreurClient(e, 'Impossible d’envoyer le signalement')
   } finally {
     chargement.value = false
   }
@@ -90,10 +90,5 @@ ion-textarea {
   --border-radius: 12px;
   --placeholder-color: #9ca3af;
   --placeholder-opacity: 0.72;
-}
-.general-error {
-  display: block;
-  margin-bottom: 12px;
-  font-size: 12px;
 }
 </style>
