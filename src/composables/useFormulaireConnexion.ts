@@ -1,4 +1,4 @@
-import { nextTick, reactive, ref } from 'vue'
+import { reactive, ref } from 'vue'
 import type { Ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -6,18 +6,20 @@ import { MESSAGES_VALIDATION } from '@/constants/validation'
 import { useAuthStore } from '@/stores/auth'
 import { cibleRedirectionSure } from '@/utils/redirection'
 import { validerEmail, validerMotDePasseSaisi } from '@/utils/validation'
+import { useChampsValidables } from './useChampsValidables'
 
-type Champ = 'email' | 'motDePasse'
+type ChampsConnexion = { email: string; motDePasse: string }
+type Champ = keyof ChampsConnexion
 type Erreurs = Record<Champ, string | null>
 
-const VALIDATEURS: Record<Champ, (valeur: string) => string | null> = {
+const VALIDATEURS = {
   email: validerEmail,
   motDePasse: validerMotDePasseSaisi,
 }
-const ORDRE_CHAMPS: Champ[] = ['email', 'motDePasse']
+const ORDRE_CHAMPS = ['email', 'motDePasse'] as const
 
 export function useFormulaireConnexion(): {
-  champs: { email: string; motDePasse: string }
+  champs: ChampsConnexion
   erreurs: Erreurs
   erreurGenerale: Ref<string | null>
   enCours: Ref<boolean>
@@ -29,49 +31,25 @@ export function useFormulaireConnexion(): {
   const router = useRouter()
   const authStore = useAuthStore()
 
-  const champs = reactive({ email: '', motDePasse: '' })
+  const champs = reactive<ChampsConnexion>({ email: '', motDePasse: '' })
   const erreurs = reactive<Erreurs>({ email: null, motDePasse: null })
   const erreurGenerale = ref<string | null>(null)
   const enCours = ref(false)
-  const touches: Record<Champ, boolean> = { email: false, motDePasse: false }
-
-  function validerChamp(champ: Champ): boolean {
-    erreurs[champ] = VALIDATEURS[champ](champs[champ])
-    return erreurs[champ] === null
-  }
+  const champsValidables = useChampsValidables(champs, erreurs, VALIDATEURS, ORDRE_CHAMPS)
 
   function modifierChamp(champ: Champ, valeur: string): void {
-    champs[champ] = valeur
+    champsValidables.modifierChamp(champ, valeur)
     erreurGenerale.value = null
-    if (touches[champ]) validerChamp(champ)
   }
 
   function validerALaSortie(champ: Champ): void {
-    touches[champ] = true
-    validerChamp(champ)
-  }
-
-  async function placerFocus(champ: Champ): Promise<void> {
-    await nextTick()
-    document.getElementById(champ)?.focus()
-  }
-
-  function validerTousLesChamps(): boolean {
-    let premierInvalide: Champ | null = null
-    for (const champ of ORDRE_CHAMPS) {
-      touches[champ] = true
-      if (!validerChamp(champ) && !premierInvalide) premierInvalide = champ
-    }
-    if (!premierInvalide) return true
-
-    void placerFocus(premierInvalide)
-    return false
+    champsValidables.validerALaSortie(champ)
   }
 
   async function soumettre(): Promise<void> {
     if (enCours.value) return
     erreurGenerale.value = null
-    if (!validerTousLesChamps()) return
+    if (!champsValidables.validerTousLesChamps()) return
 
     enCours.value = true
     try {

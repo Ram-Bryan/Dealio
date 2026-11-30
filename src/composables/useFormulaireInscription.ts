@@ -1,4 +1,4 @@
-import { computed, nextTick, reactive, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import type { ComputedRef, Ref } from 'vue'
 import { useRouter } from 'vue-router'
 
@@ -7,92 +7,78 @@ import { useAuthStore } from '@/stores/auth'
 import { calculerForceMotDePasse, type ForceMotDePasse } from '@/utils/forceMotDePasse'
 import { normaliserTelephone, validerTelephone } from '@/utils/telephone'
 import { validerConditions, validerEmail, validerMotDePasse, validerNom } from '@/utils/validation'
+import { useChampsValidables } from './useChampsValidables'
 
-export interface ChampsInscription { nom: string; email: string; telephone: string; motDePasse: string; conditionsAcceptees: boolean }
-type ChampInscription = keyof ChampsInscription
-type ErreursInscription = Record<ChampInscription, string | null>
+export interface ChampsInscription {
+  nom: string
+  email: string
+  telephone: string
+  motDePasse: string
+  conditionsAcceptees: boolean
+}
+type Champ = keyof ChampsInscription
+type Erreurs = Record<Champ, string | null>
 
-const ORDRE_CHAMPS: ChampInscription[] = ['nom', 'telephone', 'email', 'motDePasse', 'conditionsAcceptees']
+function messageTelephone(valeur: string): string | null {
+  if (!valeur.trim()) return MESSAGES_VALIDATION.telephoneRequis
+
+  return validerTelephone(normaliserTelephone(valeur)) ? null : MESSAGES_VALIDATION.telephoneInvalide
+}
+
+const VALIDATEURS = {
+  nom: (valeur: string) => validerNom(valeur),
+  email: validerEmail,
+  telephone: messageTelephone,
+  motDePasse: validerMotDePasse,
+  conditionsAcceptees: validerConditions,
+}
+const ORDRE_CHAMPS = ['nom', 'telephone', 'email', 'motDePasse', 'conditionsAcceptees'] as const
 
 export function useFormulaireInscription(): {
-  champs: ChampsInscription; erreurs: ErreursInscription; erreurGenerale: Ref<string | null>; enCours: Ref<boolean>
+  champs: ChampsInscription
+  erreurs: Erreurs
+  erreurGenerale: Ref<string | null>
+  enCours: Ref<boolean>
   forceMotDePasse: ComputedRef<ForceMotDePasse>
-  modifierChamp: <C extends ChampInscription>(champ: C, valeur: ChampsInscription[C]) => void
-  validerALaSortie: (champ: ChampInscription) => void; soumettre: () => Promise<void>
+  modifierChamp: <C extends Champ>(champ: C, valeur: ChampsInscription[C]) => void
+  validerALaSortie: (champ: Champ) => void
+  soumettre: () => Promise<void>
 } {
   const router = useRouter()
   const authStore = useAuthStore()
 
-  const champs = reactive<ChampsInscription>({ nom: '', email: '', telephone: '', motDePasse: '', conditionsAcceptees: true })
-  const erreurs = reactive<ErreursInscription>({ nom: null, email: null, telephone: null, motDePasse: null, conditionsAcceptees: null })
-  const touches = reactive<Record<ChampInscription, boolean>>({ nom: false, email: false, telephone: false, motDePasse: false, conditionsAcceptees: false })
-
+  const champs = reactive<ChampsInscription>({
+    nom: '',
+    email: '',
+    telephone: '',
+    motDePasse: '',
+    conditionsAcceptees: true,
+  })
+  const erreurs = reactive<Erreurs>({
+    nom: null,
+    email: null,
+    telephone: null,
+    motDePasse: null,
+    conditionsAcceptees: null,
+  })
   const erreurGenerale = ref<string | null>(null)
   const enCours = ref(false)
   const forceMotDePasse = computed(() => calculerForceMotDePasse(champs.motDePasse))
+  const champsValidables = useChampsValidables(champs, erreurs, VALIDATEURS, ORDRE_CHAMPS)
 
-  function messageTelephone(): string | null {
-    if (!champs.telephone.trim()) return MESSAGES_VALIDATION.telephoneRequis
-
-    return validerTelephone(normaliserTelephone(champs.telephone))
-      ? null
-      : MESSAGES_VALIDATION.telephoneInvalide
-  }
-
-  function messageErreur(champ: ChampInscription): string | null {
-    if (champ === 'nom') return validerNom(champs.nom)
-    if (champ === 'email') return validerEmail(champs.email)
-    if (champ === 'telephone') return messageTelephone()
-    if (champ === 'motDePasse') return validerMotDePasse(champs.motDePasse)
-
-    return validerConditions(champs.conditionsAcceptees)
-  }
-
-  function validerChamp(champ: ChampInscription): void {
-    erreurs[champ] = messageErreur(champ)
-  }
-
-  function modifierChamp<C extends ChampInscription>(champ: C, valeur: ChampsInscription[C]): void {
-    champs[champ] = valeur
+  function modifierChamp<C extends Champ>(champ: C, valeur: ChampsInscription[C]): void {
+    champsValidables.modifierChamp(champ, valeur)
     erreurGenerale.value = null
-    if (touches[champ]) validerChamp(champ)
   }
 
-  function validerALaSortie(champ: ChampInscription): void {
-    touches[champ] = true
-    validerChamp(champ)
-  }
-
-  async function placerFocus(champ: ChampInscription): Promise<void> {
-    await nextTick()
-    const cible = document.getElementById(champ)
-    if (!cible) return
-
-    if ('setFocus' in cible && typeof cible.setFocus === 'function') {
-      cible.setFocus()
-      return
-    }
-
-    cible.focus()
-  }
-
-  function validerTousLesChamps(): boolean {
-    for (const champ of ORDRE_CHAMPS) {
-      validerChamp(champ)
-      if (!erreurs[champ]) continue
-
-      void placerFocus(champ)
-      return false
-    }
-
-    return true
+  function validerALaSortie(champ: Champ): void {
+    champsValidables.validerALaSortie(champ)
   }
 
   async function soumettre(): Promise<void> {
     if (enCours.value) return
-
     erreurGenerale.value = null
-    if (!validerTousLesChamps()) return
+    if (!champsValidables.validerTousLesChamps()) return
 
     enCours.value = true
     try {
