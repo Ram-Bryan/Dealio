@@ -1,5 +1,7 @@
 <template>
-  <ion-button fill="clear">Bouton favori à implémenter</ion-button>
+  <ion-button fill="clear">
+    Bouton favori à implémenter
+  </ion-button>
 </template>
 
 <script setup lang="ts">

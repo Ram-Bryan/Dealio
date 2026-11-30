@@ -2,8 +2,13 @@
   <div class="empty-state">
     <ion-icon :icon="iconName" />
     <h2>{{ titre }}</h2>
-    <p v-if="description">{{ description }}</p>
-    <ion-button v-if="actionLabel" @click="$emit('action')">
+    <p v-if="description">
+      {{ description }}
+    </p>
+    <ion-button
+      v-if="actionLabel"
+      @click="$emit('action')"
+    >
       {{ actionLabel }}
     </ion-button>
   </div>

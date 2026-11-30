@@ -1,5 +1,7 @@
 <template>
-  <div v-if="ouvert">Modal signalement à implémenter</div>
+  <div v-if="ouvert">
+    Modal signalement à implémenter
+  </div>
 </template>
 
 <script setup lang="ts">
