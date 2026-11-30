@@ -2,7 +2,7 @@ name: Build Android
 
 on:
   push:
-    branches: [backup]
+    branches: [main]
   workflow_dispatch:
 
 jobs:
@@ -30,19 +30,23 @@ jobs:
       - name: Build web
         run: npm run build
 
-      # 1. Crée le projet Android natif sur le runner
       - name: Add Android platform
-        run: npx cap add android
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          else
+            echo "Android platform already exists, skipping."
+          fi
 
-      # 2. Génère les icônes et splash screens dans le projet Android fraîchement créé
+      - name: Copy google-services.json
+        run: cp assets/google-services.json android/app/google-services.json
+
       - name: Generate assets
         run: npx capacitor-assets generate --android --assetPath ./src/assets/app
 
-      # 3. Sync (copie le build web dans le projet Android)
       - name: Sync Capacitor
         run: npx cap sync android
 
-      # 4. Build l'APK
       - name: Build Debug APK
         run: |
           cd android
