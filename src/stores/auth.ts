@@ -3,7 +3,11 @@ import { computed, shallowRef, ref } from 'vue'
 import type { User } from 'firebase/auth'
 import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from '@/firebase/config'
-import { inscrire as inscrireService, type DonneesInscription } from '@/services/auth'
+import {
+  inscrire as inscrireService,
+  traduireErreurAuth,
+  type DonneesInscription,
+} from '@/services/auth'
 import type { Utilisateur } from '@/types/utilisateur'
 
 export const useAuthStore = defineStore('auth', () => {
@@ -45,7 +49,15 @@ export const useAuthStore = defineStore('auth', () => {
   async function inscrire(donnees: DonneesInscription): Promise<void> {
     chargement.value = true
     try {
-      await inscrireService(donnees)
+      const resultat = await inscrireService(donnees)
+      profilIncomplet.value = resultat.profilIncomplet
+      definirSession(resultat.utilisateur, resultat.profilIncomplet ? null : {
+        nom: donnees.nom,
+        email: donnees.email,
+        telephone: donnees.telephone,
+      })
+    } catch (erreur) {
+      throw new Error(traduireErreurAuth(erreur))
     } finally {
       chargement.value = false
     }

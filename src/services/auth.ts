@@ -1,4 +1,9 @@
+import { createUserWithEmailAndPassword, type User } from 'firebase/auth'
+import { doc, serverTimestamp, setDoc } from 'firebase/firestore'
+
 import { MESSAGES_VALIDATION } from '@/constants/validation'
+import { auth, db } from '@/firebase/config'
+import type { Utilisateur } from '@/types/utilisateur'
 
 export interface DonneesInscription {
   nom: string
@@ -7,12 +12,54 @@ export interface DonneesInscription {
   motDePasse: string
 }
 
-export async function inscrire(donnees: DonneesInscription): Promise<void> {
-  void donnees
+export interface ResultatInscription {
+  utilisateur: User
+  profilIncomplet: boolean
+}
+
+const MESSAGES_FIREBASE: Record<string, string> = {
+  'auth/email-already-in-use': 'Cette adresse email est déjà utilisée.',
+  'auth/invalid-email': MESSAGES_VALIDATION.emailInvalide,
+  'auth/weak-password': MESSAGES_VALIDATION.motDePasseCourt,
+  'auth/network-request-failed': 'Connexion réseau indisponible. Réessayez.',
+  'auth/too-many-requests': 'Trop de tentatives. Réessayez plus tard.',
+  'auth/operation-not-allowed': 'L’inscription par email est indisponible.',
+}
+
+function codeFirebase(erreur: unknown): string | null {
+  if (!(erreur instanceof Error) || !('code' in erreur)) return null
+
+  return typeof erreur.code === 'string' ? erreur.code : null
 }
 
 export function traduireErreurAuth(erreur: unknown): string {
-  if (erreur instanceof Error) return erreur.message
+  const code = codeFirebase(erreur)
+  if (!code) return MESSAGES_VALIDATION.erreurInconnue
 
-  return MESSAGES_VALIDATION.erreurInconnue
+  return MESSAGES_FIREBASE[code] ?? MESSAGES_VALIDATION.erreurInconnue
+}
+
+async function enregistrerProfil(uid: string, profil: Utilisateur): Promise<boolean> {
+  try {
+    await setDoc(doc(db, 'utilisateurs', uid), { ...profil, creeLe: serverTimestamp() })
+    return false
+  } catch {
+    return true
+  }
+}
+
+export async function inscrire(donnees: DonneesInscription): Promise<ResultatInscription> {
+  const identifiants = await createUserWithEmailAndPassword(
+    auth,
+    donnees.email,
+    donnees.motDePasse,
+  )
+  const profil: Utilisateur = {
+    nom: donnees.nom,
+    email: donnees.email,
+    telephone: donnees.telephone,
+  }
+  const profilIncomplet = await enregistrerProfil(identifiants.user.uid, profil)
+
+  return { utilisateur: identifiants.user, profilIncomplet }
 }
