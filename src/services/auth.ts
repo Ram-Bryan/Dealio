@@ -1,4 +1,9 @@
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword, type User } from 'firebase/auth'
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  type User,
+} from 'firebase/auth'
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore'
 
 import { MESSAGES_VALIDATION } from '@/constants/validation'
@@ -82,4 +87,8 @@ export async function connecter(email: string, motDePasse: string): Promise<Resu
   const profil = await lireProfil(identifiants.user.uid)
 
   return { utilisateur: identifiants.user, profil, profilIncomplet: profil === null }
+}
+
+export async function deconnecter(): Promise<void> {
+  await signOut(auth)
 }

@@ -5,6 +5,7 @@ import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from '@/firebase/config'
 import {
   connecter as connecterService,
+  deconnecter as deconnecterService,
   inscrire as inscrireService,
   traduireErreurAuth,
   type DonneesInscription,
@@ -31,6 +32,10 @@ export const useAuthStore = defineStore('auth', () => {
   function ecouterSession() {
     onAuthStateChanged(auth, (firebaseUser) => {
       utilisateur.value = firebaseUser
+      if (!firebaseUser) {
+        profil.value = null
+        profilIncomplet.value = false
+      }
       sessionPrete.value = true
       resoudreSession?.()
       resoudreSession = undefined
@@ -77,6 +82,19 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  async function deconnecter(): Promise<void> {
+    chargement.value = true
+    try {
+      await deconnecterService()
+      definirSession(null, null)
+      profilIncomplet.value = false
+    } catch (erreur) {
+      throw new Error(traduireErreurAuth(erreur))
+    } finally {
+      chargement.value = false
+    }
+  }
+
   ecouterSession()
 
   return {
@@ -89,6 +107,7 @@ export const useAuthStore = defineStore('auth', () => {
     definirSession,
     attendreSession,
     connecter,
+    deconnecter,
     inscrire,
   }
 })

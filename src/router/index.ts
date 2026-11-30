@@ -6,6 +6,7 @@ import AppLayout from '@/layouts/AppLayout.vue'
 import ConnexionPage from '@/views/ConnexionPage.vue'
 import InscriptionPage from '@/views/InscriptionPage.vue'
 import PlaceholderView from '@/views/PlaceholderView.vue'
+import ProfilPage from '@/views/ProfilPage.vue'
 
 const routes: RouteRecordRaw[] = [
   { path: '/', redirect: '/accueil' },
@@ -79,8 +80,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'profil',
         name: 'profil',
-        component: PlaceholderView,
-        props: { titre: 'Profil' },
+        component: ProfilPage,
         meta: { requiresAuth: true, titre: 'Profil' },
       },
       {
