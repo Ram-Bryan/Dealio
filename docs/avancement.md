@@ -2,7 +2,7 @@
 
 Branche : `feat/a-connexion`
 
-Dernier commit : `76cd222`
+Dernier commit : `5a9e722`
 
 Date : 30 novembre 2026
 
@@ -26,7 +26,7 @@ Légende : `[x]` fait, `[~]` partiel ou non vérifié, `[ ]` à faire.
 - [x] Déconnexion depuis le profil
 - [~] Règles Firestore écrites, déploiement non vérifié dans ce chantier
 - [~] `usePhotoPicker` présent dans le code, non vérifié ici
-- [ ] `envoyerResetMotDePasse`
+- [x] `envoyerResetMotDePasse`
 - [ ] `mettreAJourProfil` et `supprimerCompte`
 - [ ] `VilleSelect` / `CategorieSelect` dédiés (un `ChampVille` existe)
 - [ ] Services favoris, signalements et notifications
@@ -43,6 +43,15 @@ Légende : `[x]` fait, `[~]` partiel ou non vérifié, `[ ]` à faire.
 - [x] Redirection sûre via `cibleRedirectionSure`
 - [x] Garde anti-double-soumission
 - [x] Lien « Mot de passe oublié ? » dans l’en-tête du champ
+
+### Reset du mot de passe — ajout demandé
+
+- [x] Service `sendPasswordResetEmail` avec confirmation identique pour un compte inexistant
+- [x] Action `envoyerResetMotDePasse` dans le store, avec `chargement` et erreurs traduites
+- [x] Page `/mot-de-passe-oublie` : champ email, validation et message de confirmation
+- [x] Loading, garde anti-double-envoi et messages français
+- [x] 8 tests dédiés : service et composable
+- [ ] Test réel avec une boîte mail et un projet Firebase configuré
 
 ### Téléphone — ajout demandé
 
@@ -102,9 +111,9 @@ Légende : `[x]` fait, `[~]` partiel ou non vérifié, `[ ]` à faire.
 
 - [x] `npm run lint`
 - [x] `npm run typecheck`
-- [x] `npm test -- --run` : 69 tests passés
+- [x] `npm test -- --run` : 77 tests passés
 - [x] `npm run build`
-- [x] Contrôle navigateur : onglets, formatage, validation, focus, liens, styles, animation
+- [x] Contrôle navigateur : onglets, formatage, validation, focus, liens, styles, animation, reset
 - [x] Aucune erreur console lors des contrôles
 - [ ] Parcours bout en bout avec vrais comptes Firebase
 
@@ -112,7 +121,6 @@ Légende : `[x]` fait, `[~]` partiel ou non vérifié, `[ ]` à faire.
 
 ## Reste à faire sur le projet
 
-- [ ] Envoyer le reset de mot de passe
 - [ ] Compléter le profil : mise à jour et suppression de compte
 - [ ] Favoris, signalements et notifications
 - [ ] Sélecteurs villes / catégories réutilisables
@@ -134,3 +142,5 @@ Légende : `[x]` fait, `[~]` partiel ou non vérifié, `[ ]` à faire.
 - `c62cc62` : retrait des actions inutiles et retour actif
 - `891092e` : transition native Ionic sur le retour
 - `76cd222` : connexion Google sur connexion et inscription
+- `b9992d2` : service et store du reset de mot de passe
+- `5a9e722` : page de demande de reset
