@@ -1,11 +1,19 @@
 <template>
   <ion-page>
+    <EnteteApplication />
     <ion-content>
       <main class="contenu">
-        <h1>Créer un compte</h1>
-        <p class="sous-titre">
-          Rejoignez la communauté Dealio pour publier vos annonces et contacter les vendeurs en direct.
-        </p>
+        <EnteteInscription />
+        <SelecteurRole />
+
+        <div class="google">
+          <ConnexionGoogle />
+          <div class="separateur">
+            <span />
+            <p>ou avec vos coordonnées</p>
+            <span />
+          </div>
+        </div>
 
         <FormulaireInscription />
 
@@ -13,6 +21,8 @@
           Vous avez déjà un compte ?
           <RouterLink to="/connexion">Se connecter</RouterLink>
         </p>
+
+        <BlocConfiance />
       </main>
     </ion-content>
   </ion-page>
@@ -23,12 +33,19 @@ import { IonContent, IonPage } from '@ionic/vue'
 import { RouterLink } from 'vue-router'
 
 import FormulaireInscription from '@/components/forms/FormulaireInscription.vue'
+import BlocConfiance from '@/components/inscription/BlocConfiance.vue'
+import ConnexionGoogle from '@/components/inscription/ConnexionGoogle.vue'
+import EnteteApplication from '@/components/inscription/EnteteApplication.vue'
+import EnteteInscription from '@/components/inscription/EnteteInscription.vue'
+import SelecteurRole from '@/components/inscription/SelecteurRole.vue'
 </script>
 
 <style scoped>
-.contenu { max-width: 520px; margin: 0 auto; padding: 24px 16px 48px; }
-h1 { margin: 0 0 8px; font-size: 28px; }
-.sous-titre { margin: 0 0 24px; color: var(--app-text-secondary); line-height: 1.5; }
-.deja-compte { margin: 24px 0 0; color: var(--app-text-secondary); text-align: center; }
-.deja-compte a { color: var(--ion-color-primary); font-weight: 600; }
+.contenu { max-width: 520px; margin: 0 auto; padding: 8px 16px 48px; }
+.google { margin-top: 24px; margin-bottom: 20px; }
+.separateur { display: flex; align-items: center; gap: 12px; padding: 4px 0; }
+.separateur span { flex: 1; height: 1px; background: var(--app-border); opacity: 0.5; }
+.separateur p { flex-shrink: 0; margin: 0; color: var(--app-text-secondary); font-size: 13px; font-weight: 500; }
+.deja-compte { margin: 40px 0 0; color: var(--app-text-secondary); text-align: center; font-size: 14px; }
+.deja-compte a { display: inline-flex; align-items: center; gap: 2px; color: var(--ion-color-primary); font-weight: 700; text-decoration: none; }
 </style>

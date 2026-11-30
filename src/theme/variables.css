@@ -1,24 +1,47 @@
 :root {
-  --ion-color-primary: #0f766e;
-  --ion-color-primary-rgb: 15, 118, 110;
+  --ion-color-primary: #00236f;
+  --ion-color-primary-rgb: 0, 35, 111;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #0d6861;
-  --ion-color-primary-tint: #278480;
+  --ion-color-primary-shade: #001f62;
+  --ion-color-primary-tint: #1a397d;
 
-  --ion-color-warning: #f59e0b;
-  --ion-color-success: #16a34a;
-  --ion-color-danger: #dc2626;
+  --ion-color-secondary: #006c49;
+  --ion-color-secondary-rgb: 0, 108, 73;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
 
-  --ion-background-color: #f3f4f6;
-  --ion-text-color: #111827;
-  --ion-font-family: system-ui, -apple-system, 'Roboto', sans-serif;
+  --ion-color-warning: #ef9900;
+  --ion-color-success: #006c49;
+  --ion-color-danger: #ba1a1a;
 
-  /* custom tokens */
+  --ion-background-color: #f8f9ff;
+  --ion-text-color: #0b1c30;
+  --ion-font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Roboto', sans-serif;
+
+  /* Tokens de l'écran d'inscription, alignés sur la maquette */
   --app-surface: #ffffff;
-  --app-border: #e5e7eb;
-  --app-text-secondary: #6b7280;
+  --app-surface-container: #e5eeff;
+  --app-surface-container-low: #eff4ff;
+  --app-surface-container-high: #dce9ff;
+  --app-primary-fixed: #dce1ff;
+  --app-secondary-container: #6cf8bb;
+  --app-tertiary-fixed: #ffddb8;
+  --app-tertiary-fixed-dim: #ffb95f;
+  --app-border: #c5c5d3;
+  --app-outline: #757682;
+  --app-text-secondary: #444651;
+  --app-on-primary: #ffffff;
+  --app-on-secondary-container: #00714d;
+  --app-on-tertiary-fixed: #2a1700;
+  --app-error: #ba1a1a;
+  --app-google-blue: #4285f4;
+  --app-google-green: #34a853;
+  --app-google-yellow: #fbbc05;
+  --app-google-red: #ea4335;
   --app-radius: 12px;
+  --app-radius-sm: 8px;
   --app-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --app-shadow-md: 0 4px 12px rgba(0, 35, 111, 0.12);
   --app-space: 16px;
 }
