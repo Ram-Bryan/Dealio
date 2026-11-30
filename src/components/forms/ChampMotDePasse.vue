@@ -46,11 +46,11 @@ withDefaults(
     id?: string
     modelValue: string
     force: ForceMotDePasse
-    erreur?: string
+    erreur?: string | null
   }>(),
   {
     id: undefined,
-    erreur: undefined,
+    erreur: null,
   },
 )
 

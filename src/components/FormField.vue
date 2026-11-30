@@ -64,7 +64,7 @@ const props = withDefaults(
     placeholder?: string
     icone?: string
     prefixe?: string
-    erreur?: string
+    erreur?: string | null
     autocomplete?: AutocompleteChamp
     inputmode?: InputModeChamp
     required?: boolean
@@ -76,7 +76,7 @@ const props = withDefaults(
     placeholder: '',
     icone: undefined,
     prefixe: undefined,
-    erreur: undefined,
+    erreur: null,
     autocomplete: undefined,
     inputmode: undefined,
     required: false,
@@ -92,54 +92,12 @@ const erreurId = `${identifiantGenere}-erreur`
 </script>
 
 <style scoped>
-.champ-formulaire {
-  display: grid;
-  gap: 6px;
-  margin-bottom: var(--app-space);
-}
-
-label {
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.zone-saisie {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 0 12px;
-  background: var(--app-surface);
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius);
-}
-
-.zone-saisie:focus-within {
-  border-color: var(--ion-color-primary);
-  outline: 2px solid var(--ion-color-primary-tint);
-  outline-offset: 1px;
-}
-
-.zone-saisie.avec-erreur {
-  border-color: var(--ion-color-danger);
-}
-
-ion-input {
-  flex: 1;
-  min-height: 48px;
-  --padding-start: 0;
-  --padding-end: 0;
-}
-
-.icone,
-.prefixe {
-  color: var(--app-text-secondary);
-  font-size: 18px;
-}
-
-.erreur-champ {
-  margin: 0;
-  color: var(--ion-color-danger);
-  font-size: 12px;
-}
+.champ-formulaire { display: grid; gap: 6px; margin-bottom: var(--app-space); }
+label { font-size: 14px; font-weight: 600; }
+.zone-saisie { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; background: var(--app-surface); border: 1px solid var(--app-border); border-radius: var(--app-radius); }
+.zone-saisie:focus-within { border-color: var(--ion-color-primary); outline: 2px solid var(--ion-color-primary-tint); outline-offset: 1px; }
+.zone-saisie.avec-erreur { border-color: var(--ion-color-danger); }
+ion-input { flex: 1; min-height: 48px; --padding-start: 0; --padding-end: 0; }
+.icone, .prefixe { color: var(--app-text-secondary); font-size: 18px; }
+.erreur-champ { margin: 0; color: var(--ion-color-danger); font-size: 12px; }
 </style>
