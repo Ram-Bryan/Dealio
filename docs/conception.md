@@ -27,7 +27,7 @@ Les recherches publiées, notifications et comptes d’agents vérifiés sont pr
 
 ## MVP (v1)
 
-- Inscription et connexion par email ou téléphone avec Firebase Authentication
+- Inscription et connexion par email ou par Google (GoogleAuthProvider ou signInWithPopup) avec Firebase Authentication
 - Liste des annonces et fiche détaillée
 - Création d’une annonce avec 3 à 5 photos (caméra ou galerie, compression avant envoi)
 - Filtres simples : catégorie, vente ou location, prix minimum/maximum et ville
@@ -35,7 +35,7 @@ Les recherches publiées, notifications et comptes d’agents vérifiés sont pr
 - Ajout et retrait de favoris
 - Profil minimal et section « Mes annonces » : modifier, supprimer, marquer comme louée ou vendue
 - Signalement d’une annonce, avec notification.
-- Inscription et connexion
+- Inscription et connexion par google ou email/mdp
 
 
 ## Modèle de données conceptuel
