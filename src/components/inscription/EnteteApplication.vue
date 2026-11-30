@@ -21,14 +21,13 @@
 </template>
 
 <script setup lang="ts">
-import { IonIcon } from '@ionic/vue'
+import { IonIcon, useIonRouter } from '@ionic/vue'
 import { chevronBackOutline } from 'ionicons/icons'
-import { useRouter } from 'vue-router'
 
-const router = useRouter()
+const ionRouter = useIonRouter()
 
 function retour(): void {
-  void router.replace('/connexion')
+  ionRouter.navigate('/connexion', 'back', 'push')
 }
 </script>
 
