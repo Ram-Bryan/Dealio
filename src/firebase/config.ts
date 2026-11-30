@@ -1,5 +1,9 @@
 import { initializeApp } from 'firebase/app'
-import { initializeAuth, indexedDBLocalPersistence } from 'firebase/auth'
+import {
+  browserPopupRedirectResolver,
+  indexedDBLocalPersistence,
+  initializeAuth,
+} from 'firebase/auth'
 import { getFirestore } from 'firebase/firestore'
 
 const firebaseConfig = {
@@ -15,6 +19,7 @@ export const firebaseApp = initializeApp(firebaseConfig)
 
 export const auth = initializeAuth(firebaseApp, {
   persistence: indexedDBLocalPersistence,
+  popupRedirectResolver: browserPopupRedirectResolver,
 })
 
 export const db = getFirestore(firebaseApp)

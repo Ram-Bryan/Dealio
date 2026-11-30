@@ -11,11 +11,25 @@
         <dl class="informations">
           <div>
             <dt>Email</dt>
-            <dd>{{ authStore.utilisateur?.email ?? authStore.profil?.email ?? 'Non renseigné' }}</dd>
+            <dd>
+              {{ authStore.utilisateur?.email ?? authStore.profil?.email ?? 'Non renseigné' }}
+            </dd>
           </div>
           <div>
             <dt>Téléphone</dt>
             <dd>{{ authStore.profil?.telephone ?? 'Non renseigné' }}</dd>
+          </div>
+          <div v-if="authStore.profil?.ville">
+            <dt>Ville principale</dt>
+            <dd>{{ authStore.profil.ville }}</dd>
+          </div>
+          <div v-if="authStore.profil?.typeCompte">
+            <dt>Type de compte</dt>
+            <dd>{{ authStore.profil.typeCompte === 'pro' ? 'Pro & Agent' : 'Particulier' }}</dd>
+          </div>
+          <div v-if="typeof authStore.profil?.alertesWhatsApp === 'boolean'">
+            <dt>Alertes WhatsApp & SMS</dt>
+            <dd>{{ authStore.profil.alertesWhatsApp ? 'Activées' : 'Désactivées' }}</dd>
           </div>
         </dl>
         <p
@@ -44,11 +58,45 @@ const authStore = useAuthStore()
 const { enCours, erreur, deconnecter } = useDeconnexion()
 </script>
 <style scoped>
-.profil { max-width: 480px; margin: 0 auto; }
-.profil h1 { margin: 0 0 24px; color: var(--ion-color-primary); font-size: 24px; font-weight: 800; }
-.informations { display: grid; gap: 16px; margin: 0 0 24px; }
-.informations div { padding: 12px; background: var(--app-surface); border-radius: var(--app-radius); box-shadow: var(--app-shadow); }
-dt { color: var(--app-text-secondary); font-size: 12px; font-weight: 600; }
-dd { margin: 4px 0 0; color: var(--ion-text-color); font-size: 14px; overflow-wrap: anywhere; }
-.erreur { margin: 0 0 12px; padding: 12px; color: var(--app-error); background: var(--app-surface); border: 1px solid var(--app-error); border-radius: var(--app-radius); font-size: 13px; }
+.profil {
+  max-width: 480px;
+  margin: 0 auto;
+}
+.profil h1 {
+  margin: 0 0 24px;
+  color: var(--ion-color-primary);
+  font-size: 24px;
+  font-weight: 800;
+}
+.informations {
+  display: grid;
+  gap: 16px;
+  margin: 0 0 24px;
+}
+.informations div {
+  padding: 12px;
+  background: var(--app-surface);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
+}
+dt {
+  color: var(--app-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+dd {
+  margin: 4px 0 0;
+  color: var(--ion-text-color);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.erreur {
+  margin: 0 0 12px;
+  padding: 12px;
+  color: var(--app-error);
+  background: var(--app-surface);
+  border: 1px solid var(--app-error);
+  border-radius: var(--app-radius);
+  font-size: 13px;
+}
 </style>

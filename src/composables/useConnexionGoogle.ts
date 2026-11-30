@@ -1,12 +1,14 @@
 import { ref } from 'vue'
 import type { Ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import type { RouteLocationRaw } from 'vue-router'
 
 import { MESSAGES_VALIDATION } from '@/constants/validation'
 import { useAuthStore } from '@/stores/auth'
+import type { TypeCompte } from '@/types/utilisateur'
 import { cibleRedirectionSure } from '@/utils/redirection'
 
-export function useConnexionGoogle(): {
+export function useConnexionGoogle(typeCompteInitial?: () => TypeCompte | undefined): {
   enCours: Ref<boolean>
   erreur: Ref<string | null>
   connecter: () => Promise<void>
@@ -17,8 +19,20 @@ export function useConnexionGoogle(): {
   const enCours = ref(false)
   const erreur = ref<string | null>(null)
 
-  function cibleApresConnexion(): string {
-    if (authStore.profilIncomplet) return '/profil/modifier'
+  function cibleApresConnexion(): RouteLocationRaw {
+    if (authStore.profilIncomplet) {
+      const typeCompte = typeCompteInitial?.()
+      return {
+        name: 'modifier-profil',
+        query: {
+          redirect:
+            route.name === 'inscription'
+              ? '/accueil'
+              : cibleRedirectionSure(route.query.redirect ?? route.query.redirection),
+          ...(typeCompte ? { typeCompte } : {}),
+        },
+      }
+    }
     if (route.name === 'inscription') return '/accueil'
     return cibleRedirectionSure(route.query.redirect ?? route.query.redirection)
   }

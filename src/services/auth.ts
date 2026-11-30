@@ -14,14 +14,18 @@ import { doc, serverTimestamp, setDoc } from 'firebase/firestore'
 
 import { MESSAGES_VALIDATION } from '@/constants/validation'
 import { auth, db } from '@/firebase/config'
-import type { Utilisateur } from '@/types/utilisateur'
-import { lireProfil } from './utilisateurs'
+import type { TypeCompte, Utilisateur } from '@/types/utilisateur'
+import { lireProfil, mettreAJourProfil } from './utilisateurs'
 
 export interface DonneesInscription {
   nom: string
   email: string
   telephone: string
   motDePasse: string
+  typeCompte: TypeCompte
+  ville: string
+  alertesWhatsApp: boolean
+  conditionsAcceptees: boolean
 }
 
 export interface ResultatInscription {
@@ -35,7 +39,24 @@ export interface ResultatConnexion {
   profilIncomplet: boolean
 }
 
+export interface DonneesProfilACompleter {
+  nom: string
+  telephone: string
+  typeCompte: TypeCompte
+  ville: string
+  alertesWhatsApp: boolean
+  conditionsAcceptees: boolean
+}
+
 const IDENTIFIANTS_INCORRECTS = 'Email ou mot de passe incorrect.'
+
+const MESSAGES_FIRESTORE = {
+  permissionDenied:
+    'Connexion Google réussie, mais Firestore refuse l’accès au profil. Vérifiez les règles Firestore.',
+  failedPrecondition:
+    'Firestore ne peut pas traiter la demande. Vérifiez que la base de données est créée et configurée.',
+  unavailable: 'Firestore est temporairement indisponible. Vérifiez votre connexion puis réessayez.',
+} as const
 
 const MESSAGES_FIREBASE: Record<string, string> = {
   'auth/email-already-in-use': 'Cette adresse email est déjà utilisée.',
@@ -53,10 +74,20 @@ const MESSAGES_FIREBASE: Record<string, string> = {
   'auth/popup-closed-by-user': 'Connexion Google annulée.',
   'auth/cancelled-popup-request': 'Une connexion Google est déjà en cours.',
   'auth/popup-blocked': 'Autorisez les fenêtres surgissantes pour continuer.',
-  'auth/account-exists-with-different-credential': 'Un compte existe déjà avec cette adresse email.',
+  'auth/unauthorized-domain': 'Ce domaine n’est pas autorisé dans Firebase Authentication.',
+  'auth/account-exists-with-different-credential':
+    'Un compte existe déjà avec cette adresse email.',
   'auth/network-request-failed': 'Connexion réseau indisponible. Réessayez.',
   'auth/too-many-requests': 'Trop de tentatives. Réessayez plus tard.',
   'auth/operation-not-allowed': 'Ce mode de connexion est indisponible.',
+  'auth/invalid-api-key': 'La configuration Firebase de l’application est invalide.',
+  'auth/invalid-oauth-client-id': 'La configuration du client OAuth Google est invalide.',
+  'firestore/permission-denied': MESSAGES_FIRESTORE.permissionDenied,
+  'permission-denied': MESSAGES_FIRESTORE.permissionDenied,
+  'firestore/failed-precondition': MESSAGES_FIRESTORE.failedPrecondition,
+  'failed-precondition': MESSAGES_FIRESTORE.failedPrecondition,
+  'firestore/unavailable': MESSAGES_FIRESTORE.unavailable,
+  unavailable: MESSAGES_FIRESTORE.unavailable,
 }
 
 function codeFirebase(erreur: unknown): string | null {
@@ -72,29 +103,31 @@ export function traduireErreurAuth(erreur: unknown): string {
   return MESSAGES_FIREBASE[code] ?? MESSAGES_VALIDATION.erreurInconnue
 }
 
-async function enregistrerProfil(uid: string, profil: Utilisateur): Promise<boolean> {
-  try {
-    await setDoc(doc(db, 'utilisateurs', uid), { ...profil, creeLe: serverTimestamp() })
-    return false
-  } catch {
-    return true
-  }
+async function enregistrerProfil(uid: string, profil: Utilisateur): Promise<void> {
+  const profilSansValeursAbsentes = Object.fromEntries(
+    Object.entries(profil).filter(([, valeur]) => valeur !== undefined),
+  )
+  await setDoc(doc(db, 'utilisateurs', uid), {
+    ...profilSansValeursAbsentes,
+    ...(profil.conditionsAcceptees ? { conditionsAccepteesLe: serverTimestamp() } : {}),
+    creeLe: serverTimestamp(),
+  })
 }
 
 export async function inscrire(donnees: DonneesInscription): Promise<ResultatInscription> {
-  const identifiants = await createUserWithEmailAndPassword(
-    auth,
-    donnees.email,
-    donnees.motDePasse,
-  )
+  const identifiants = await createUserWithEmailAndPassword(auth, donnees.email, donnees.motDePasse)
   const profil: Utilisateur = {
     nom: donnees.nom,
     email: donnees.email,
     telephone: donnees.telephone,
+    typeCompte: donnees.typeCompte,
+    ville: donnees.ville,
+    alertesWhatsApp: donnees.alertesWhatsApp,
+    conditionsAcceptees: donnees.conditionsAcceptees,
   }
-  const profilIncomplet = await enregistrerProfil(identifiants.user.uid, profil)
+  await enregistrerProfil(identifiants.user.uid, profil)
 
-  return { utilisateur: identifiants.user, profilIncomplet }
+  return { utilisateur: identifiants.user, profilIncomplet: false }
 }
 
 export async function connecter(email: string, motDePasse: string): Promise<ResultatConnexion> {
@@ -116,6 +149,34 @@ export async function envoyerResetMotDePasse(email: string): Promise<void> {
 
 export async function deconnecter(): Promise<void> {
   await signOut(auth)
+}
+
+export async function completerProfil(
+  uid: string,
+  donnees: DonneesProfilACompleter,
+): Promise<Utilisateur> {
+  const profil: Utilisateur = {
+    nom: donnees.nom,
+    telephone: donnees.telephone,
+    typeCompte: donnees.typeCompte,
+    ville: donnees.ville,
+    alertesWhatsApp: donnees.alertesWhatsApp,
+    conditionsAcceptees: donnees.conditionsAcceptees,
+  }
+  if (auth.currentUser?.email) profil.email = auth.currentUser.email
+  if (auth.currentUser?.photoURL) profil.urlPhoto = auth.currentUser.photoURL
+  await mettreAJourProfil(uid, profil)
+  return profil
+}
+
+function profilGoogleComplet(profil: Utilisateur): boolean {
+  return Boolean(
+    profil.nom.trim() &&
+    profil.telephone &&
+    profil.typeCompte &&
+    profil.ville &&
+    profil.conditionsAcceptees,
+  )
 }
 
 export function creerVerificateurRecaptcha(container: HTMLElement | string): RecaptchaVerifier {
@@ -147,7 +208,9 @@ export async function connecterAvecGoogle(): Promise<ResultatConnexion> {
   const identifiants = await signInWithPopup(auth, fournisseur)
   const utilisateur = identifiants.user
   const profil = await lireProfil(utilisateur.uid)
-  if (profil) return { utilisateur, profil, profilIncomplet: false }
+  if (profil) {
+    return { utilisateur, profil, profilIncomplet: !profilGoogleComplet(profil) }
+  }
 
   const profilGoogle: Utilisateur = {
     nom: utilisateur.displayName ?? utilisateur.email?.split('@')[0] ?? 'Utilisateur',
@@ -155,6 +218,6 @@ export async function connecterAvecGoogle(): Promise<ResultatConnexion> {
     telephone: '',
     urlPhoto: utilisateur.photoURL ?? undefined,
   }
-  const echec = await enregistrerProfil(utilisateur.uid, profilGoogle)
-  return { utilisateur, profil: echec ? null : profilGoogle, profilIncomplet: true }
+  await enregistrerProfil(utilisateur.uid, profilGoogle)
+  return { utilisateur, profil: profilGoogle, profilIncomplet: true }
 }

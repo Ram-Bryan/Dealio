@@ -1,41 +1,41 @@
-# Design System (draft)
+# Design System Dealio
 
-**Style:** clean, light, trustworthy. White cards on a soft grey background, one strong primary color, rounded corners, little decoration.
+Référence des composants actuellement utilisés dans l’interface Ionic Vue.
 
-## Colors
+**Style :** clair, rassurant et mobile-first. Fond bleu très pâle, surfaces blanches, bleu nuit pour les actions principales et vert pour les états positifs.
 
-| Role | Value | Use |
-|---|---|---|
-| Primary | `#0F766E` (teal) | buttons, active tab, links |
-| Accent | `#F59E0B` (amber) | prices, highlights |
-| Success | `#16A34A` | "published" badge |
-| Danger | `#DC2626` | delete, report, errors |
-| Text | `#111827` / secondary `#6B7280` | titles / details |
-| Background | `#F3F4F6` | page |
-| Surface | `#FFFFFF` | cards, inputs |
-| Border | `#E5E7EB` | dividers |
+## Couleurs
 
-## Typography
+| Rôle             | Valeur    | Usage                                   |
+| ---------------- | --------- | --------------------------------------- |
+| Primaire         | `#00236F` | Boutons, liens et éléments sélectionnés |
+| Secondaire       | `#006C49` | Indicateurs positifs et opt-in          |
+| Alerte           | `#EF9900` | Avertissements et mises en avant        |
+| Erreur           | `#BA1A1A` | Erreurs et actions destructives         |
+| Texte            | `#0B1C30` | Titres et contenu principal             |
+| Texte secondaire | `#444651` | Descriptions et aides                   |
+| Fond             | `#F8F9FF` | Fond des pages                          |
+| Surface          | `#FFFFFF` | Cartes et champs                        |
+| Conteneur        | `#E5EEFF` | Surfaces secondaires et sélections      |
+| Bordure          | `#C5C5D3` | Séparateurs et contours                 |
 
-- **Font:** system stack (Roboto on Android). No download, works offline.
-- **Sizes:**
-  - Title: 20 px bold
-  - Card title: 16 px semibold
-  - Body: 14 px
-  - Caption: 12 px
-- **Price:** 18 px bold in accent color, with the period (`/mois`) in 12 px grey.
+Les valeurs de référence sont définies dans `src/theme/variables.css`.
 
-## Spacing, shape, depth
+## Typographie
 
-- **Spacing scale** (4 px base): 4, 8, 12, 16, 24.
-- **Radius:** 12 px (cards, inputs, buttons), 999 px (badges).
-- **Shadow:** one only — `0 1px 3px rgba(0,0,0,.08)`.
-- **Cards:** 4:3 image on top, title, price, city.
+- **Police :** Plus Jakarta Sans, avec une pile système de secours.
+- **Titres de page :** 22 à 25 px, gras.
+- **Titres de carte :** 16 à 17 px, semi-gras.
+- **Texte courant :** 14 px.
+- **Aide et légendes :** 10 à 12 px.
 
-## Component rules
+## Espacement et composants
 
-- **Primary button:** full width, filled primary, 48 px tall.
-- **Inputs:** white, 1 px border, 12 px radius.
-- **Status badge:** pill, green for published, grey for concluded (Sold or Rented).
-- **Icons:** Ionicons `-outline` style everywhere.
-- **Motion:** 200 ms transform and opacity only.
+- **Espacements usuels :** multiples de 4 px, principalement 8, 12, 16, 20 et 24 px.
+- **Rayon :** 12 px pour les cartes, champs et boutons ; 999 px pour les badges.
+- **Ombres :** `--app-shadow` pour les surfaces, `--app-shadow-md` pour les éléments mis en avant.
+- **Bouton principal :** pleine largeur, primaire, hauteur minimale de 48 px.
+- **Champs :** surface blanche, contour visible au focus, rayon de 12 px.
+- **Badges :** forme pilule, couleur adaptée à leur état.
+- **Icônes :** Ionicons en variante `outline` lorsque disponible.
+- **Transitions :** 160 ms sur transformation, opacité ou ombre ; éviter les animations décoratives.

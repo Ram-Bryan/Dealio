@@ -49,7 +49,23 @@ describe('useConnexionGoogle', () => {
 
     await connecter()
 
-    expect(remplacer).toHaveBeenCalledWith('/profil/modifier')
+    expect(remplacer).toHaveBeenCalledWith({
+      name: 'modifier-profil',
+      query: { redirect: '/accueil' },
+    })
+  })
+
+  it('transmet le type de compte choisi lors de la complétion Google', async () => {
+    authStore.profilIncomplet = true
+    route.name = 'inscription'
+    const { connecter } = useConnexionGoogle(() => 'pro')
+
+    await connecter()
+
+    expect(remplacer).toHaveBeenCalledWith({
+      name: 'modifier-profil',
+      query: { redirect: '/accueil', typeCompte: 'pro' },
+    })
   })
 
   it('affiche le message Google sans rediriger en cas d’erreur', async () => {

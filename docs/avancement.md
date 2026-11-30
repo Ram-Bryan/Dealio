@@ -6,6 +6,8 @@ Dernier commit : `5a9e722`
 
 Date : 30 novembre 2026
 
+État de travail : modifications d’authentification et de profil en cours, non commitées.
+
 Légende : `[x]` fait, `[~]` partiel ou non vérifié, `[ ]` à faire.
 
 > Ce chantier override deux décisions de `todo.md` : la connexion par **SMS** et la connexion **Google** sont désormais demandées explicitement, alors qu’elles étaient classées hors périmètre.
@@ -18,16 +20,18 @@ Légende : `[x]` fait, `[~]` partiel ou non vérifié, `[ ]` à faire.
 - [x] `src/firebase/config.ts` et connexion Firebase
 - [x] Auth Email/Password activée dans la console Firebase
 - [x] Constantes, types et thème (`src/theme/variables.css`)
+- [x] Guide de design (`docs/design_system.md`) aligné sur les tokens du thème actuel
 - [x] Routes définies dans `src/router/index.ts` et `IonRouterOutlet`
 - [x] Store `useAuthStore` : utilisateur, profil, `estConnecte`, `chargement`, `profilIncomplet`
 - [x] Composants communs de saisie : `ChampSaisie`, `MotDePasseMaquette`, `BoutonPrincipal`, `ErrorMessage`
 - [x] Utilitaires `normaliserTelephone` et `validerTelephone`
 - [x] `lireProfil` dans `src/services/utilisateurs.ts`
 - [x] Déconnexion depuis le profil
-- [~] Règles Firestore écrites, déploiement non vérifié dans ce chantier
+- [~] Règles Firestore écrites, déploiement non vérifié
 - [~] `usePhotoPicker` présent dans le code, non vérifié ici
 - [x] `envoyerResetMotDePasse`
-- [ ] `mettreAJourProfil` et `supprimerCompte`
+- [x] Mise à jour du profil avec `mettreAJourProfil` et complétion après connexion Google
+- [ ] Suppression de compte (`supprimerCompte`)
 - [ ] `VilleSelect` / `CategorieSelect` dédiés (un `ChampVille` existe)
 - [ ] Services favoris, signalements et notifications
 
@@ -66,16 +70,20 @@ Légende : `[x]` fait, `[~]` partiel ou non vérifié, `[ ]` à faire.
 ### Google — ajout demandé
 
 - [x] Bouton Google fonctionnel sur `/connexion` et `/inscription`
-- [x] `GoogleAuthProvider` + `signInWithPopup`
+- [x] `GoogleAuthProvider` + `signInWithPopup` avec `browserPopupRedirectResolver`
 - [x] Création du profil au premier login Google
-- [x] Profil incomplet → `/profil/modifier`
+- [x] Profil incomplet → formulaire `/profil/modifier` obligatoire, y compris après rechargement
+- [x] Complétion du profil : nom, téléphone, type de compte, ville et consentement
+- [x] Sauvegarde des préférences d’alertes WhatsApp/SMS (désactivées par défaut)
 - [x] Profil existant → `/accueil` ou redirection demandée
 - [x] Loading, erreurs françaises et garde anti-double-clic
-- [ ] Activer le fournisseur Google dans la console Firebase
-- [ ] Configurer l’écran de consentement OAuth et les domaines autorisés
+- [x] Erreurs Firestore traduites et erreurs d’écriture remontées à l’utilisateur
+- [x] Fournisseur Google activé dans Firebase et domaine `localhost` autorisé
+- [x] Connexion Google réelle vérifiée dans le navigateur
+- [~] Domaine OAuth de production à vérifier (le flux web sur `localhost` fonctionne)
 - [ ] Ajouter l’empreinte SHA-1 pour Android/Capacitor
 - [ ] Basculer en `signInWithRedirect` si la popup est bloquée sur mobile natif
-- [ ] Test avec un vrai compte Google
+- [~] Parcours de complétion Google avec écriture Firestore à retester de bout en bout
 
 ---
 
@@ -104,6 +112,22 @@ Légende : `[x]` fait, `[~]` partiel ou non vérifié, `[ ]` à faire.
 - [x] Transition native Ionic sur le retour
 - [x] Marque centrée dans l’en-tête
 - [x] Bouton Google branché
+- [x] Type de compte choisi relié au formulaire et enregistré dans le profil
+- [x] Ville principale enregistrée dans le profil
+- [x] Consentement et choix d’alertes explicites, décochés par défaut
+- [~] Les textes et URL des CGU et de la politique de confidentialité restent à fournir
+
+---
+
+## Profil et complétion
+
+- [x] Page `/profil/modifier` avec formulaire de complétion après connexion Google
+- [x] Champs nom, téléphone malgache, type de compte et ville
+- [x] Consentement requis, alertes facultatives et désactivées par défaut
+- [x] Enregistrement du profil et des préférences dans Firestore
+- [x] Affichage du téléphone, de la ville, du type de compte et des alertes dans `/profil`
+- [~] Vérification réelle de l’écriture Firestore et déploiement des règles à faire
+- [ ] Suppression du compte
 
 ---
 
@@ -111,21 +135,26 @@ Légende : `[x]` fait, `[~]` partiel ou non vérifié, `[ ]` à faire.
 
 - [x] `npm run lint`
 - [x] `npm run typecheck`
-- [x] `npm test -- --run` : 77 tests passés
-- [x] `npm run build`
-- [x] Contrôle navigateur : onglets, formatage, validation, focus, liens, styles, animation, reset
-- [x] Aucune erreur console lors des contrôles
-- [ ] Parcours bout en bout avec vrais comptes Firebase
+- [x] `npm test -- --run` : 80 tests passés
+- [x] `npm run build` : OK
+- [x] Contrôle navigateur refait après les changements du formulaire de complétion
+- [x] Connexion Google testée avec un compte réel dans le navigateur
+- [ ] Inscription complète et écriture du profil vérifiées de bout en bout avec Firestore
+- [ ] Parcours reset par e-mail et connexion SMS vérifiés avec de vrais comptes/numéros
 
 ---
 
 ## Reste à faire sur le projet
 
-- [ ] Compléter le profil : mise à jour et suppression de compte
+- [ ] Fournir et publier les textes/URL des CGU et de la politique de confidentialité
+- [ ] Tester la sauvegarde du profil complété Google et déployer/vérifier `firestore.rules`
+- [ ] Suppression de compte
+- [ ] Vérifier l’inscription par e-mail avec type, ville et consentements dans Firestore
+- [ ] Tester le reset par e-mail et la connexion SMS avec Firebase réel
+- [ ] Configurer Google natif Android (empreinte SHA-1 et flux adapté)
 - [ ] Favoris, signalements et notifications
 - [ ] Sélecteurs villes / catégories réutilisables
 - [ ] Écrans annonces de la personne B : liste, fiche, publication, mes annonces
-- [ ] Vérifier et déployer `firestore.rules` et les index
 - [ ] Intégration bout en bout et mise à jour du README
 - [ ] Ajout Android via `npx cap add android`
 

@@ -9,11 +9,14 @@ import {
   connecterAvecTelephone as connecterTelephoneService,
   deconnecter as deconnecterService,
   envoyerResetMotDePasse as envoyerResetService,
+  completerProfil as completerProfilService,
   inscrire as inscrireService,
   traduireErreurAuth,
+  type DonneesProfilACompleter,
   type DonneesInscription,
 } from '@/services/auth'
 import type { Utilisateur } from '@/types/utilisateur'
+import { lireProfil } from '@/services/utilisateurs'
 
 export const useAuthStore = defineStore('auth', () => {
   const utilisateur = shallowRef<User | null>(null)
@@ -27,17 +30,38 @@ export const useAuthStore = defineStore('auth', () => {
 
   const estConnecte = computed(() => utilisateur.value !== null)
 
-  function definirSession(donneesUtilisateur: User | null, donneesProfil: Utilisateur | null = null) {
+  function definirSession(
+    donneesUtilisateur: User | null,
+    donneesProfil: Utilisateur | null = null,
+  ) {
     utilisateur.value = donneesUtilisateur
     profil.value = donneesProfil
   }
 
   function ecouterSession() {
-    onAuthStateChanged(auth, (firebaseUser) => {
+    onAuthStateChanged(auth, async (firebaseUser) => {
       utilisateur.value = firebaseUser
       if (!firebaseUser) {
         profil.value = null
         profilIncomplet.value = false
+      } else if (
+        firebaseUser.providerData.some((fournisseur) => fournisseur.providerId === 'google.com')
+      ) {
+        try {
+          const profilGoogle = await lireProfil(firebaseUser.uid)
+          profil.value = profilGoogle
+          profilIncomplet.value =
+            !profilGoogle ||
+            !profilGoogle.nom.trim() ||
+            !profilGoogle.telephone ||
+            !profilGoogle.typeCompte ||
+            !profilGoogle.ville ||
+            !profilGoogle.conditionsAcceptees
+        } catch (erreur) {
+          if (import.meta.env.DEV) console.error('Impossible de charger le profil Google :', erreur)
+          profil.value = null
+          profilIncomplet.value = true
+        }
       }
       sessionPrete.value = true
       resoudreSession?.()
@@ -60,11 +84,20 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       const resultat = await inscrireService(donnees)
       profilIncomplet.value = resultat.profilIncomplet
-      definirSession(resultat.utilisateur, resultat.profilIncomplet ? null : {
-        nom: donnees.nom,
-        email: donnees.email,
-        telephone: donnees.telephone,
-      })
+      definirSession(
+        resultat.utilisateur,
+        resultat.profilIncomplet
+          ? null
+          : {
+              nom: donnees.nom,
+              email: donnees.email,
+              telephone: donnees.telephone,
+              typeCompte: donnees.typeCompte,
+              ville: donnees.ville,
+              alertesWhatsApp: donnees.alertesWhatsApp,
+              conditionsAcceptees: donnees.conditionsAcceptees,
+            },
+      )
     } catch (erreur) {
       throw new Error(traduireErreurAuth(erreur))
     } finally {
@@ -92,16 +125,31 @@ export const useAuthStore = defineStore('auth', () => {
       profilIncomplet.value = resultat.profilIncomplet
       definirSession(resultat.utilisateur, resultat.profil)
     } catch (erreur) {
+      if (import.meta.env.DEV) {
+        console.error('Échec de la connexion Google :', erreur)
+      }
       throw new Error(traduireErreurAuth(erreur))
     } finally {
       chargement.value = false
     }
   }
 
-  async function connecterAvecTelephone(
-    resultat: ConfirmationResult,
-    code: string,
-  ): Promise<void> {
+  async function completerProfil(donnees: DonneesProfilACompleter): Promise<void> {
+    const utilisateurConnecte = utilisateur.value
+    if (!utilisateurConnecte) throw new Error('Connectez-vous pour compléter votre profil.')
+
+    chargement.value = true
+    try {
+      profil.value = await completerProfilService(utilisateurConnecte.uid, donnees)
+      profilIncomplet.value = false
+    } catch (erreur) {
+      throw new Error(traduireErreurAuth(erreur))
+    } finally {
+      chargement.value = false
+    }
+  }
+
+  async function connecterAvecTelephone(resultat: ConfirmationResult, code: string): Promise<void> {
     chargement.value = true
     try {
       const resultatFinal = await connecterTelephoneService(resultat, code)
@@ -154,6 +202,7 @@ export const useAuthStore = defineStore('auth', () => {
     connecterAvecTelephone,
     deconnecter,
     envoyerResetMotDePasse,
+    completerProfil,
     inscrire,
   }
 })

@@ -69,6 +69,7 @@ import { ref } from 'vue'
 
 import { useFormulaireInscription } from '@/composables/useFormulaireInscription'
 import { VILLE_DEFAUT } from '@/constants/inscription'
+import type { TypeCompte } from '@/types/utilisateur'
 import BoutonPrincipal from '@/components/inscription/BoutonPrincipal.vue'
 import ChampSaisie from '@/components/inscription/ChampSaisie.vue'
 import ChampVille from '@/components/inscription/ChampVille.vue'
@@ -76,16 +77,43 @@ import ChampsContact from '@/components/inscription/ChampsContact.vue'
 import ConditionsInscription from '@/components/inscription/ConditionsInscription.vue'
 import MotDePasseMaquette from '@/components/inscription/MotDePasseMaquette.vue'
 
+const props = defineProps<{ typeCompte: TypeCompte }>()
+
 const {
-  champs, erreurs, erreurGenerale, enCours, forceMotDePasse,
-  modifierChamp, validerALaSortie, soumettre,
+  champs,
+  erreurs,
+  erreurGenerale,
+  enCours,
+  forceMotDePasse,
+  modifierChamp,
+  validerALaSortie,
+  soumettre: soumettreInscription,
 } = useFormulaireInscription()
 
 const ville = ref<string>(VILLE_DEFAUT)
-const alertes = ref(true)
+const alertes = ref(false)
+
+async function soumettre(): Promise<void> {
+  await soumettreInscription({
+    typeCompte: props.typeCompte,
+    ville: ville.value,
+    alertesWhatsApp: alertes.value,
+  })
+}
 </script>
 
 <style scoped>
-.erreur-generale { margin: 0 0 16px; padding: 12px; color: var(--app-error); background: var(--app-surface); border: 1px solid var(--app-error); border-radius: var(--app-radius); font-size: 13px; }
-.formulaire { display: grid; gap: 20px; }
+.erreur-generale {
+  margin: 0 0 16px;
+  padding: 12px;
+  color: var(--app-error);
+  background: var(--app-surface);
+  border: 1px solid var(--app-error);
+  border-radius: var(--app-radius);
+  font-size: 13px;
+}
+.formulaire {
+  display: grid;
+  gap: 20px;
+}
 </style>

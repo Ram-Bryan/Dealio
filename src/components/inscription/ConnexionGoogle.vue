@@ -43,20 +43,68 @@
 
 <script setup lang="ts">
 import { useConnexionGoogle } from '@/composables/useConnexionGoogle'
+import type { TypeCompte } from '@/types/utilisateur'
 
-const { enCours, erreur, connecter } = useConnexionGoogle()
+const props = defineProps<{ typeCompteInitial?: TypeCompte }>()
+const { enCours, erreur, connecter } = useConnexionGoogle(() => props.typeCompteInitial)
 </script>
 
 <style scoped>
-.groupe { display: grid; gap: 6px; }
-.google { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; height: 48px; color: var(--ion-text-color); background: var(--app-surface); border: 0; border-radius: var(--app-radius); box-shadow: var(--app-shadow); cursor: pointer; font: inherit; font-size: 15px; font-weight: 700; transition: transform 160ms, box-shadow 160ms; }
-.google:hover:not(:disabled) { box-shadow: var(--app-shadow-md); transform: translateY(-2px); }
-.google:active:not(:disabled) { transform: scale(0.99); }
-.google:disabled { cursor: wait; opacity: 0.7; }
-.logo { width: 20px; height: 20px; }
-.bleu { fill: var(--app-google-blue); }
-.vert { fill: var(--app-google-green); }
-.jaune { fill: var(--app-google-yellow); }
-.rouge { fill: var(--app-google-red); }
-.erreur { margin: 0; color: var(--app-error); font-size: 12px; text-align: center; }
+.groupe {
+  display: grid;
+  gap: 6px;
+}
+.google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  height: 48px;
+  color: var(--ion-text-color);
+  background: var(--app-surface);
+  border: 0;
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
+  cursor: pointer;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  transition:
+    transform 160ms,
+    box-shadow 160ms;
+}
+.google:hover:not(:disabled) {
+  box-shadow: var(--app-shadow-md);
+  transform: translateY(-2px);
+}
+.google:active:not(:disabled) {
+  transform: scale(0.99);
+}
+.google:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+.logo {
+  width: 20px;
+  height: 20px;
+}
+.bleu {
+  fill: var(--app-google-blue);
+}
+.vert {
+  fill: var(--app-google-green);
+}
+.jaune {
+  fill: var(--app-google-yellow);
+}
+.rouge {
+  fill: var(--app-google-red);
+}
+.erreur {
+  margin: 0;
+  color: var(--app-error);
+  font-size: 12px;
+  text-align: center;
+}
 </style>

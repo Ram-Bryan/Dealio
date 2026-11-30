@@ -6,6 +6,7 @@ import AppLayout from '@/layouts/AppLayout.vue'
 import ConnexionPage from '@/views/ConnexionPage.vue'
 import InscriptionPage from '@/views/InscriptionPage.vue'
 import MotDePasseOubliePage from '@/views/MotDePasseOubliePage.vue'
+import CompleterProfilPage from '@/views/CompleterProfilPage.vue'
 import PlaceholderView from '@/views/PlaceholderView.vue'
 import ProfilPage from '@/views/ProfilPage.vue'
 
@@ -86,8 +87,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'profil/modifier',
         name: 'modifier-profil',
-        component: PlaceholderView,
-        props: { titre: 'Modifier le profil' },
+        component: CompleterProfilPage,
         meta: { requiresAuth: true, titre: 'Modifier le profil' },
       },
       {
@@ -116,6 +116,13 @@ router.beforeEach(async (to: RouteLocationNormalized) => {
     return {
       name: 'connexion',
       query: { redirection: to.fullPath },
+    }
+  }
+
+  if (auth.estConnecte && auth.profilIncomplet && to.name !== 'modifier-profil') {
+    return {
+      name: 'modifier-profil',
+      query: { redirect: to.meta.publicOnly ? '/accueil' : to.fullPath },
     }
   }
 

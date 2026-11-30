@@ -3,6 +3,7 @@ import type { ComputedRef, Ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { MESSAGES_VALIDATION } from '@/constants/validation'
+import type { TypeCompte } from '@/types/utilisateur'
 import { useAuthStore } from '@/stores/auth'
 import { calculerForceMotDePasse, type ForceMotDePasse } from '@/utils/forceMotDePasse'
 import { normaliserTelephone, validerTelephone } from '@/utils/telephone'
@@ -16,13 +17,20 @@ export interface ChampsInscription {
   motDePasse: string
   conditionsAcceptees: boolean
 }
+export interface SupplementInscription {
+  typeCompte: TypeCompte
+  ville: string
+  alertesWhatsApp: boolean
+}
 type Champ = keyof ChampsInscription
 type Erreurs = Record<Champ, string | null>
 
 function messageTelephone(valeur: string): string | null {
   if (!valeur.trim()) return MESSAGES_VALIDATION.telephoneRequis
 
-  return validerTelephone(normaliserTelephone(valeur)) ? null : MESSAGES_VALIDATION.telephoneInvalide
+  return validerTelephone(normaliserTelephone(valeur))
+    ? null
+    : MESSAGES_VALIDATION.telephoneInvalide
 }
 
 const VALIDATEURS = {
@@ -42,7 +50,7 @@ export function useFormulaireInscription(): {
   forceMotDePasse: ComputedRef<ForceMotDePasse>
   modifierChamp: <C extends Champ>(champ: C, valeur: ChampsInscription[C]) => void
   validerALaSortie: (champ: Champ) => void
-  soumettre: () => Promise<void>
+  soumettre: (supplement: SupplementInscription) => Promise<void>
 } {
   const router = useRouter()
   const authStore = useAuthStore()
@@ -52,7 +60,7 @@ export function useFormulaireInscription(): {
     email: '',
     telephone: '',
     motDePasse: '',
-    conditionsAcceptees: true,
+    conditionsAcceptees: false,
   })
   const erreurs = reactive<Erreurs>({
     nom: null,
@@ -75,7 +83,7 @@ export function useFormulaireInscription(): {
     champsValidables.validerALaSortie(champ)
   }
 
-  async function soumettre(): Promise<void> {
+  async function soumettre(supplement: SupplementInscription): Promise<void> {
     if (enCours.value) return
     erreurGenerale.value = null
     if (!champsValidables.validerTousLesChamps()) return
@@ -87,10 +95,13 @@ export function useFormulaireInscription(): {
         email: champs.email.trim(),
         telephone: normaliserTelephone(champs.telephone),
         motDePasse: champs.motDePasse,
+        ...supplement,
+        conditionsAcceptees: champs.conditionsAcceptees,
       })
       await router.replace(authStore.profilIncomplet ? '/profil/modifier' : '/accueil')
     } catch (erreur) {
-      erreurGenerale.value = erreur instanceof Error ? erreur.message : MESSAGES_VALIDATION.erreurInconnue
+      erreurGenerale.value =
+        erreur instanceof Error ? erreur.message : MESSAGES_VALIDATION.erreurInconnue
     } finally {
       enCours.value = false
     }
