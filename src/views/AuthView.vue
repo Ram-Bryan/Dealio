@@ -5,7 +5,7 @@
 
       <main class="auth-shell">
         <header class="brand">
-          <div class="brand-mark">D</div>
+          <img src="/icon-app.png" alt="Dealio" class="brand-logo" />
           <span class="brand-name">Dealio</span>
         </header>
 
@@ -13,62 +13,30 @@
           <section :key="mode" class="auth-card">
             <div class="heading">
               <h1>{{ mode === 'inscription' ? 'Créer mon compte' : 'Bon retour' }}</h1>
-              <p>{{ mode === 'inscription' ? 'Rejoignez Dealio en quelques secondes.' : 'Connectez-vous pour continuer.' }}</p>
+              <p>{{ mode === 'inscription' ? 'Rejoignez Dealio en quelques secondes.' : 'Dealez les meilleurs offres.'
+                }}</p>
             </div>
 
-            <FormField
-              v-if="mode === 'inscription'"
-              id="nom"
-              v-model="nom"
-              label="Nom complet"
-              placeholder="Votre nom"
-              :error="nomErreur"
-            />
+            <FormField v-if="mode === 'inscription'" id="nom" v-model="nom" label="Nom complet" placeholder="Votre nom"
+              :error="nomErreur" />
 
-            <TelephoneInput
-              v-if="mode === 'inscription'"
-              v-model="telephone"
-              v-model:indicatif="codePays"
-              label="Numéro de téléphone"
-              :error="telephoneErreur"
-            />
+            <TelephoneInput v-if="mode === 'inscription'" v-model="telephone" v-model:indicatif="codePays"
+              label="Numéro de téléphone" :error="telephoneErreur" />
 
-            <FormField
-              id="email"
-              v-model="email"
-              label="Adresse email"
-              type="email"
-              placeholder="nom@exemple.com"
-              :error="emailErreur"
-            />
+            <FormField id="email" v-model="email" label="Adresse email" type="email" placeholder="nom@exemple.com"
+              :error="emailErreur" />
 
-            <FormField
-              id="password"
-              v-model="motDePasse"
-              label="Mot de passe"
-              type="password"
-              placeholder="Au moins 6 caractères"
-              password-toggle
-              :error="passwordErreur"
-            />
+            <FormField id="password" v-model="motDePasse" label="Mot de passe" type="password"
+              placeholder="Au moins 6 caractères" password-toggle :error="passwordErreur" />
 
             <ErrorAlert :message="erreurGenerale" />
 
-            <PrimaryButton
-              :label="mode === 'inscription' ? 'Créer mon compte' : 'Se connecter'"
-              :loading="chargement"
-              :disabled="chargement || chargementGoogle"
-              @click="agirEmail"
-            />
+            <PrimaryButton :label="mode === 'inscription' ? 'Créer mon compte' : 'Se connecter'" :loading="chargement"
+              :disabled="chargement || chargementGoogle" @click="agirEmail" />
 
             <div class="separator"><span>ou</span></div>
 
-            <button
-              type="button"
-              class="google-button"
-              :disabled="chargementGoogle"
-              @click="agirGoogle"
-            >
+            <button type="button" class="google-button" :disabled="chargementGoogle" @click="agirGoogle">
               <img class="google-icon" src="/google-logo.svg" alt="" />
               <span>{{ chargementGoogle ? 'Connexion…' : 'Continuer avec Google' }}</span>
             </button>
@@ -220,12 +188,10 @@ async function agirGoogle() {
   left: 0;
   right: 0;
   height: 42vh;
-  background: radial-gradient(
-    ellipse at top,
-    rgba(37, 99, 235, 0.10) 0%,
-    rgba(37, 99, 235, 0.03) 40%,
-    rgba(255, 255, 255, 0) 75%
-  );
+  background: radial-gradient(ellipse at top,
+      rgba(37, 99, 235, 0.10) 0%,
+      rgba(37, 99, 235, 0.03) 40%,
+      rgba(255, 255, 255, 0) 75%);
   pointer-events: none;
   z-index: 0;
 }
@@ -249,18 +215,15 @@ async function agirGoogle() {
   gap: 10px;
   margin-bottom: 36px;
 }
-.brand-mark {
+
+.brand-logo {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #2563eb, #60a5fa);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  font-size: 18px;
-  font-weight: 900;
+  object-fit: cover;
   box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
 }
+
 .brand-name {
   font-size: 19px;
   font-weight: 800;
@@ -274,9 +237,11 @@ async function agirGoogle() {
   flex-direction: column;
   gap: 14px;
 }
+
 .heading {
   margin-bottom: 8px;
 }
+
 .heading h1 {
   margin: 0 0 6px;
   font-size: 28px;
@@ -285,6 +250,7 @@ async function agirGoogle() {
   line-height: 1.15;
   color: #0f172a;
 }
+
 .heading p {
   margin: 0;
   font-size: 14px;
@@ -313,6 +279,7 @@ async function agirGoogle() {
   font-weight: 500;
   text-transform: lowercase;
 }
+
 .separator::before,
 .separator::after {
   content: '';
@@ -320,7 +287,10 @@ async function agirGoogle() {
   height: 1px;
   background: #eef0f3;
 }
-.separator span { color: #9ca3af; }
+
+.separator span {
+  color: #9ca3af;
+}
 
 /* Bouton Google — cohérent avec le primaire */
 .google-button {
@@ -340,8 +310,16 @@ async function agirGoogle() {
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
 }
-.google-button:active { background: #f7f8fa; }
-.google-button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.google-button:active {
+  background: #f7f8fa;
+}
+
+.google-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .google-icon {
   width: 20px;
   height: 20px;
@@ -356,6 +334,7 @@ async function agirGoogle() {
   font-size: 14px;
   color: #6b7280;
 }
+
 .switch-mode button {
   border: 0;
   background: transparent;
@@ -365,17 +344,22 @@ async function agirGoogle() {
   font-size: inherit;
   cursor: pointer;
 }
-.switch-mode button:active { opacity: 0.7; }
+
+.switch-mode button:active {
+  opacity: 0.7;
+}
 
 /* Transition entre les deux modes — une seule définition, propre */
 .auth-card-enter-active,
 .auth-card-leave-active {
   transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+
 .auth-card-enter-from {
   opacity: 0;
   transform: translateY(12px);
 }
+
 .auth-card-leave-to {
   opacity: 0;
   transform: translateY(-8px);
@@ -388,6 +372,7 @@ async function agirGoogle() {
     padding-top: 32px;
     padding-bottom: 32px;
   }
+
   .brand {
     margin-bottom: 28px;
   }

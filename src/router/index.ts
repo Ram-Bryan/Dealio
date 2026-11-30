@@ -37,13 +37,13 @@ const routes: RouteRecordRaw[] = [
         path: 'accueil',
         name: 'accueil',
         component: AccueilView,
-        meta: { titre: 'Accueil' },
+        meta: { requiresAuth: true, titre: 'Accueil' },
       },
       {
         path: 'annonces/:id',
         name: 'fiche-annonce',
         component: DetailView,
-        meta: { titre: 'Annonce' },
+        meta: { requiresAuth: true, titre: 'Annonce' },
       },
       {
         path: 'publier',
