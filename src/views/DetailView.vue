@@ -5,7 +5,7 @@
         <ion-buttons slot="start">
           <ion-back-button default-href="/accueil" text="" />
         </ion-buttons>
-        <ion-buttons slot="end">
+        <ion-buttons v-if="data && !proprietaire" slot="end">
           <ion-button class="icon-btn" @click="modal = true" aria-label="Signaler">
             <ion-icon :icon="flagOutline" />
           </ion-button>
@@ -18,7 +18,7 @@
       <div class="hero">
         <img :src="photoHero?.donnees || placeholder" alt="Photo principale de l'annonce">
         <div class="hero-overlay">
-          <span class="badge">{{ TYPES_TRANSACTION[data.annonce.typeTransaction].libelle }}</span>
+          <span class="badge">{{ data.annonce.statut === 'conclu' ? (data.annonce.typeTransaction === 'vente' ? 'Vendue' : 'Louée') : TYPES_TRANSACTION[data.annonce.typeTransaction].libelle }}</span>
         </div>
       </div>
 
@@ -105,6 +105,19 @@
         </ion-button>
       </div>
 
+      <!-- Actions du propriétaire ou actions de contact -->
+      <div v-if="proprietaire && data.annonce.statut === 'publie'" class="action-bar owner-action-bar">
+        <ion-button expand="block" class="btn-conclude" @click="conclureAnnonce">
+          {{ data.annonce.typeTransaction === 'vente' ? 'Vendue' : 'Louée' }}
+        </ion-button>
+      </div>
+
+      <div v-else-if="proprietaire && data.annonce.statut === 'conclu'" class="action-bar owner-action-bar">
+        <ion-button expand="block" fill="outline" @click="republierAnnonce">
+          Republier
+        </ion-button>
+      </div>
+
       <ModalSignalement
         v-if="modal"
         :annonce-id="data.annonce.id"
@@ -130,13 +143,13 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import {
   IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton,
-  IonContent, IonButton, IonIcon,
+  IonContent, IonButton, IonIcon, toastController,
 } from '@ionic/vue'
 import {
   flagOutline, locationOutline, personOutline,
   callOutline, mailOutline, logoWhatsapp, closeOutline,
 } from 'ionicons/icons'
-import { lireAnnonce, formaterPrix } from '@/services/annonces'
+import { lireAnnonce, formaterPrix, changerStatut } from '@/services/annonces'
 import { lireProfil } from '@/services/utilisateurs'
 import { TYPES_TRANSACTION } from '@/constants/typesTransaction'
 import { useAuthStore } from '@/stores/auth'
@@ -199,6 +212,37 @@ function appeler() {
 
 function ouvrirZoom(photo: PhotoAnnonce) { photoZoom.value = photo }
 function fermerZoom() { photoZoom.value = null }
+
+async function conclureAnnonce() {
+  if (!data.value) return
+  try {
+    await changerStatut(data.value.annonce.id, data.value.annonce.statut, 'conclu')
+    data.value.annonce.statut = 'conclu'
+    const toast = await toastController.create({
+      message: data.value.annonce.typeTransaction === 'vente' ? 'Annonce vendue' : 'Annonce louée',
+      duration: 2200,
+      position: 'top',
+      cssClass: 'success-toast',
+    })
+    await toast.present()
+  } catch (e) {
+    const toast = await toastController.create({ message: e instanceof Error ? e.message : 'Impossible de changer le statut', duration: 2200, position: 'top', cssClass: 'error-toast' })
+    await toast.present()
+  }
+}
+
+async function republierAnnonce() {
+  if (!data.value) return
+  try {
+    await changerStatut(data.value.annonce.id, data.value.annonce.statut, 'publie')
+    data.value.annonce.statut = 'publie'
+    const toast = await toastController.create({ message: 'Annonce republiée', duration: 2200, position: 'top', cssClass: 'success-toast' })
+    await toast.present()
+  } catch (e) {
+    const toast = await toastController.create({ message: e instanceof Error ? e.message : 'Impossible de republier', duration: 2200, position: 'top', cssClass: 'error-toast' })
+    await toast.present()
+  }
+}
 </script>
 
 <style scoped>
@@ -372,7 +416,9 @@ function fermerZoom() { photoZoom.value = null }
   --border-radius: 12px;
 }
 .btn-primary { --background: #25d366; --background-activated: #1ebe5b; --color: #fff; }
-.btn-secondary { --background: #f2f3f6; --background-activated: #e5e7eb; --color: #111827; }
+.btn-secondary { --background: #f2f3f6; --background-activated: #e5e7ed; --color: #111827; }
+.owner-action-bar { grid-template-columns: 1fr; }
+.btn-conclude { --background: #2563eb; --background-activated: #1d4ed8; --color: #fff; }
 
 /* ---------- Lightbox ---------- */
 .lightbox {

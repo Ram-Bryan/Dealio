@@ -174,7 +174,11 @@ export async function changerStatut(id: string, de: Statut, vers: Statut): Promi
     const photos = await getDocs(collection(db, 'annonces', id, 'photos'))
     photos.forEach((photo) => batch.delete(photo.ref))
   }
-  try { await batch.commit() } catch { throw new Error('Impossible de changer le statut') }
+  try {
+    await batch.commit()
+    const precedente = cacheAnnonces.get(id)
+    if (precedente) mettreAnnonceCache(id, { ...precedente, statut: vers } as AvecId<Annonce>, cachePhotos.get(id) ?? [])
+  } catch { throw new Error('Impossible de changer le statut') }
 }
 
 // Passe toutes les annonces de l'utilisateur connecté à 'supprime'.

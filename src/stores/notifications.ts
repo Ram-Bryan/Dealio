@@ -21,7 +21,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
     chargement.value = true
     try {
       notifications.value = await listerNotifications()
-      nombre.value = notifications.value.length
+      nombre.value = 0
     } finally {
       chargement.value = false
     }
@@ -40,6 +40,10 @@ export const useNotificationsStore = defineStore('notifications', () => {
     }
   }
 
+  function marquerCommeVues(): void {
+    nombre.value = 0
+  }
+
   async function supprimer(id: string): Promise<void> {
     await supprimerNotification(id)
     notifications.value = notifications.value.filter((notification) => notification.id !== id)
@@ -55,5 +59,5 @@ export const useNotificationsStore = defineStore('notifications', () => {
     }
   }, { immediate: true })
 
-  return { notifications, nombre, chargement, charger, actualiserNombre, supprimer }
+  return { notifications, nombre, chargement, charger, actualiserNombre, marquerCommeVues, supprimer }
 })

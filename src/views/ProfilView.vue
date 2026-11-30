@@ -58,7 +58,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonIcon } from '@ionic/vue'
 import { mailOutline, callOutline, notificationsOutline, logOutOutline } from 'ionicons/icons'
@@ -72,8 +72,6 @@ const router = useRouter()
 const initiale = computed(() => (auth.profil?.nom || auth.utilisateur?.displayName || auth.utilisateur?.email || 'U').charAt(0).toUpperCase())
 const emailProfil = computed(() => auth.utilisateur?.email || auth.profil?.email || '')
 const telephoneProfil = computed(() => auth.profil?.telephone || '')
-
-onMounted(() => void notifications.actualiserNombre())
 
 async function deconnecter() {
   await fermer()
@@ -99,12 +97,15 @@ async function deconnecter() {
 .notification-action { position: relative; }
 .notification-badge {
   position: absolute;
-  top: 7px;
-  right: 10px;
-  width: 10px;
-  height: 10px;
+  top: 50%;
+  left: 12px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background: #ef4444;
   border: 2px solid #fff;
+  transform: translateY(-50%);
+  box-shadow: 0 3px 10px rgba(239, 68, 68, 0.32);
+  pointer-events: none;
 }
 </style>
