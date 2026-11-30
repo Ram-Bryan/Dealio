@@ -29,7 +29,6 @@
           <div class="price">
             <span class="price-value">{{ formaterPrix(data.annonce.prix) }}</span>
             <span v-if="data.annonce.periodicite" class="price-period">/{{ data.annonce.periodicite }}</span>
-            <span class="price-currency">Ar</span>
           </div>
         </header>
 
@@ -274,7 +273,6 @@ function fermerZoom() { photoZoom.value = null }
 .price { display: flex; align-items: baseline; gap: 6px; }
 .price-value { font-size: 28px; font-weight: 800; letter-spacing: -0.6px; color: #111827; }
 .price-period { font-size: 15px; font-weight: 600; color: #6b7280; }
-.price-currency { font-size: 15px; font-weight: 600; color: #9ca3af; }
 
 /* Ville (en haut) */
 .quick-info {
