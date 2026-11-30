@@ -5,6 +5,7 @@ import { useAuthStore } from '@/stores/auth'
 import AppLayout from '@/layouts/AppLayout.vue'
 import ConnexionPage from '@/views/ConnexionPage.vue'
 import InscriptionPage from '@/views/InscriptionPage.vue'
+import MotDePasseOubliePage from '@/views/MotDePasseOubliePage.vue'
 import PlaceholderView from '@/views/PlaceholderView.vue'
 import ProfilPage from '@/views/ProfilPage.vue'
 
@@ -26,8 +27,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/mot-de-passe-oublie',
     name: 'mot-de-passe-oublie',
-    component: PlaceholderView,
-    props: { titre: 'Mot de passe oublié' },
+    component: MotDePasseOubliePage,
     meta: { publicOnly: true, titre: 'Mot de passe oublié' },
   },
 
