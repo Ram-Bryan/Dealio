@@ -13,7 +13,14 @@
     @blur="$emit('blur')"
   >
     <template #info>
-      <span v-if="force !== undefined">Min. 6 caractères</span>
+      <RouterLink
+        v-if="lienOubli"
+        class="oubli"
+        :to="lienOubli"
+      >
+        Mot de passe oublié ?
+      </RouterLink>
+      <span v-else-if="force !== undefined">Min. 6 caractères</span>
     </template>
     <template #action>
       <button
@@ -39,6 +46,7 @@
 import { IonIcon } from '@ionic/vue'
 import { eyeOffOutline, eyeOutline, lockClosedOutline } from 'ionicons/icons'
 import { computed, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 
 import IndicateurForce from '@/components/forms/IndicateurForce.vue'
 import type { ForceMotDePasse } from '@/utils/forceMotDePasse'
@@ -51,12 +59,14 @@ withDefaults(
     force?: ForceMotDePasse
     erreur?: string | null
     autocomplete?: 'new-password' | 'current-password'
+    lienOubli?: string
   }>(),
   {
     id: 'motDePasse',
     force: undefined,
     erreur: null,
     autocomplete: 'new-password',
+    lienOubli: undefined,
   },
 )
 defineEmits<{ 'update:modelValue': [value: string]; blur: [] }>()
@@ -71,4 +81,5 @@ const libelleBascule = computed(() =>
 <style scoped>
 .bouton-visible { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; color: var(--app-text-secondary); background: transparent; border: 0; border-radius: var(--app-radius-sm); cursor: pointer; font-size: 20px; }
 .bouton-visible:focus-visible { outline: 2px solid var(--ion-color-primary); outline-offset: 1px; }
+.oubli { color: var(--ion-color-primary); font-size: 12px; font-weight: 600; text-decoration: none; }
 </style>
