@@ -28,12 +28,6 @@ const routes: RouteRecordRaw[] = [
     component: AuthView,
     meta: { publicOnly: true, titre: 'Inscription' },
   },
-  {
-    path: '/mot-de-passe-oublie',
-    name: 'mot-de-passe-oublie',
-    component: AuthView,
-    meta: { publicOnly: true, titre: 'Mot de passe oublié' },
-  },
 
   {
     path: '/',

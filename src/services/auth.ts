@@ -1,4 +1,4 @@
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, onAuthStateChanged } from 'firebase/auth'
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth'
 import type { User } from 'firebase/auth'
 import { doc, getDoc, setDoc } from 'firebase/firestore'
 import { auth, db } from '@/firebase/config'
@@ -52,10 +52,7 @@ export async function lireProfilUtilisateur(uid: string): Promise<Utilisateur | 
 }
 
 export async function deconnecter(): Promise<void> { await signOut(auth) }
-export async function envoyerResetMotDePasse(email: string): Promise<void> {
-  try { await sendPasswordResetEmail(auth, email.trim()) }
-  catch (error: unknown) { if (error instanceof Error && 'code' in error) throw new Error(traduireErreurAuth(String((error as Error & { code: string }).code))); throw error }
-}
+
 export function ecouterSession(callback: (user: User | null) => void): () => void {
   return onAuthStateChanged(auth, callback)
 }
