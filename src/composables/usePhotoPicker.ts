@@ -1,5 +1,6 @@
 import { ref } from 'vue'
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera'
+import { Capacitor } from '@capacitor/core'
 import type { PhotoAnnonce } from '@/types/annonce'
 import { compresserImage, creerMiniature, tailleDataUrl } from '@/utils/image'
 
@@ -21,11 +22,42 @@ export function usePhotoPicker(): PhotoPicker {
     miniature.value = photos.value[0] ? await creerMiniature(photos.value[0].donnees) : null
   }
 
+  async function ajouterDepuisFichier(): Promise<void> {
+    if (photos.value.length >= 4) throw new Error('Maximum 4 photos')
+
+    const resultat = await new Promise<string | null>((resolve) => {
+      const input = document.createElement('input')
+      input.type = 'file'
+      input.accept = 'image/jpeg,image/png,image/webp'
+      input.onchange = () => {
+        const fichier = input.files?.[0]
+        if (!fichier) return resolve(null)
+        const lecteur = new FileReader()
+        lecteur.onload = () => resolve(typeof lecteur.result === 'string' ? lecteur.result : null)
+        lecteur.readAsDataURL(fichier)
+      }
+      input.click()
+    })
+
+    if (!resultat) return
+    await ajouterDataUrl(resultat)
+  }
+
   async function ajouter(source: CameraSource) {
     if (photos.value.length >= 4) throw new Error('Maximum 4 photos')
+
+    if (!Capacitor.isNativePlatform()) {
+      await ajouterDepuisFichier()
+      return
+    }
+
     const prise = await Camera.getPhoto({ source, resultType: CameraResultType.DataUrl, quality: 60, width: 800 })
     if (!prise.dataUrl) return
-    const data = await compresserImage(prise.dataUrl)
+    await ajouterDataUrl(prise.dataUrl)
+  }
+
+  async function ajouterDataUrl(dataUrl: string) {
+    const data = await compresserImage(dataUrl)
     if (tailleDataUrl(data) > 400000) throw new Error('Une photo est trop volumineuse')
     photos.value.push({ donnees: data, ordre: photos.value.length })
     await mettreMiniature()
@@ -53,7 +85,7 @@ export function usePhotoPicker(): PhotoPicker {
   return {
     photos, miniature,
     ajouterDepuisCamera: () => ajouter(CameraSource.Camera),
-    ajouterDepuisGalerie: () => ajouter(CameraSource.Photos),
+    ajouterDepuisGalerie: () => Capacitor.isNativePlatform() ? ajouter(CameraSource.Photos) : ajouterDepuisFichier(),
     retirer, deplacer, reinitialiser,
   }
 }

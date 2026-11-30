@@ -1,39 +1,154 @@
 <template>
   <ion-page>
-    <ion-header>
+    <ion-header class="edit-profile-header">
       <ion-toolbar>
-        <template #start>
-          <ion-buttons><ion-back-button default-href="/profil" /></ion-buttons>
-        </template><ion-title>Modifier le profil</ion-title>
+        <ion-buttons slot="start">
+          <ion-back-button default-href="/profil" text="" />
+        </ion-buttons>
+        <ion-title>Modifier le profil</ion-title>
       </ion-toolbar>
-    </ion-header><ion-content class="ion-padding">
-      <ion-note
-        v-if="erreur"
-        color="danger"
-      >
-        {{ erreur }}
-      </ion-note><FormField
-        id="nom"
-        v-model="nom"
-        label="Nom"
-      /><FormField
-        id="telephone"
-        v-model="telephone"
-        label="Téléphone"
-        type="tel"
-      /><PrimaryButton
+    </ion-header>
+
+    <ion-content class="edit-profile-content">
+      <main class="edit-profile-main">
+        <ion-note v-if="erreur" color="danger" class="general-error">{{ erreur }}</ion-note>
+
+        <section class="profile-card">
+          <div class="avatar-preview">
+            <span>{{ initiale }}</span>
+          </div>
+          <div class="profile-card-copy">
+            <h2>Informations personnelles</h2>
+            <p>Mettez à jour les détails visibles sur vos annonces.</p>
+          </div>
+        </section>
+
+        <section class="form-card">
+          <FormField
+            id="nom"
+            v-model="nom"
+            label="Nom complet"
+            placeholder="Votre nom"
+            :error="nomErreur"
+          />
+
+          <TelephoneInput
+            v-model="telephone"
+            v-model:indicatif="codePays"
+            label="Téléphone"
+            :error="telephoneErreur"
+          />
+        </section>
+
+        <button type="button" class="delete-account" @click="supprimer">
+          Supprimer mon compte
+        </button>
+      </main>
+    </ion-content>
+
+    <footer class="profile-edit-footer">
+      <PrimaryButton
         label="Enregistrer"
         :loading="chargement"
+        :disabled="chargement"
         @click="enregistrer"
-      /><ion-button
-        expand="block"
-        fill="clear"
-        color="danger"
-        @click="supprimer"
-      >
-        Supprimer mon compte
-      </ion-button>
-    </ion-content>
+      />
+    </footer>
   </ion-page>
 </template>
-<script setup lang="ts">import{onMounted,ref}from'vue';import{useRouter}from'vue-router';import{IonPage,IonHeader,IonToolbar,IonButtons,IonBackButton,IonTitle,IonContent,IonNote,IonButton,alertController}from'@ionic/vue';import FormField from'@/components/FormField.vue';import PrimaryButton from'@/components/PrimaryButton.vue';import{useAuthStore}from'@/stores/auth';import{mettreAJourProfil,supprimerCompte}from'@/services/utilisateurs';const auth=useAuthStore();const router=useRouter();const nom=ref('');const telephone=ref('');const erreur=ref('');const chargement=ref(false);onMounted(()=>{nom.value=auth.profil?.nom||'';telephone.value=auth.profil?.telephone||''});async function enregistrer(){chargement.value=true;erreur.value='';try{await mettreAJourProfil({nom:nom.value,telephone:telephone.value});await router.replace('/profil')}catch(e){erreur.value=e instanceof Error?e.message:'Erreur'}finally{chargement.value=false}}async function supprimer(){const alerte=await alertController.create({header:'Supprimer le compte ?',message:'Vos annonces seront supprimées définitivement de l’affichage.',buttons:[{text:'Annuler',role:'cancel'},{text:'Supprimer',role:'destructive',handler:async()=>{try{await supprimerCompte();await router.replace('/connexion')}catch(e){erreur.value=e instanceof Error?e.message:'Erreur'}}}]});await alerte.present()}</script>
+
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonContent, IonNote, IonButton, alertController } from '@ionic/vue'
+import { getCountryCallingCode, type CountryCode } from 'libphonenumber-js'
+import FormField from '@/components/FormField.vue'
+import TelephoneInput from '@/components/TelephoneInput.vue'
+import PrimaryButton from '@/components/PrimaryButton.vue'
+import { useAuthStore } from '@/stores/auth'
+import { mettreAJourProfil, supprimerCompte } from '@/services/utilisateurs'
+
+const auth = useAuthStore()
+const router = useRouter()
+const nom = ref('')
+const telephone = ref('')
+const codePays = ref('MG')
+const erreur = ref('')
+const nomErreur = ref('')
+const telephoneErreur = ref('')
+const chargement = ref(false)
+
+const initiale = computed(() => (nom.value || auth.profil?.nom || auth.utilisateur?.email || 'U').charAt(0).toUpperCase())
+
+onMounted(() => {
+  nom.value = auth.profil?.nom || auth.utilisateur?.displayName || ''
+  const profilTelephone = auth.profil?.telephone || ''
+  const match = profilTelephone.match(/^\+(\d{1,3})(.*)$/)
+  if (match) {
+    telephone.value = match[2].replace(/\D/g, '')
+  } else {
+    telephone.value = profilTelephone.replace(/\D/g, '')
+  }
+})
+
+function numeroComplet(): string {
+  return `+${getCountryCallingCode(codePays.value as CountryCode)}${telephone.value.replace(/\D/g, '')}`
+}
+
+async function enregistrer() {
+  nomErreur.value = ''
+  telephoneErreur.value = ''
+  erreur.value = ''
+
+  if (nom.value.trim().length < 2) {
+    nomErreur.value = 'Veuillez saisir votre nom.'
+    return
+  }
+  if (telephone.value.replace(/\D/g, '').length < 6) {
+    telephoneErreur.value = 'Veuillez saisir un numéro valide.'
+    return
+  }
+
+  chargement.value = true
+  try {
+    await mettreAJourProfil({ nom: nom.value, telephone: numeroComplet() })
+    await router.replace('/profil')
+  } catch (e) {
+    erreur.value = e instanceof Error ? e.message : 'Erreur'
+  } finally {
+    chargement.value = false
+  }
+}
+
+async function supprimer() {
+  const alerte = await alertController.create({
+    header: 'Supprimer le compte ?',
+    message: 'Vos annonces seront supprimées définitivement de l’affichage.',
+    buttons: [
+      { text: 'Annuler', role: 'cancel' },
+      { text: 'Supprimer', role: 'destructive', handler: async () => {
+        try {
+          await supprimerCompte()
+          await router.replace('/connexion')
+        } catch (e) {
+          erreur.value = e instanceof Error ? e.message : 'Erreur'
+        }
+      } },
+    ],
+  })
+  await alerte.present()
+}
+</script>
+
+<style scoped>
+.edit-profile-content { --background:#f5f7fb; }
+.edit-profile-main { width:min(680px,100%); margin:auto; padding:16px 14px 116px; }
+.general-error { display:block; margin-bottom:12px; }
+.profile-card { display:flex; align-items:center; gap:14px; background:white; border:1px solid #edf0f4; border-radius:18px; padding:16px; margin-bottom:12px; }
+.avatar-preview { width:64px; height:64px; flex:0 0 64px; border-radius:50%; background:linear-gradient(135deg,#2563eb,#60a5fa); color:white; display:grid; place-items:center; font-size:24px; font-weight:800; box-shadow:0 8px 18px rgba(37,99,235,.18); }
+.profile-card-copy h2 { margin:0 0 3px; font-size:16px; }.profile-card-copy p { margin:0; color:#7b8796; font-size:12px; }
+.form-card { background:white; border:1px solid #edf0f4; border-radius:18px; padding:16px; }
+.delete-account { width:100%; height:44px; margin-top:14px; border:0; background:transparent; color:var(--ion-color-danger); font-weight:700; }
+.profile-edit-footer { position:fixed; z-index:20; left:0; right:0; bottom:0; padding:10px 16px calc(12px + env(safe-area-inset-bottom)); background:rgba(255,255,255,.96); border-top:1px solid #edf0f4; backdrop-filter:blur(12px); }
+.profile-edit-footer ion-button { margin:0; }
+</style>

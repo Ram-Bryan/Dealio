@@ -1,14 +1,15 @@
 <template>
-  <ion-item>
-    <ion-input
-      label="Ville"
-      label-placement="stacked"
-      :value="recherche"
-      placeholder="Rechercher une commune"
-      @ion-input="rechercher"
-    />
-  </ion-item>
-  <ion-list v-if="resultats.length">
+  <div class="ville-field">
+    <label>Ville</label>
+    <ion-item class="ville-control" lines="none">
+      <ion-input
+        :value="recherche"
+        placeholder="Rechercher une commune"
+        @ion-input="rechercher"
+      />
+    </ion-item>
+  </div>
+  <ion-list v-if="resultats.length" class="ville-results">
     <ion-item
       v-for="ville in resultats"
       :key="ville.id"
@@ -18,12 +19,6 @@
       {{ ville.nom }} ({{ ville.district }})
     </ion-item>
   </ion-list>
-  <p
-    v-if="modelValue"
-    class="selection"
-  >
-    Sélection : {{ modelValue.villeNom }}
-  </p>
 </template>
 
 <script setup lang="ts">
@@ -51,5 +46,9 @@ function choisir(ville: Ville) {
 </script>
 
 <style scoped>
-.selection { margin: 8px 12px; color: var(--ion-color-primary); font-weight: 600; }
+.ville-field { display:grid; gap:7px; }
+.ville-field label { font-size:13px; font-weight:600; color:#4b5563; }
+.ville-control { --background:#f7f8fa; --padding-start:14px; --inner-padding-end:14px; min-height:48px; border-radius:12px; }
+.ville-control ion-input { --placeholder-color:#9ca3af; --placeholder-opacity:0.72; }
+.ville-results { margin:6px 0 0; border:1px solid #edf0f4; border-radius:12px; box-shadow:0 8px 20px rgba(15,23,42,.08); }
 </style>

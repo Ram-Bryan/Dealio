@@ -25,8 +25,7 @@
           href="/publier"
           class="publish-tab"
         >
-          <ion-icon :icon="addCircleOutline" />
-          <ion-label>Publier</ion-label>
+          <ion-icon :icon="add" />
         </ion-tab-button>
 
         <ion-tab-button
@@ -59,16 +58,57 @@ import {
   IonTabButton,
   IonTabs,
 } from '@ionic/vue'
-import { addCircleOutline, heartOutline, homeOutline, listOutline, personOutline } from 'ionicons/icons'
+import { add, heartOutline, homeOutline, listOutline, personOutline } from 'ionicons/icons'
 </script>
 
 <style scoped>
 ion-tab-bar {
   --background: var(--app-surface);
-  border-top: 1px solid var(--app-border);
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  border: 0;
+  border-top: 1px solid rgba(229, 231, 235, 0.95);
+  border-radius: 0;
+  margin: 0;
+  padding: 4px 2px max(4px, env(safe-area-inset-bottom));
+  box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.06);
+}
+
+ion-tab-button {
+  --color: #9ca3af;
+  --color-selected: var(--ion-color-primary);
+  height: 56px;
+}
+
+ion-tab-button ion-icon { font-size: 23px; }
+ion-tab-button ion-label { font-size: 11px; margin-top: 2px; }
+.publish-tab {
+  overflow: visible;
+  position: relative;
 }
 
 .publish-tab ion-icon {
-  color: var(--ion-color-primary);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 52px;
+  height: 36px;
+  padding: 10px;
+  border-radius: 10px;
+  color: #ffffff;
+  background: var(--ion-color-primary);
+  box-sizing: border-box;
+  box-shadow: 0 5px 12px rgba(37, 99, 235, 0.28);
+  font-size: 16px;
+}
+
+.publish-tab ion-label { display: none; }
+
+@media (max-width: 360px) {
+  ion-tab-button ion-label { font-size: 10px; }
 }
 </style>

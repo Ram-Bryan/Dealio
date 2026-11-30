@@ -50,7 +50,7 @@ const typeReel = computed(() => props.passwordToggle && props.type === 'password
 label { font-size: 14px; font-weight: 700; color: #1f2937; }
 .input-wrap { position: relative; }
 ion-input { --background: var(--app-surface); --padding-start: 14px; --padding-end: 46px; min-height: 52px; border: 1.5px solid var(--app-border); border-radius: 14px; transition: .2s ease; }
-ion-input:focus-within { border-color: var(--ion-color-primary); box-shadow: 0 0 0 4px rgba(15,118,110,.08); }
+ion-input:focus-within { border-color: var(--ion-color-primary); box-shadow: 0 0 0 4px rgba(37,99,235,.08); }
 ion-input.has-error { border-color: var(--ion-color-danger); }
 .eye-button { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); z-index: 2; width: 38px; height: 38px; border: 0; border-radius: 10px; background: transparent; color: #6b7280; display: grid; place-items:center; }
 .eye-button ion-icon { font-size: 20px; }

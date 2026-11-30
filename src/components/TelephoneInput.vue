@@ -91,7 +91,7 @@ function choisirPays(pays: Pays) {
 .telephone-field { display: grid; gap: 7px; margin-bottom: 16px; }
 label { font-size: 14px; font-weight: 700; color: #1f2937; }
 .phone-row { display: grid; grid-template-columns: auto 1fr; align-items: center; min-height: 52px; border: 1.5px solid #e5e7eb; border-radius: 14px; background: white; transition: .2s ease; }
-.phone-row:focus-within { border-color: var(--ion-color-primary); box-shadow: 0 0 0 4px rgba(15,118,110,.08); }
+.phone-row:focus-within { border-color: var(--ion-color-primary); box-shadow: 0 0 0 4px rgba(37,99,235,.08); }
 .phone-row.has-error { border-color: var(--ion-color-danger); }
 .country-trigger { height: 52px; display: flex; align-items: center; gap: 7px; border: 0; border-right: 1px solid #eef0f3; background: transparent; padding: 0 10px; color: #111827; font-weight: 700; }
 .country-trigger ion-icon { font-size: 16px; color: #9ca3af; }

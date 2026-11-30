@@ -1,4 +1,47 @@
 {
-  "indexes": [],
+  "indexes": [
+    { "collectionGroup": "annonces", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "statut", "order": "ASCENDING" },
+      { "fieldPath": "publieLe", "order": "DESCENDING" }
+    ]},
+    { "collectionGroup": "annonces", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "statut", "order": "ASCENDING" },
+      { "fieldPath": "prix", "order": "ASCENDING" }
+    ]},
+    { "collectionGroup": "annonces", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "statut", "order": "ASCENDING" },
+      { "fieldPath": "categorieId", "order": "ASCENDING" },
+      { "fieldPath": "publieLe", "order": "DESCENDING" }
+    ]},
+    { "collectionGroup": "annonces", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "statut", "order": "ASCENDING" },
+      { "fieldPath": "typeTransaction", "order": "ASCENDING" },
+      { "fieldPath": "publieLe", "order": "DESCENDING" }
+    ]},
+    { "collectionGroup": "annonces", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "statut", "order": "ASCENDING" },
+      { "fieldPath": "localisation.villeId", "order": "ASCENDING" },
+      { "fieldPath": "publieLe", "order": "DESCENDING" }
+    ]},
+    { "collectionGroup": "annonces", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "proprietaireId", "order": "ASCENDING" },
+      { "fieldPath": "publieLe", "order": "DESCENDING" }
+    ]},
+    { "collectionGroup": "annonces", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "statut", "order": "ASCENDING" },
+      { "fieldPath": "categorieId", "order": "ASCENDING" },
+      { "fieldPath": "prix", "order": "ASCENDING" }
+    ]},
+    { "collectionGroup": "annonces", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "statut", "order": "ASCENDING" },
+      { "fieldPath": "typeTransaction", "order": "ASCENDING" },
+      { "fieldPath": "prix", "order": "ASCENDING" }
+    ]},
+    { "collectionGroup": "annonces", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "statut", "order": "ASCENDING" },
+      { "fieldPath": "localisation.villeId", "order": "ASCENDING" },
+      { "fieldPath": "prix", "order": "ASCENDING" }
+    ]}
+  ],
   "fieldOverrides": []
 }
