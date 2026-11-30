@@ -3,6 +3,7 @@ import type { RouteLocationNormalized, RouteRecordRaw } from 'vue-router'
 
 import { useAuthStore } from '@/stores/auth'
 import AppLayout from '@/layouts/AppLayout.vue'
+import ConnexionPage from '@/views/ConnexionPage.vue'
 import InscriptionPage from '@/views/InscriptionPage.vue'
 import PlaceholderView from '@/views/PlaceholderView.vue'
 
@@ -12,8 +13,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/connexion',
     name: 'connexion',
-    component: PlaceholderView,
-    props: { titre: 'Connexion' },
+    component: ConnexionPage,
     meta: { publicOnly: true, titre: 'Connexion' },
   },
   {
