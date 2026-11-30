@@ -1,6 +1,6 @@
 # Avancement du chantier connexion / inscription
 
-Branche : `feat/a-connexion`
+Branche : `feat/a-auth-profil`
 
 Dernier commit : `5a9e722`
 
