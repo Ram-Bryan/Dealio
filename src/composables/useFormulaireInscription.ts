@@ -11,13 +11,12 @@ import { validerConditions, validerEmail, validerMotDePasse, validerNom } from '
 export interface ChampsInscription { nom: string; email: string; telephone: string; motDePasse: string; conditionsAcceptees: boolean }
 type ChampInscription = keyof ChampsInscription
 type ErreursInscription = Record<ChampInscription, string | null>
-export type MethodeContact = 'telephone' | 'email'
 
-const ORDRE_CHAMPS: ChampInscription[] = ['nom', 'email', 'telephone', 'motDePasse', 'conditionsAcceptees']
+const ORDRE_CHAMPS: ChampInscription[] = ['nom', 'telephone', 'email', 'motDePasse', 'conditionsAcceptees']
 
 export function useFormulaireInscription(): {
   champs: ChampsInscription; erreurs: ErreursInscription; erreurGenerale: Ref<string | null>; enCours: Ref<boolean>
-  forceMotDePasse: ComputedRef<ForceMotDePasse>; methodeContact: Ref<MethodeContact>; changerMethode: (methode: MethodeContact) => void
+  forceMotDePasse: ComputedRef<ForceMotDePasse>
   modifierChamp: <C extends ChampInscription>(champ: C, valeur: ChampsInscription[C]) => void
   validerALaSortie: (champ: ChampInscription) => void; soumettre: () => Promise<void>
 } {
@@ -31,7 +30,6 @@ export function useFormulaireInscription(): {
   const erreurGenerale = ref<string | null>(null)
   const enCours = ref(false)
   const forceMotDePasse = computed(() => calculerForceMotDePasse(champs.motDePasse))
-  const methodeContact = ref<MethodeContact>('telephone')
 
   function messageTelephone(): string | null {
     if (!champs.telephone.trim()) return MESSAGES_VALIDATION.telephoneRequis
@@ -65,18 +63,6 @@ export function useFormulaireInscription(): {
     validerChamp(champ)
   }
 
-  function changerMethode(methode: MethodeContact): void {
-    methodeContact.value = methode
-    erreurGenerale.value = null
-  }
-
-  function revelerChampCache(): ChampInscription | null {
-    if (methodeContact.value === 'telephone' && !champs.email.trim()) return 'email'
-    if (methodeContact.value === 'email' && !champs.telephone.trim()) return 'telephone'
-
-    return null
-  }
-
   async function placerFocus(champ: ChampInscription): Promise<void> {
     await nextTick()
     const cible = document.getElementById(champ)
@@ -91,15 +77,6 @@ export function useFormulaireInscription(): {
   }
 
   function validerTousLesChamps(): boolean {
-    const champCache = revelerChampCache()
-    if (champCache) {
-      methodeContact.value = champCache === 'email' ? 'email' : 'telephone'
-      touches[champCache] = true
-      validerChamp(champCache)
-      void placerFocus(champCache)
-      return false
-    }
-
     for (const champ of ORDRE_CHAMPS) {
       validerChamp(champ)
       if (!erreurs[champ]) continue
@@ -139,8 +116,6 @@ export function useFormulaireInscription(): {
     erreurGenerale,
     enCours,
     forceMotDePasse,
-    methodeContact,
-    changerMethode,
     modifierChamp,
     validerALaSortie,
     soumettre,

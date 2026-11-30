@@ -12,11 +12,6 @@
     novalidate
     @submit.prevent="soumettre"
   >
-    <OngletsContact
-      :model-value="methodeContact"
-      @update:model-value="changerMethode"
-    />
-
     <ChampSaisie
       id="nom"
       label="Nom complet ou Société"
@@ -35,7 +30,6 @@
     </ChampSaisie>
 
     <ChampsContact
-      :methode="methodeContact"
       :telephone="champs.telephone"
       :email="champs.email"
       :erreur-telephone="erreurs.telephone"
@@ -81,11 +75,10 @@ import ChampVille from '@/components/inscription/ChampVille.vue'
 import ChampsContact from '@/components/inscription/ChampsContact.vue'
 import ConditionsInscription from '@/components/inscription/ConditionsInscription.vue'
 import MotDePasseMaquette from '@/components/inscription/MotDePasseMaquette.vue'
-import OngletsContact from '@/components/inscription/OngletsContact.vue'
 
 const {
   champs, erreurs, erreurGenerale, enCours, forceMotDePasse,
-  methodeContact, changerMethode, modifierChamp, validerALaSortie, soumettre,
+  modifierChamp, validerALaSortie, soumettre,
 } = useFormulaireInscription()
 
 const ville = ref<string>(VILLE_DEFAUT)

@@ -10,6 +10,9 @@ export function normaliserTelephone(saisie: string): string {
   if (!chiffres) return ''
   if (chiffres.startsWith('261')) return `+${chiffres}`
   if (chiffres.startsWith('0')) return `+261${chiffres.slice(1)}`
+  if (chiffres.length === 9 && PREFIXES_MOBILES_MG.some((prefixe) => chiffres.startsWith(prefixe))) {
+    return `+261${chiffres}`
+  }
 
   return `+${chiffres}`
 }

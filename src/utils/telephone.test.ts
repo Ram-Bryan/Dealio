@@ -5,6 +5,7 @@ import { normaliserTelephone, validerTelephone } from './telephone'
 describe('normaliserTelephone', () => {
   it.each([
     ['034 12 345 67', '+261341234567'],
+    ['34 12 345 67', '+261341234567'],
     ['0341234567', '+261341234567'],
     ['+261341234567', '+261341234567'],
     ['+261 34 12 345 67', '+261341234567'],
@@ -16,6 +17,10 @@ describe('normaliserTelephone', () => {
 })
 
 describe('validerTelephone', () => {
+  it('accepte le format national affiché dans le champ', () => {
+    expect(validerTelephone(normaliserTelephone('34 12 345 67'))).toBe(true)
+  })
+
   it.each(['+261321234567', '+261331234567', '+261341234567', '+261371234567', '+261381234567'])(
     'accepte le numéro %s',
     (telephone) => {
