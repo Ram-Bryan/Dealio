@@ -39,7 +39,7 @@ jobs:
           fi
 
       - name: Copy google-services.json
-        run: cp assets/google-services.json android/app/google-services.json
+        run: cp src/assets/google-services.json android/app/google-services.json
 
       - name: Generate assets
         run: npx capacitor-assets generate --android --assetPath ./src/assets/app
