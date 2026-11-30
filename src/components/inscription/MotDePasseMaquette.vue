@@ -1,19 +1,19 @@
 <template>
   <ChampSaisie
-    id="motDePasse"
+    :id="id"
     label="Mot de passe"
     placeholder="••••••••"
     :model-value="modelValue"
     :icone="lockClosedOutline"
     :type="typeSaisie"
     :erreur="erreur"
-    autocomplete="new-password"
+    :autocomplete="autocomplete"
     required
     @update:model-value="$emit('update:modelValue', $event)"
     @blur="$emit('blur')"
   >
     <template #info>
-      <span>Min. 6 caractères</span>
+      <span v-if="force !== undefined">Min. 6 caractères</span>
     </template>
     <template #action>
       <button
@@ -27,7 +27,10 @@
       </button>
     </template>
     <template #aide>
-      <IndicateurForce :niveau="force" />
+      <IndicateurForce
+        v-if="force !== undefined"
+        :niveau="force"
+      />
     </template>
   </ChampSaisie>
 </template>
@@ -41,7 +44,21 @@ import IndicateurForce from '@/components/forms/IndicateurForce.vue'
 import type { ForceMotDePasse } from '@/utils/forceMotDePasse'
 import ChampSaisie from './ChampSaisie.vue'
 
-defineProps<{ modelValue: string; force: ForceMotDePasse; erreur?: string | null }>()
+withDefaults(
+  defineProps<{
+    id?: string
+    modelValue: string
+    force?: ForceMotDePasse
+    erreur?: string | null
+    autocomplete?: 'new-password' | 'current-password'
+  }>(),
+  {
+    id: 'motDePasse',
+    force: undefined,
+    erreur: null,
+    autocomplete: 'new-password',
+  },
+)
 defineEmits<{ 'update:modelValue': [value: string]; blur: [] }>()
 
 const visible = ref(false)

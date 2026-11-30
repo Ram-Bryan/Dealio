@@ -10,7 +10,7 @@
       aria-hidden="true"
     />
     <template v-else>
-      <span>Créer mon compte Dealio</span>
+      <span>{{ label }}</span>
       <ion-icon
         :icon="arrowForwardOutline"
         aria-hidden="true"
@@ -23,7 +23,10 @@
 import { IonIcon, IonSpinner } from '@ionic/vue'
 import { arrowForwardOutline } from 'ionicons/icons'
 
-withDefaults(defineProps<{ loading?: boolean }>(), { loading: false })
+withDefaults(
+  defineProps<{ label?: string; loading?: boolean }>(),
+  { label: 'Créer mon compte Dealio', loading: false },
+)
 </script>
 
 <style scoped>

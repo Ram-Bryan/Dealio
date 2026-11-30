@@ -28,6 +28,7 @@
         :type="type"
         :placeholder="placeholder"
         :autocomplete="autocomplete"
+        :autocapitalize="autocapitalize"
         :inputmode="inputmode"
         :maxlength="maxlength"
         :required="required"
@@ -74,7 +75,8 @@ const props = withDefaults(
     iconeFin?: string
     prefixe?: string
     erreur?: string | null
-    autocomplete?: 'name' | 'email' | 'tel' | 'new-password'
+    autocomplete?: 'name' | 'email' | 'tel' | 'username' | 'new-password' | 'current-password'
+    autocapitalize?: 'none' | 'off' | 'on'
     inputmode?: 'text' | 'email' | 'tel' | 'numeric'
     maxlength?: number
     required?: boolean
@@ -88,6 +90,7 @@ const props = withDefaults(
     prefixe: undefined,
     erreur: null,
     autocomplete: undefined,
+    autocapitalize: undefined,
     inputmode: undefined,
     maxlength: undefined,
     required: false,
@@ -103,18 +106,4 @@ function mettreAJour(evenement: Event): void {
 }
 </script>
 
-<style scoped>
-.champ { display: grid; gap: 6px; }
-.en-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-label { color: var(--ion-color-primary); font-size: 12px; font-weight: 600; }
-.en-tete span { color: var(--app-text-secondary); font-size: 12px; }
-.controle { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; background: var(--app-surface); border: 1px solid transparent; border-radius: var(--app-radius); box-shadow: var(--app-shadow); transition: border-color 160ms, box-shadow 160ms; }
-.controle:focus-within { border-color: var(--ion-color-primary); box-shadow: var(--app-shadow-md); }
-.controle.avec-erreur { border-color: var(--app-error); }
-input { flex: 1; min-width: 0; height: 46px; padding: 0; color: var(--ion-text-color); background: transparent; border: 0; outline: 0; font: inherit; font-size: 14px; }
-input::placeholder { color: var(--app-outline); }
-.icone { flex-shrink: 0; color: var(--app-text-secondary); font-size: 20px; }
-.icone-fin { margin-left: auto; }
-.prefixe { flex-shrink: 0; padding-right: 8px; color: var(--ion-color-primary); border-right: 1px solid var(--app-border); font-size: 14px; font-weight: 600; }
-.erreur { margin: 0; color: var(--app-error); font-size: 12px; }
-</style>
+<style scoped src="./champSaisie.css"></style>
