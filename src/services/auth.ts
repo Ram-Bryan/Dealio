@@ -1,8 +1,10 @@
 import {
   createUserWithEmailAndPassword,
+  GoogleAuthProvider,
   RecaptchaVerifier,
   signInWithEmailAndPassword,
   signInWithPhoneNumber,
+  signInWithPopup,
   signOut,
   type ConfirmationResult,
   type User,
@@ -47,9 +49,13 @@ const MESSAGES_FIREBASE: Record<string, string> = {
   'auth/code-expired': 'Ce code a expiré. Demandez-en un nouveau.',
   'auth/missing-verification-code': 'Saisissez le code reçu par SMS.',
   'auth/captcha-check-failed': 'La vérification de sécurité a échoué. Réessayez.',
+  'auth/popup-closed-by-user': 'Connexion Google annulée.',
+  'auth/cancelled-popup-request': 'Une connexion Google est déjà en cours.',
+  'auth/popup-blocked': 'Autorisez les fenêtres surgissantes pour continuer.',
+  'auth/account-exists-with-different-credential': 'Un compte existe déjà avec cette adresse email.',
   'auth/network-request-failed': 'Connexion réseau indisponible. Réessayez.',
   'auth/too-many-requests': 'Trop de tentatives. Réessayez plus tard.',
-  'auth/operation-not-allowed': 'L’inscription par email est indisponible.',
+  'auth/operation-not-allowed': 'Ce mode de connexion est indisponible.',
 }
 
 function codeFirebase(erreur: unknown): string | null {
@@ -122,4 +128,22 @@ export async function connecterAvecTelephone(
 
   const profil = await lireProfil(utilisateur.uid)
   return { utilisateur, profil, profilIncomplet: profil === null }
+}
+
+export async function connecterAvecGoogle(): Promise<ResultatConnexion> {
+  const fournisseur = new GoogleAuthProvider()
+  fournisseur.setCustomParameters({ prompt: 'select_account' })
+  const identifiants = await signInWithPopup(auth, fournisseur)
+  const utilisateur = identifiants.user
+  const profil = await lireProfil(utilisateur.uid)
+  if (profil) return { utilisateur, profil, profilIncomplet: false }
+
+  const profilGoogle: Utilisateur = {
+    nom: utilisateur.displayName ?? utilisateur.email?.split('@')[0] ?? 'Utilisateur',
+    email: utilisateur.email ?? undefined,
+    telephone: '',
+    urlPhoto: utilisateur.photoURL ?? undefined,
+  }
+  const echec = await enregistrerProfil(utilisateur.uid, profilGoogle)
+  return { utilisateur, profil: echec ? null : profilGoogle, profilIncomplet: true }
 }

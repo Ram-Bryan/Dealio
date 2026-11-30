@@ -5,6 +5,7 @@ import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from '@/firebase/config'
 import {
   connecter as connecterService,
+  connecterAvecGoogle as connecterGoogleService,
   connecterAvecTelephone as connecterTelephoneService,
   deconnecter as deconnecterService,
   inscrire as inscrireService,
@@ -83,6 +84,19 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  async function connecterAvecGoogle(): Promise<void> {
+    chargement.value = true
+    try {
+      const resultat = await connecterGoogleService()
+      profilIncomplet.value = resultat.profilIncomplet
+      definirSession(resultat.utilisateur, resultat.profil)
+    } catch (erreur) {
+      throw new Error(traduireErreurAuth(erreur))
+    } finally {
+      chargement.value = false
+    }
+  }
+
   async function connecterAvecTelephone(
     resultat: ConfirmationResult,
     code: string,
@@ -124,6 +138,7 @@ export const useAuthStore = defineStore('auth', () => {
     definirSession,
     attendreSession,
     connecter,
+    connecterAvecGoogle,
     connecterAvecTelephone,
     deconnecter,
     inscrire,
