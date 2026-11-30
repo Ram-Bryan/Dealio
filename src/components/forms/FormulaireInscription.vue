@@ -7,7 +7,10 @@
     {{ erreurGenerale }}
   </p>
 
-  <form novalidate @submit.prevent="soumettre">
+  <form
+    novalidate
+    @submit.prevent="soumettre"
+  >
     <FormField
       v-for="champ in CHAMPS_TEXTE"
       :id="champ.id"
@@ -54,7 +57,6 @@
     >
       {{ erreurs.conditionsAcceptees }}
     </p>
-
     <PrimaryButton
       label="Créer mon compte"
       type="submit"
@@ -62,10 +64,8 @@
     />
   </form>
 </template>
-
 <script setup lang="ts">
 import { callOutline, mailOutline, personOutline } from 'ionicons/icons'
-
 import FormField from '@/components/FormField.vue'
 import PrimaryButton from '@/components/PrimaryButton.vue'
 import { useFormulaireInscription } from '@/composables/useFormulaireInscription'
