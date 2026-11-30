@@ -18,6 +18,20 @@ export interface FiltresAnnonces {
   prixMax?: number
 }
 
+const cacheAnnonces = new Map<string, AvecId<Annonce>>()
+const cachePhotos = new Map<string, PhotoAnnonce[]>()
+
+export function lireAnnonceCache(id: string): { annonce: AvecId<Annonce>; photos: PhotoAnnonce[] } | null {
+  const annonce = cacheAnnonces.get(id)
+  if (!annonce) return null
+  return { annonce, photos: cachePhotos.get(id) ?? [] }
+}
+
+export function mettreAnnonceCache(id: string, annonce: AvecId<Annonce>, photos: PhotoAnnonce[] = []): void {
+  cacheAnnonces.set(id, annonce)
+  cachePhotos.set(id, photos)
+}
+
 export interface ResultatListe {
   annonces: AvecId<Annonce>[]
   curseur: DocumentSnapshot | null
@@ -51,7 +65,11 @@ export async function listerAnnonces(filtres: FiltresAnnonces = {}, curseur?: Do
     let requete = query(collection(db, 'annonces'), ...contraintes, orderBy(triPrix ? 'prix' : 'publieLe', triPrix ? 'asc' : 'desc'), limit(pageSize))
     if (curseur) requete = query(collection(db, 'annonces'), ...contraintes, orderBy(triPrix ? 'prix' : 'publieLe', triPrix ? 'asc' : 'desc'), startAfter(curseur), limit(pageSize))
     const snapshot = await getDocs(requete)
-    return { annonces: snapshot.docs.map((item) => ({ id: item.id, ...(item.data() as Annonce) })), curseur: snapshot.docs.at(-1) ?? null }
+    const annonces = snapshot.docs
+      .map((item) => ({ id: item.id, ...(item.data() as Annonce) }))
+      .filter((item) => item.statut !== 'supprime')
+    annonces.forEach((annonce) => mettreAnnonceCache(annonce.id, annonce))
+    return { annonces, curseur: snapshot.docs.at(-1) ?? null }
   } catch (error: unknown) {
     if (error instanceof Error) {
       const code = (error as Error & { code?: string }).code
@@ -69,6 +87,7 @@ export async function lireAnnonce(id: string): Promise<{ annonce: AvecId<Annonce
   const annonce = { id: annonceDoc.id, ...(annonceDoc.data() as Annonce) }
   const photosSnapshot = await getDocs(query(collection(db, 'annonces', id, 'photos'), orderBy('ordre', 'asc')))
   const photos = photosSnapshot.docs.map((item) => item.data() as PhotoAnnonce)
+  mettreAnnonceCache(id, annonce, photos)
   await lireProfil(annonce.proprietaireId)
   return { annonce, photos }
 }
@@ -99,8 +118,11 @@ export async function creerAnnonce(formulaire: AnnonceFormulaire, photos: PhotoA
   photos.forEach((photo, index) => {
     batch.set(doc(db, 'annonces', annonceRef.id, 'photos', `photo_${index}`), { donnees: photo.donnees, ordre: index })
   })
-  try { await batch.commit(); return annonceRef.id }
-  catch { throw new Error('Impossible de publier l’annonce') }
+  try {
+    await batch.commit()
+    mettreAnnonceCache(annonceRef.id, { id: annonceRef.id, ...(annonce as unknown as Annonce) }, photos)
+    return annonceRef.id
+  } catch { throw new Error('Impossible de publier l’annonce') }
 }
 
 export async function modifierAnnonce(id: string, formulaire: AnnonceFormulaire, photos: PhotoAnnonce[], miniature: string | null): Promise<void> {
@@ -120,7 +142,11 @@ export async function modifierAnnonce(id: string, formulaire: AnnonceFormulaire,
   const anciennes = await getDocs(collection(db, 'annonces', id, 'photos'))
   anciennes.forEach((photo) => batch.delete(photo.ref))
   photos.forEach((photo, index) => batch.set(doc(db, 'annonces', id, 'photos', `photo_${index}`), { donnees: photo.donnees, ordre: index }))
-  try { await batch.commit() } catch { throw new Error('Impossible de modifier l’annonce') }
+  try {
+    await batch.commit()
+    const precedente = cacheAnnonces.get(id)
+    mettreAnnonceCache(id, { ...precedente, id, ...formulaire, statut: precedente?.statut ?? 'publie', proprietaireId: uid, proprietaireNom: precedente?.proprietaireNom ?? '' } as AvecId<Annonce>, photos)
+  } catch { throw new Error('Impossible de modifier l’annonce') }
 }
 
 // Annonces de l'utilisateur connecté, hors 'supprime'.

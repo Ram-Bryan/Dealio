@@ -41,7 +41,7 @@
 import { ref } from 'vue'
 import {
   IonModal, IonHeader, IonToolbar, IonTitle, IonButtons,
-  IonButton, IonIcon, IonContent, IonTextarea,
+  IonButton, IonIcon, IonContent, IonTextarea, toastController,
 } from '@ionic/vue'
 import { arrowBackOutline } from 'ionicons/icons'
 import PrimaryButton from '@/components/PrimaryButton.vue'
@@ -61,6 +61,14 @@ async function envoyer() {
   erreur.value = ''
   try {
     await signalerAnnonce(props.annonceId, motif.value)
+    const toast = await toastController.create({
+      message: 'Annonce signalée',
+      duration: 2200,
+      position: 'top',
+      cssClass: 'success-toast',
+      icon: 'checkmark-circle-outline',
+    })
+    await toast.present()
     emit('close')
   } catch (e) {
     erreur.value = messageErreurClient(e, 'Impossible d’envoyer le signalement')

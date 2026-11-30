@@ -132,7 +132,7 @@
               class="submit-button"
               :label="mode ? 'Enregistrer' : 'Publier'"
               :loading="envoi"
-              :disabled="envoi"
+              :disabled="envoi || !contactDisponible"
               @click="publier"
             />
           </div>
@@ -148,7 +148,7 @@ import { useRoute, useRouter } from 'vue-router'
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton,
   IonContent, IonIcon, IonTextarea, IonActionSheet,
-  IonSegment, IonSegmentButton, IonLabel, IonSelect, IonSelectOption,
+  IonSegment, IonSegmentButton, IonLabel, IonSelect, IonSelectOption, toastController,
 } from '@ionic/vue'
 import { cameraOutline, closeOutline, chevronDownOutline, imageOutline } from 'ionicons/icons'
 import FormField from '@/components/FormField.vue'
@@ -158,11 +158,13 @@ import CategorieSelect from '@/components/CategorieSelect.vue'
 import VilleSelect, { type VilleSelection } from '@/components/VilleSelect.vue'
 import { usePhotoPicker } from '@/composables/usePhotoPicker'
 import { PERIODICITES, PERIODICITES_IDS, type Periodicite } from '@/constants/periodicites'
-import { creerAnnonce, modifierAnnonce, lireAnnonce } from '@/services/annonces'
+import { creerAnnonce, modifierAnnonce, lireAnnonce, lireAnnonceCache } from '@/services/annonces'
 import { estAnnulation, messageErreurClient } from '@/utils/errors'
+import { useAuthStore } from '@/stores/auth'
 
 const route = useRoute()
 const router = useRouter()
+const auth = useAuthStore()
 const mode = Boolean(route.params.id)
 const titre = ref('')
 const description = ref('')
@@ -182,12 +184,35 @@ const photoSheetOuvert = ref(false)
 
 const picker = usePhotoPicker()
 const photos = computed(() => picker.photos.value ?? [])
+const contactDisponible = computed(() => {
+  const email = auth.utilisateur?.email || auth.profil?.email
+  const telephone = auth.profil?.telephone
+  return Boolean(email || telephone)
+})
 const { ajouterDepuisCamera, ajouterDepuisGalerie, retirer } = picker
 
 onMounted(async () => {
+  await auth.attendreSession()
+  if (!contactDisponible.value) {
+    erreur.value = 'Veuillez ajouter un email ou un numéro de téléphone dans votre profil avant de publier.'
+  }
   if (!mode) return
+
+  const id = String(route.params.id)
+  const cache = lireAnnonceCache(id)
+  if (cache) {
+    titre.value = cache.annonce.titre
+    description.value = cache.annonce.description
+    categorieId.value = cache.annonce.categorieId
+    ville.value = { villeId: cache.annonce.localisation.villeId, villeNom: cache.annonce.localisation.villeNom }
+    type.value = cache.annonce.typeTransaction
+    prix.value = String(cache.annonce.prix)
+    periodicite.value = cache.annonce.periodicite
+    picker.reinitialiser(cache.photos)
+  }
+
   try {
-    const r = await lireAnnonce(String(route.params.id))
+    const r = await lireAnnonce(id)
     titre.value = r.annonce.titre
     description.value = r.annonce.description
     categorieId.value = r.annonce.categorieId
@@ -253,6 +278,11 @@ function valider(): boolean {
   villeErreur.value = ''
   erreur.value = ''
 
+  if (!contactDisponible.value) {
+    erreur.value = 'Veuillez ajouter un email ou un numéro de téléphone dans votre profil avant de publier.'
+    return false
+  }
+
   let valide = true
   if (titre.value.trim().length < 3) {
     titreErreur.value = 'Le titre doit contenir au moins 3 caractères.'
@@ -286,6 +316,11 @@ async function publier() {
 
   envoi.value = true
   try {
+    if (!contactDisponible.value) {
+      erreur.value = 'Veuillez ajouter un email ou un numéro de téléphone dans votre profil avant de publier.'
+      return
+    }
+
     const formulaire = {
       titre: titre.value.trim(),
       description: description.value.trim(),
@@ -301,6 +336,16 @@ async function publier() {
       : await creerAnnonce(formulaire, photos.value, picker.miniature.value ?? null)
 
     if (mode) await modifierAnnonce(id, formulaire, photos.value, picker.miniature.value ?? null)
+
+    const toast = await toastController.create({
+      message: mode ? 'Annonce modifiée' : 'Annonce créée',
+      duration: 2200,
+      position: 'top',
+      cssClass: 'success-toast',
+      icon: 'checkmark-circle-outline',
+    })
+    await toast.present()
+
     await router.replace(`/annonces/${id}`)
   } catch (e) {
     erreur.value = messageErreurClient(e, 'Impossible d’enregistrer l’annonce')

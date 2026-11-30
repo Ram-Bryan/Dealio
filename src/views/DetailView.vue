@@ -93,8 +93,8 @@
         </section>
       </main>
 
-      <!-- Barre d'actions fixe : WhatsApp + Appeler -->
-      <div v-if="!proprietaire" class="action-bar">
+      <!-- Barre d'actions fixe : WhatsApp + Appeler uniquement -->
+      <div v-if="!proprietaire && telephone" class="action-bar">
         <ion-button expand="block" class="btn-primary" @click="contacter">
           <ion-icon :icon="logoWhatsapp" slot="start" />
           WhatsApp

@@ -40,7 +40,10 @@
           tab="profil"
           href="/profil"
         >
-          <ion-icon :icon="personOutline" />
+          <div class="profile-tab-icon">
+            <ion-icon :icon="personOutline" />
+            <span v-if="badgeProfil" class="profile-badge" aria-label="Notifications ou informations à compléter" />
+          </div>
           <ion-label>Profil</ion-label>
         </ion-tab-button>
       </ion-tab-bar>
@@ -59,6 +62,17 @@ import {
   IonTabs,
 } from '@ionic/vue'
 import { add, heartOutline, homeOutline, listOutline, personOutline } from 'ionicons/icons'
+import { computed } from 'vue'
+import { useAuthStore } from '@/stores/auth'
+import { useNotificationsStore } from '@/stores/notifications'
+
+const auth = useAuthStore()
+const notifications = useNotificationsStore()
+const badgeProfil = computed(() => {
+  const email = auth.utilisateur?.email || auth.profil?.email
+  const telephone = auth.profil?.telephone
+  return notifications.nombre > 0 || !email || !telephone
+})
 </script>
 
 <style scoped>
@@ -107,6 +121,23 @@ ion-tab-button ion-label { font-size: 11px; margin-top: 2px; }
 }
 
 .publish-tab ion-label { display: none; }
+
+.profile-tab-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.profile-badge {
+  position: absolute;
+  top: -7px;
+  right: -8px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ef4444;
+  border: 2px solid var(--app-surface);
+}
 
 @media (max-width: 360px) {
   ion-tab-button ion-label { font-size: 10px; }

@@ -26,7 +26,7 @@
             <div class="detail-icon"><ion-icon :icon="mailOutline" /></div>
             <div>
               <span>Email</span>
-              <strong>{{ auth.utilisateur?.email || auth.profil?.email || 'Non renseigné' }}</strong>
+              <strong :class="{ 'detail-missing': !emailProfil }">{{ emailProfil || 'Veuillez ajouter un email' }}</strong>
             </div>
           </div>
 
@@ -34,16 +34,19 @@
             <div class="detail-icon"><ion-icon :icon="callOutline" /></div>
             <div>
               <span>Téléphone</span>
-              <strong>{{ auth.profil?.telephone || 'Non renseigné' }}</strong>
+              <strong :class="{ 'detail-missing': !telephoneProfil }">{{ telephoneProfil || 'Veuillez ajouter un téléphone' }}</strong>
             </div>
           </div>
         </section>
 
         <section class="actions-card">
-          <ion-button expand="block" fill="outline" router-link="/notifications">
-            <ion-icon slot="start" :icon="notificationsOutline" />
-            Notifications
-          </ion-button>
+          <div class="notification-action">
+            <ion-button expand="block" fill="outline" router-link="/notifications">
+              <ion-icon slot="start" :icon="notificationsOutline" />
+              Notifications
+            </ion-button>
+            <span v-if="notifications.nombre > 0" class="notification-badge" />
+          </div>
           <ion-button expand="block" fill="clear" color="danger" @click="deconnecter">
             <ion-icon slot="start" :icon="logOutOutline" />
             Se déconnecter
@@ -55,16 +58,22 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonIcon } from '@ionic/vue'
 import { mailOutline, callOutline, notificationsOutline, logOutOutline } from 'ionicons/icons'
 import { useAuthStore } from '@/stores/auth'
+import { useNotificationsStore } from '@/stores/notifications'
 import { deconnecter as fermer } from '@/services/auth'
 
 const auth = useAuthStore()
+const notifications = useNotificationsStore()
 const router = useRouter()
 const initiale = computed(() => (auth.profil?.nom || auth.utilisateur?.displayName || auth.utilisateur?.email || 'U').charAt(0).toUpperCase())
+const emailProfil = computed(() => auth.utilisateur?.email || auth.profil?.email || '')
+const telephoneProfil = computed(() => auth.profil?.telephone || '')
+
+onMounted(() => void notifications.actualiserNombre())
 
 async function deconnecter() {
   await fermer()
@@ -86,4 +95,16 @@ async function deconnecter() {
 .detail-icon { width:40px; height:40px; border-radius:12px; background:#eff6ff; color:#2563eb; display:grid; place-items:center; }.detail-icon ion-icon { font-size:20px; }
 .detail-row div:last-child { min-width:0; }.detail-row span { display:block; color:#9ca3af; font-size:11px; }.detail-row strong { display:block; margin-top:3px; font-size:14px; word-break:break-word; }
 .actions-card ion-button { height:48px; --border-radius:12px; margin:0 0 8px; }.actions-card ion-button:last-child { margin-bottom:0; }
+.detail-missing { color: #dc2626; }
+.notification-action { position: relative; }
+.notification-badge {
+  position: absolute;
+  top: 7px;
+  right: 10px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ef4444;
+  border: 2px solid #fff;
+}
 </style>

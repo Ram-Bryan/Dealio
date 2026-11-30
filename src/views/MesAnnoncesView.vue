@@ -93,11 +93,11 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonContent,
-  IonButton, IonIcon, alertController,
+  IonButton, IonIcon, alertController, onIonViewWillEnter,
 } from '@ionic/vue'
 import { trashOutline } from 'ionicons/icons'
 import SkeletonLoading from '@/components/SkeletonLoading.vue'
@@ -134,7 +134,7 @@ async function supprimer(a: any) {
   await alerte.present()
 }
 
-onMounted(charger)
+onIonViewWillEnter(charger)
 </script>
 
 <style scoped>
