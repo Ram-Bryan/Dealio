@@ -1,0 +1,56 @@
+name: Build Android
+
+on:
+  push:
+    branches: [backup]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build web
+        run: npm run build
+
+      # 1. Crée le projet Android natif sur le runner
+      - name: Add Android platform
+        run: npx cap add android
+
+      # 2. Génère les icônes et splash screens dans le projet Android fraîchement créé
+      - name: Generate assets
+        run: npx capacitor-assets generate --android --assetPath ./src/assets/app
+
+      # 3. Sync (copie le build web dans le projet Android)
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      # 4. Build l'APK
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
