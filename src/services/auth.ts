@@ -2,6 +2,7 @@ import {
   createUserWithEmailAndPassword,
   GoogleAuthProvider,
   RecaptchaVerifier,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPhoneNumber,
   signInWithPopup,
@@ -101,6 +102,16 @@ export async function connecter(email: string, motDePasse: string): Promise<Resu
   const profil = await lireProfil(identifiants.user.uid)
 
   return { utilisateur: identifiants.user, profil, profilIncomplet: profil === null }
+}
+
+export async function envoyerResetMotDePasse(email: string): Promise<void> {
+  try {
+    await sendPasswordResetEmail(auth, email)
+  } catch (erreur) {
+    // Ne révèle pas l’existence d’un compte : le message de confirmation reste identique.
+    if (codeFirebase(erreur) === 'auth/user-not-found') return
+    throw erreur
+  }
 }
 
 export async function deconnecter(): Promise<void> {

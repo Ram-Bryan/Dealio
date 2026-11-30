@@ -8,6 +8,7 @@ import {
   connecterAvecGoogle as connecterGoogleService,
   connecterAvecTelephone as connecterTelephoneService,
   deconnecter as deconnecterService,
+  envoyerResetMotDePasse as envoyerResetService,
   inscrire as inscrireService,
   traduireErreurAuth,
   type DonneesInscription,
@@ -113,6 +114,17 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  async function envoyerResetMotDePasse(email: string): Promise<void> {
+    chargement.value = true
+    try {
+      await envoyerResetService(email.trim().toLowerCase())
+    } catch (erreur) {
+      throw new Error(traduireErreurAuth(erreur))
+    } finally {
+      chargement.value = false
+    }
+  }
+
   async function deconnecter(): Promise<void> {
     chargement.value = true
     try {
@@ -141,6 +153,7 @@ export const useAuthStore = defineStore('auth', () => {
     connecterAvecGoogle,
     connecterAvecTelephone,
     deconnecter,
+    envoyerResetMotDePasse,
     inscrire,
   }
 })
