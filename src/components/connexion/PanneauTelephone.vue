@@ -106,10 +106,9 @@ const {
 } = useConnexionTelephone()
 </script>
 <style scoped>
-.panneau { display: grid; gap: 16px; }
+.panneau { display: grid; gap: 20px; }
 .recaptcha { position: absolute; width: 1px; height: 1px; overflow: hidden; }
-.carte { display: grid; gap: 12px; padding: 16px; background: var(--app-surface); border-radius: var(--app-radius); box-shadow: var(--app-shadow); }
-.carte :deep(.controle) { background: var(--app-surface-container-low); }
+.carte { display: grid; gap: 20px; padding: 16px; background: var(--app-surface); border-radius: var(--app-radius); box-shadow: var(--app-shadow); }
 .aide { display: flex; gap: 6px; margin: 0; color: var(--app-text-secondary); font-size: 11px; }
 .recaptcha-note { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; color: var(--app-text-secondary); font-size: 10px; }
 .indicateurs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

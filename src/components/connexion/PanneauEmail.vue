@@ -61,8 +61,7 @@ const { champs, erreurs, erreurGenerale, enCours, modifierChamp, validerALaSorti
   useFormulaireConnexion()
 </script>
 <style scoped>
-.panneau { display: grid; gap: 16px; }
-.carte { display: grid; gap: 16px; padding: 16px; background: var(--app-surface); border-radius: var(--app-radius); box-shadow: var(--app-shadow); }
-.carte :deep(.controle) { background: var(--app-surface-container-low); }
+.panneau { display: grid; gap: 20px; }
+.carte { display: grid; gap: 20px; padding: 16px; background: var(--app-surface); border-radius: var(--app-radius); box-shadow: var(--app-shadow); }
 .erreur-generale { margin: 0; padding: 12px; color: var(--app-error); background: var(--app-surface); border: 1px solid var(--app-error); border-radius: var(--app-radius); font-size: 13px; }
 </style>
