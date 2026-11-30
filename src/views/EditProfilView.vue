@@ -40,20 +40,21 @@
           />
         </section>
 
+        <!-- Bouton Enregistrer, directement dans le flux -->
+        <div class="save-block">
+          <PrimaryButton
+            label="Enregistrer"
+            :loading="chargement"
+            :disabled="chargement"
+            @click="enregistrer"
+          />
+        </div>
+
         <button type="button" class="delete-account" @click="supprimer">
           Supprimer mon compte
         </button>
       </main>
     </ion-content>
-
-    <footer class="profile-edit-footer">
-      <PrimaryButton
-        label="Enregistrer"
-        :loading="chargement"
-        :disabled="chargement"
-        @click="enregistrer"
-      />
-    </footer>
   </ion-page>
 </template>
 
@@ -141,14 +142,67 @@ async function supprimer() {
 </script>
 
 <style scoped>
-.edit-profile-content { --background:#f5f7fb; }
-.edit-profile-main { width:min(680px,100%); margin:auto; padding:16px 14px 116px; }
-.general-error { display:block; margin-bottom:12px; }
-.profile-card { display:flex; align-items:center; gap:14px; background:white; border:1px solid #edf0f4; border-radius:18px; padding:16px; margin-bottom:12px; }
-.avatar-preview { width:64px; height:64px; flex:0 0 64px; border-radius:50%; background:linear-gradient(135deg,#2563eb,#60a5fa); color:white; display:grid; place-items:center; font-size:24px; font-weight:800; box-shadow:0 8px 18px rgba(37,99,235,.18); }
-.profile-card-copy h2 { margin:0 0 3px; font-size:16px; }.profile-card-copy p { margin:0; color:#7b8796; font-size:12px; }
-.form-card { background:white; border:1px solid #edf0f4; border-radius:18px; padding:16px; }
-.delete-account { width:100%; height:44px; margin-top:14px; border:0; background:transparent; color:var(--ion-color-danger); font-weight:700; }
-.profile-edit-footer { position:fixed; z-index:20; left:0; right:0; bottom:0; padding:10px 16px calc(12px + env(safe-area-inset-bottom)); background:rgba(255,255,255,.96); border-top:1px solid #edf0f4; backdrop-filter:blur(12px); }
-.profile-edit-footer ion-button { margin:0; }
+.edit-profile-content {
+  --background: #f5f7fb;
+}
+.edit-profile-main {
+  width: min(680px, 100%);
+  margin: auto;
+  padding: 16px 14px 32px;
+}
+.general-error { display: block; margin-bottom: 12px; }
+
+.profile-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: white;
+  border: 1px solid #edf0f4;
+  border-radius: 18px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.avatar-preview {
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2563eb, #60a5fa);
+  color: white;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  font-weight: 800;
+  box-shadow: 0 8px 18px rgba(37,99,235,.18);
+}
+.profile-card-copy h2 { margin: 0 0 3px; font-size: 16px; }
+.profile-card-copy p { margin: 0; color: #7b8796; font-size: 12px; }
+
+.form-card {
+  background: white;
+  border: 1px solid #edf0f4;
+  border-radius: 18px;
+  padding: 16px;
+}
+
+/* Bloc du bouton Enregistrer, juste au-dessus de "Supprimer mon compte" */
+.save-block {
+  margin-top: 16px;
+}
+.save-block :deep(ion-button) {
+  margin: 0;
+  height: 48px;
+  font-weight: 700;
+  --border-radius: 12px;
+}
+
+.delete-account {
+  width: 100%;
+  height: 44px;
+  margin-top: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--ion-color-danger);
+  font-weight: 700;
+}
 </style>

@@ -81,8 +81,13 @@ export async function creerAnnonce(formulaire: AnnonceFormulaire, photos: PhotoA
   const annonceRef = doc(collection(db, 'annonces'))
   const maintenant = serverTimestamp()
   const batch = writeBatch(db)
+  const donneesAnnonce = { ...formulaire } as Partial<AnnonceFormulaire> & Record<string, unknown>
+  if (formulaire.typeTransaction !== 'location') {
+    delete donneesAnnonce.periodicite
+  }
+
   const annonce: Record<string, unknown> = {
-    ...formulaire,
+    ...donneesAnnonce,
     proprietaireId: uid,
     proprietaireNom: profil?.nom ?? auth.currentUser?.email ?? 'Utilisateur',
     statut: 'publie',
@@ -106,6 +111,9 @@ export async function modifierAnnonce(id: string, formulaire: AnnonceFormulaire,
   if (!existing.exists() || existing.data().proprietaireId !== uid) throw new Error('Vous ne pouvez pas modifier cette annonce')
   const batch = writeBatch(db)
   const donnees: Record<string, unknown> = { ...formulaire, modifieLe: serverTimestamp() }
+  if (formulaire.typeTransaction !== 'location') {
+    delete donnees.periodicite
+  }
   if (miniature) donnees.miniature = miniature
   else delete donnees.miniature
   batch.update(doc(db, 'annonces', id), donnees)

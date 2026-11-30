@@ -1,19 +1,19 @@
 <template>
   <ion-page>
     <ion-content class="auth-page">
-      <div class="decor decor-one" />
-      <div class="decor decor-two" />
+      <div class="bg-gradient" aria-hidden="true" />
 
       <main class="auth-shell">
-        <div class="brand">
-          <div class="brand-mark"><span>D</span></div>
-          <h1>Dealio</h1>
-        </div>
+        <header class="brand">
+          <div class="brand-mark">D</div>
+          <span class="brand-name">Dealio</span>
+        </header>
 
         <Transition name="auth-card" mode="out-in">
           <section :key="mode" class="auth-card">
             <div class="heading">
-              <h2>{{ mode === 'inscription' ? 'Créer mon compte' : 'Se connecter' }}</h2>
+              <h1>{{ mode === 'inscription' ? 'Créer mon compte' : 'Bon retour' }}</h1>
+              <p>{{ mode === 'inscription' ? 'Rejoignez Dealio en quelques secondes.' : 'Connectez-vous pour continuer.' }}</p>
             </div>
 
             <FormField
@@ -57,7 +57,7 @@
             </ion-note>
 
             <PrimaryButton
-              :label="mode === 'inscription' ? 'S’inscrire' : 'Se connecter'"
+              :label="mode === 'inscription' ? 'Créer mon compte' : 'Se connecter'"
               :loading="chargement"
               :disabled="chargement || chargementGoogle"
               @click="agirEmail"
@@ -65,13 +65,18 @@
 
             <div class="separator"><span>ou</span></div>
 
-            <ion-button class="google-button" fill="outline" expand="block" :disabled="chargementGoogle" @click="agirGoogle">
+            <button
+              type="button"
+              class="google-button"
+              :disabled="chargementGoogle"
+              @click="agirGoogle"
+            >
               <img class="google-icon" src="/google-logo.svg" alt="" />
-              {{ chargementGoogle ? 'Connexion...' : mode === 'inscription' ? 'S’inscrire avec Google' : 'Se connecter avec Google' }}
-            </ion-button>
+              <span>{{ chargementGoogle ? 'Connexion…' : 'Continuer avec Google' }}</span>
+            </button>
 
             <p class="switch-mode">
-              {{ mode === 'inscription' ? 'Vous avez déjà un compte ?' : 'Vous n’avez pas de compte ?' }}
+              {{ mode === 'inscription' ? 'Vous avez déjà un compte ?' : 'Pas encore de compte ?' }}
               <button type="button" @click="changerMode">
                 {{ mode === 'inscription' ? 'Se connecter' : 'S’inscrire' }}
               </button>
@@ -86,7 +91,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { IonPage, IonContent, IonButton, IonNote } from '@ionic/vue'
+import { IonPage, IonContent, IonNote } from '@ionic/vue'
 import { getCountryCallingCode, type CountryCode } from 'libphonenumber-js'
 import FormField from '@/components/FormField.vue'
 import TelephoneInput from '@/components/TelephoneInput.vue'
@@ -202,30 +207,189 @@ async function agirGoogle() {
 </script>
 
 <style scoped>
-.auth-page { --background: #f6f8f7; }
-.decor { position: fixed; border-radius: 999px; filter: blur(1px); pointer-events: none; }
-.decor-one { width: 260px; height: 260px; right: -130px; top: -90px; background: rgba(59, 130, 246, .16); }
-.decor-two { width: 220px; height: 220px; left: -150px; bottom: 40px; background: rgba(37, 99, 235, .10); }
-.auth-shell { width: min(440px, 100%); min-height: 100%; margin: auto; padding: 38px 18px 28px; position: relative; z-index: 1; }
-.brand { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; margin: 0 4px 20px; text-align: center; }
-.brand-mark { width: 48px; height: 48px; border-radius: 16px; background: linear-gradient(135deg, #2563eb, #60a5fa); color: white; display: grid; place-items: center; box-shadow: 0 10px 24px rgba(37,99,235,.20); }
-.brand-mark span { font-size: 25px; font-weight: 900; }.brand h1 { margin: 0; font-size: 25px; letter-spacing: -.5px; }
-.auth-card { background: rgba(255,255,255,.96); border: 1px solid rgba(229,231,235,.9); border-radius: 24px; padding: 22px 20px 18px; box-shadow: 0 18px 55px rgba(15,23,42,.09); backdrop-filter: blur(12px); }
-.heading { margin-bottom: 18px; }.heading h2 { margin: 5px 0 4px; font-size: 26px; letter-spacing: -.7px; }.heading p { margin: 0; color: #7b8796; font-size: 14px; }
-.google-button { --border-radius: 14px; --border-width: 1.5px; --border-color: #dde3e7; --color: #1f2937; height: 52px; margin: 0 0 16px; font-weight: 750; text-transform: none; }
-.google-icon { width: 24px; height: 24px; margin-right: 10px; object-fit: contain; }
-.separator { height: 1px; background: #edf0f2; margin: 4px 0 18px; display: flex; align-items: center; justify-content: center; }.separator span { background: white; padding: 0 10px; color: #9aa3af; font-size: 12px; }
-.general-error { display: block; margin: 2px 0 10px; font-size: 12px; }.switch-mode { margin: 10px 0 0; text-align: center; color: #7b8796; font-size: 13px; }.switch-mode button { border: 0; background: transparent; color: #2563eb; font-weight: 800; padding: 4px; }
-@media (min-height: 760px) { .auth-shell { display: flex; flex-direction: column; justify-content: center; } }
-.auth-card-enter-active, .auth-card-leave-active { transition: opacity .22s ease, transform .32s cubic-bezier(.22, 1, .36, 1); }
-.auth-card-enter-from { opacity: 0; transform: translateY(22px) scale(.98); }
-.auth-card-leave-to { opacity: 0; transform: translateY(-16px) scale(.985); }
-
-.auth-card-enter-active, .auth-card-leave-active {
-  transition: opacity 0.5s, transform 0.5s;
+.auth-page {
+  --background: #ffffff;
+  --padding-top: 0;
+  --padding-bottom: 0;
 }
-.auth-card-enter, .auth-card-leave-to /* .auth-card-leave-active in <2.1.8 */ {
+
+/* Dégradé subtil en haut, sans blobs flous */
+.bg-gradient {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 42vh;
+  background: radial-gradient(
+    ellipse at top,
+    rgba(37, 99, 235, 0.10) 0%,
+    rgba(37, 99, 235, 0.03) 40%,
+    rgba(255, 255, 255, 0) 75%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Shell */
+.auth-shell {
+  position: relative;
+  z-index: 1;
+  width: min(420px, 100%);
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 48px 20px 32px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Brand aligné à gauche */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 36px;
+}
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #2563eb, #60a5fa);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  font-weight: 900;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+}
+.brand-name {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  color: #111827;
+}
+
+/* Carte */
+.auth-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.heading {
+  margin-bottom: 8px;
+}
+.heading h1 {
+  margin: 0 0 6px;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.9px;
+  line-height: 1.15;
+  color: #0f172a;
+}
+.heading p {
+  margin: 0;
+  font-size: 14px;
+  color: #6b7280;
+  line-height: 1.4;
+}
+
+/* Erreur générale */
+.general-error {
+  display: block;
+  margin: 0;
+  font-size: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fef2f2;
+}
+
+/* Séparateur "ou" — ligne des deux côtés */
+.separator {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 6px 0 4px;
+  color: #9ca3af;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: lowercase;
+}
+.separator::before,
+.separator::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #eef0f3;
+}
+.separator span { color: #9ca3af; }
+
+/* Bouton Google — cohérent avec le primaire */
+.google-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #111827;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.google-button:active { background: #f7f8fa; }
+.google-button:disabled { opacity: 0.6; cursor: not-allowed; }
+.google-icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+/* Switch mode */
+.switch-mode {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 14px;
+  color: #6b7280;
+}
+.switch-mode button {
+  border: 0;
+  background: transparent;
+  color: #2563eb;
+  font-weight: 700;
+  padding: 0 4px;
+  font-size: inherit;
+  cursor: pointer;
+}
+.switch-mode button:active { opacity: 0.7; }
+
+/* Transition entre les deux modes — une seule définition, propre */
+.auth-card-enter-active,
+.auth-card-leave-active {
+  transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.auth-card-enter-from {
   opacity: 0;
-  transform: translateY(10px);
+  transform: translateY(12px);
+}
+.auth-card-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+/* Centrage vertical quand l'écran est assez grand */
+@media (min-height: 720px) {
+  .auth-shell {
+    justify-content: center;
+    padding-top: 32px;
+    padding-bottom: 32px;
+  }
+  .brand {
+    margin-bottom: 28px;
+  }
 }
 </style>
