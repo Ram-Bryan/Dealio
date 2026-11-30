@@ -1,5 +1,7 @@
 # Répartition des tâches : MVP Dealio
 
+> Suivi d'avancement du chantier connexion / inscription : [docs/avancement.md](./avancement.md)
+
 Deux personnes, **A** et **B**, travaillent en parallèle sur GitHub. Découpage vertical : chacun possède ses écrans **et** ses services. Chacun travaille sur ses fichiers, sans toucher à ceux de l'autre.
 
 | | Personne A | Personne B |
