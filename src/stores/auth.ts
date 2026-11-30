@@ -4,6 +4,7 @@ import type { User } from 'firebase/auth'
 import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from '@/firebase/config'
 import type { Utilisateur } from '@/types/utilisateur'
+import { lireProfilUtilisateur } from '@/services/auth'
 
 export const useAuthStore = defineStore('auth', () => {
   const utilisateur = shallowRef<User | null>(null)
@@ -23,8 +24,11 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   function ecouterSession() {
-    onAuthStateChanged(auth, (firebaseUser) => {
+    onAuthStateChanged(auth, async (firebaseUser) => {
       utilisateur.value = firebaseUser
+      profil.value = firebaseUser ? await lireProfilUtilisateur(firebaseUser.uid) : null
+      profilIncomplet.value = Boolean(firebaseUser && !profil.value)
+      chargement.value = false
       sessionPrete.value = true
       resoudreSession?.()
       resoudreSession = undefined

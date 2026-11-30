@@ -1,6 +1,9 @@
 <template>
   <div class="form-field">
-    <label :for="id">{{ label }} <span v-if="required" aria-hidden="true">*</span></label>
+    <label :for="id">{{ label }} <span
+      v-if="required"
+      aria-hidden="true"
+    >*</span></label>
     <ion-input
       :id="id"
       :value="modelValue"
@@ -11,7 +14,12 @@
       @ion-input="$emit('update:modelValue', String($event.target.value ?? ''))"
       @ion-blur="$emit('blur')"
     />
-    <p v-if="error" class="field-error">{{ error }}</p>
+    <p
+      v-if="error"
+      class="field-error"
+    >
+      {{ error }}
+    </p>
   </div>
 </template>
 

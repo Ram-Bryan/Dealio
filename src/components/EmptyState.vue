@@ -2,8 +2,13 @@
   <div class="empty-state">
     <ion-icon :icon="iconName" />
     <h2>{{ titre }}</h2>
-    <p v-if="description">{{ description }}</p>
-    <ion-button v-if="actionLabel" @click="$emit('action')">
+    <p v-if="description || message">
+      {{ description || message }}
+    </p>
+    <ion-button
+      v-if="actionLabel"
+      @click="$emit('action')"
+    >
       {{ actionLabel }}
     </ion-button>
   </div>
@@ -13,8 +18,9 @@
 import { IonButton, IonIcon } from '@ionic/vue'
 import { cubeOutline } from 'ionicons/icons'
 
-withDefaults(defineProps<{ titre: string; description?: string; actionLabel?: string; iconName?: string }>(), {
+withDefaults(defineProps<{ titre: string; description?: string; message?: string; actionLabel?: string; iconName?: string }>(), {
   description: '',
+  message: '',
   actionLabel: '',
   iconName: cubeOutline,
 })

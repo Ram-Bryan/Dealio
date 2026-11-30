@@ -3,7 +3,15 @@ import type { RouteLocationNormalized, RouteRecordRaw } from 'vue-router'
 
 import { useAuthStore } from '@/stores/auth'
 import AppLayout from '@/layouts/AppLayout.vue'
-import PlaceholderView from '@/views/PlaceholderView.vue'
+import AuthView from '@/views/AuthView.vue'
+import AccueilView from '@/views/AccueilView.vue'
+import DetailView from '@/views/DetailView.vue'
+import PublierView from '@/views/PublierView.vue'
+import MesAnnoncesView from '@/views/MesAnnoncesView.vue'
+import FavorisView from '@/views/FavorisView.vue'
+import ProfilView from '@/views/ProfilView.vue'
+import EditProfilView from '@/views/EditProfilView.vue'
+import NotificationsView from '@/views/NotificationsView.vue'
 
 const routes: RouteRecordRaw[] = [
   { path: '/', redirect: '/accueil' },
@@ -11,22 +19,19 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/connexion',
     name: 'connexion',
-    component: PlaceholderView,
-    props: { titre: 'Connexion' },
+    component: AuthView,
     meta: { publicOnly: true, titre: 'Connexion' },
   },
   {
     path: '/inscription',
     name: 'inscription',
-    component: PlaceholderView,
-    props: { titre: 'Inscription' },
+    component: AuthView,
     meta: { publicOnly: true, titre: 'Inscription' },
   },
   {
     path: '/mot-de-passe-oublie',
     name: 'mot-de-passe-oublie',
-    component: PlaceholderView,
-    props: { titre: 'Mot de passe oublié' },
+    component: AuthView,
     meta: { publicOnly: true, titre: 'Mot de passe oublié' },
   },
 
@@ -37,64 +42,55 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'accueil',
         name: 'accueil',
-        component: PlaceholderView,
-        props: { titre: 'Accueil' },
+        component: AccueilView,
         meta: { titre: 'Accueil' },
       },
       {
         path: 'annonces/:id',
         name: 'fiche-annonce',
-        component: PlaceholderView,
-        props: (route) => ({ titre: `Annonce ${String(route.params.id)}` }),
+        component: DetailView,
         meta: { titre: 'Annonce' },
       },
       {
         path: 'publier',
         name: 'publier',
-        component: PlaceholderView,
-        props: { titre: 'Publier' },
+        component: PublierView,
         meta: { requiresAuth: true, titre: 'Publier' },
       },
       {
         path: 'annonces/:id/modifier',
         name: 'modifier-annonce',
-        component: PlaceholderView,
-        props: (route) => ({ titre: `Modifier l'annonce ${String(route.params.id)}` }),
+        component: PublierView,
         meta: { requiresAuth: true, titre: 'Modifier l’annonce' },
       },
       {
         path: 'mes-annonces',
         name: 'mes-annonces',
-        component: PlaceholderView,
-        props: { titre: 'Mes annonces' },
+        component: MesAnnoncesView,
         meta: { requiresAuth: true, titre: 'Mes annonces' },
       },
       {
         path: 'favoris',
         name: 'favoris',
-        component: PlaceholderView,
-        props: { titre: 'Favoris' },
+        component: FavorisView,
         meta: { requiresAuth: true, titre: 'Favoris' },
       },
       {
         path: 'profil',
         name: 'profil',
-        component: PlaceholderView,
-        props: { titre: 'Profil' },
+        component: ProfilView,
         meta: { requiresAuth: true, titre: 'Profil' },
       },
       {
         path: 'profil/modifier',
         name: 'modifier-profil',
-        component: PlaceholderView,
-        props: { titre: 'Modifier le profil' },
+        component: EditProfilView,
         meta: { requiresAuth: true, titre: 'Modifier le profil' },
       },
       {
         path: 'notifications',
         name: 'notifications',
-        component: PlaceholderView,
-        props: { titre: 'Notifications' },
+        component: NotificationsView,
         meta: { requiresAuth: true, titre: 'Notifications' },
       },
     ],

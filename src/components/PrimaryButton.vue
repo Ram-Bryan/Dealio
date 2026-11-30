@@ -6,7 +6,10 @@
     :disabled="disabled || loading"
     @click="$emit('click')"
   >
-    <ion-spinner v-if="loading" name="crescent" />
+    <ion-spinner
+      v-if="loading"
+      name="crescent"
+    />
     <span v-else>{{ label }}</span>
   </ion-button>
 </template>

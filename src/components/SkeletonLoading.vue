@@ -1,5 +1,9 @@
 <template>
-  <div class="skeleton-loading" aria-label="Chargement" aria-busy="true">
+  <div
+    class="skeleton-loading"
+    aria-label="Chargement"
+    aria-busy="true"
+  >
     <ion-skeleton-text
       v-for="item in lignes"
       :key="item"

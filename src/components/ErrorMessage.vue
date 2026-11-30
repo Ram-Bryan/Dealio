@@ -1,11 +1,19 @@
 <template>
-  <ion-card class="error-message" role="alert">
+  <ion-card
+    class="error-message"
+    role="alert"
+  >
     <ion-card-content>
       <div class="error-row">
         <ion-icon :icon="alertCircleOutline" />
         <span>{{ message }}</span>
       </div>
-      <ion-button v-if="retryLabel" fill="clear" size="small" @click="$emit('retry')">
+      <ion-button
+        v-if="retryLabel"
+        fill="clear"
+        size="small"
+        @click="$emit('retry')"
+      >
         {{ retryLabel }}
       </ion-button>
     </ion-card-content>

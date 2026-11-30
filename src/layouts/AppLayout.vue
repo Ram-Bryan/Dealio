@@ -4,27 +4,43 @@
       <ion-router-outlet />
 
       <ion-tab-bar>
-        <ion-tab-button tab="accueil" href="/accueil">
+        <ion-tab-button
+          tab="accueil"
+          href="/accueil"
+        >
           <ion-icon :icon="homeOutline" />
           <ion-label>Accueil</ion-label>
         </ion-tab-button>
 
-        <ion-tab-button tab="favoris" href="/favoris">
+        <ion-tab-button
+          tab="favoris"
+          href="/favoris"
+        >
           <ion-icon :icon="heartOutline" />
           <ion-label>Favoris</ion-label>
         </ion-tab-button>
 
-        <ion-tab-button tab="publier" href="/publier" class="publish-tab">
+        <ion-tab-button
+          tab="publier"
+          href="/publier"
+          class="publish-tab"
+        >
           <ion-icon :icon="addCircleOutline" />
           <ion-label>Publier</ion-label>
         </ion-tab-button>
 
-        <ion-tab-button tab="mes-annonces" href="/mes-annonces">
+        <ion-tab-button
+          tab="mes-annonces"
+          href="/mes-annonces"
+        >
           <ion-icon :icon="listOutline" />
           <ion-label>Mes annonces</ion-label>
         </ion-tab-button>
 
-        <ion-tab-button tab="profil" href="/profil">
+        <ion-tab-button
+          tab="profil"
+          href="/profil"
+        >
           <ion-icon :icon="personOutline" />
           <ion-label>Profil</ion-label>
         </ion-tab-button>
