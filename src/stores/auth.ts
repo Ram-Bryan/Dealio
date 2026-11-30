@@ -3,6 +3,7 @@ import { computed, shallowRef, ref } from 'vue'
 import type { User } from 'firebase/auth'
 import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from '@/firebase/config'
+import { inscrire as inscrireService, type DonneesInscription } from '@/services/auth'
 import type { Utilisateur } from '@/types/utilisateur'
 
 export const useAuthStore = defineStore('auth', () => {
@@ -41,6 +42,15 @@ export const useAuthStore = defineStore('auth', () => {
     return promesseSession
   }
 
+  async function inscrire(donnees: DonneesInscription): Promise<void> {
+    chargement.value = true
+    try {
+      await inscrireService(donnees)
+    } finally {
+      chargement.value = false
+    }
+  }
+
   ecouterSession()
 
   return {
@@ -52,5 +62,6 @@ export const useAuthStore = defineStore('auth', () => {
     sessionPrete,
     definirSession,
     attendreSession,
+    inscrire,
   }
 })
