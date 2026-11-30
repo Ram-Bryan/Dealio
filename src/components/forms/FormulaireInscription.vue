@@ -7,7 +7,7 @@
     {{ erreurGenerale }}
   </p>
 
-  <form @submit.prevent="soumettre">
+  <form novalidate @submit.prevent="soumettre">
     <FormField
       v-for="champ in CHAMPS_TEXTE"
       :id="champ.id"

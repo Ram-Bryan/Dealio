@@ -19,13 +19,7 @@ export interface ChampsInscription {
 type ChampInscription = keyof ChampsInscription
 type ErreursInscription = Record<ChampInscription, string | null>
 
-const ORDRE_CHAMPS: ChampInscription[] = [
-  'nom',
-  'email',
-  'telephone',
-  'motDePasse',
-  'conditionsAcceptees',
-]
+const ORDRE_CHAMPS: ChampInscription[] = ['nom', 'email', 'telephone', 'motDePasse', 'conditionsAcceptees']
 
 export function useFormulaireInscription(): {
   champs: ChampsInscription
@@ -47,20 +41,8 @@ export function useFormulaireInscription(): {
     motDePasse: '',
     conditionsAcceptees: false,
   })
-  const erreurs = reactive<ErreursInscription>({
-    nom: null,
-    email: null,
-    telephone: null,
-    motDePasse: null,
-    conditionsAcceptees: null,
-  })
-  const touches = reactive<Record<ChampInscription, boolean>>({
-    nom: false,
-    email: false,
-    telephone: false,
-    motDePasse: false,
-    conditionsAcceptees: false,
-  })
+  const erreurs = reactive<ErreursInscription>({ nom: null, email: null, telephone: null, motDePasse: null, conditionsAcceptees: null })
+  const touches = reactive<Record<ChampInscription, boolean>>({ nom: false, email: false, telephone: false, motDePasse: false, conditionsAcceptees: false })
 
   const erreurGenerale = ref<string | null>(null)
   const enCours = ref(false)
@@ -100,7 +82,15 @@ export function useFormulaireInscription(): {
 
   async function placerFocus(champ: ChampInscription): Promise<void> {
     await nextTick()
-    document.getElementById(champ)?.focus()
+    const cible = document.getElementById(champ)
+    if (!cible) return
+
+    if ('setFocus' in cible && typeof cible.setFocus === 'function') {
+      cible.setFocus()
+      return
+    }
+
+    cible.focus()
   }
 
   function validerTousLesChamps(): boolean {
