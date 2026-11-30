@@ -1,9 +1,10 @@
-import { createUserWithEmailAndPassword, type User } from 'firebase/auth'
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, type User } from 'firebase/auth'
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore'
 
 import { MESSAGES_VALIDATION } from '@/constants/validation'
 import { auth, db } from '@/firebase/config'
 import type { Utilisateur } from '@/types/utilisateur'
+import { lireProfil } from './utilisateurs'
 
 export interface DonneesInscription {
   nom: string
@@ -17,10 +18,22 @@ export interface ResultatInscription {
   profilIncomplet: boolean
 }
 
+export interface ResultatConnexion {
+  utilisateur: User
+  profil: Utilisateur | null
+  profilIncomplet: boolean
+}
+
+const IDENTIFIANTS_INCORRECTS = 'Email ou mot de passe incorrect.'
+
 const MESSAGES_FIREBASE: Record<string, string> = {
   'auth/email-already-in-use': 'Cette adresse email est déjà utilisée.',
   'auth/invalid-email': MESSAGES_VALIDATION.emailInvalide,
   'auth/weak-password': MESSAGES_VALIDATION.motDePasseCourt,
+  'auth/invalid-credential': IDENTIFIANTS_INCORRECTS,
+  'auth/user-not-found': IDENTIFIANTS_INCORRECTS,
+  'auth/wrong-password': IDENTIFIANTS_INCORRECTS,
+  'auth/user-disabled': 'Ce compte est désactivé. Contactez le support.',
   'auth/network-request-failed': 'Connexion réseau indisponible. Réessayez.',
   'auth/too-many-requests': 'Trop de tentatives. Réessayez plus tard.',
   'auth/operation-not-allowed': 'L’inscription par email est indisponible.',
@@ -62,4 +75,11 @@ export async function inscrire(donnees: DonneesInscription): Promise<ResultatIns
   const profilIncomplet = await enregistrerProfil(identifiants.user.uid, profil)
 
   return { utilisateur: identifiants.user, profilIncomplet }
+}
+
+export async function connecter(email: string, motDePasse: string): Promise<ResultatConnexion> {
+  const identifiants = await signInWithEmailAndPassword(auth, email, motDePasse)
+  const profil = await lireProfil(identifiants.user.uid)
+
+  return { utilisateur: identifiants.user, profil, profilIncomplet: profil === null }
 }

@@ -4,6 +4,7 @@ import type { User } from 'firebase/auth'
 import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from '@/firebase/config'
 import {
+  connecter as connecterService,
   inscrire as inscrireService,
   traduireErreurAuth,
   type DonneesInscription,
@@ -63,6 +64,19 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  async function connecter(email: string, motDePasse: string): Promise<void> {
+    chargement.value = true
+    try {
+      const resultat = await connecterService(email, motDePasse)
+      profilIncomplet.value = resultat.profilIncomplet
+      definirSession(resultat.utilisateur, resultat.profil)
+    } catch (erreur) {
+      throw new Error(traduireErreurAuth(erreur))
+    } finally {
+      chargement.value = false
+    }
+  }
+
   ecouterSession()
 
   return {
@@ -74,6 +88,7 @@ export const useAuthStore = defineStore('auth', () => {
     sessionPrete,
     definirSession,
     attendreSession,
+    connecter,
     inscrire,
   }
 })
