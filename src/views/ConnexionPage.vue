@@ -24,5 +24,7 @@ import SelecteurModeConnexion from '@/components/connexion/SelecteurModeConnexio
 const mode = ref<'telephone' | 'email'>('telephone')
 </script>
 <style scoped>
-.contenu { display: grid; gap: 16px; max-width: 480px; margin: 0 auto; padding: 16px 16px 48px; }
+.contenu { display: grid; gap: 16px; max-width: 480px; margin: 0 auto; padding: 16px 16px 48px; animation: retour-connexion 260ms ease-out both; }
+@keyframes retour-connexion { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) { .contenu { animation: none; } }
 </style>
