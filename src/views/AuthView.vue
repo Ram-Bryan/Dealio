@@ -13,30 +13,75 @@
           <section :key="mode" class="auth-card">
             <div class="heading">
               <h1>{{ mode === 'inscription' ? 'Créer mon compte' : 'Bon retour' }}</h1>
-              <p>{{ mode === 'inscription' ? 'Rejoignez Dealio en quelques secondes.' : 'Dealez les meilleurs offres.'
-                }}</p>
+              <p>
+                {{
+                  mode === 'inscription'
+                    ? 'Rejoignez Dealio en quelques secondes.'
+                    : 'Dealez les meilleurs offres.'
+                }}
+              </p>
             </div>
 
-            <FormField v-if="mode === 'inscription'" id="nom" v-model="nom" label="Nom complet" placeholder="Votre nom"
-              :error="nomErreur" />
+            <FormField
+              v-if="mode === 'inscription'"
+              id="nom"
+              v-model="nom"
+              label="Nom complet"
+              placeholder="Votre nom"
+              :error="nomErreur"
+            />
 
-            <TelephoneInput v-if="mode === 'inscription'" v-model="telephone" v-model:indicatif="codePays"
-              label="Numéro de téléphone" :error="telephoneErreur" />
+            <TelephoneInput
+              v-if="mode === 'inscription'"
+              v-model="telephone"
+              v-model:indicatif="codePays"
+              label="Numéro de téléphone"
+              :error="telephoneErreur"
+            />
 
-            <FormField id="email" v-model="email" label="Adresse email" type="email" placeholder="nom@exemple.com"
-              :error="emailErreur" />
+            <FormField
+              id="email"
+              v-model="email"
+              label="Adresse email"
+              type="email"
+              placeholder="nom@exemple.com"
+              :error="emailErreur"
+            />
 
-            <FormField id="password" v-model="motDePasse" label="Mot de passe" type="password"
-              placeholder="Au moins 6 caractères" password-toggle :error="passwordErreur" />
+            <FormField
+              id="password"
+              v-model="motDePasse"
+              label="Mot de passe"
+              type="password"
+              placeholder="Au moins 6 caractères"
+              password-toggle
+              :error="passwordErreur"
+            />
+
+            <RouterLink
+              v-if="mode === 'connexion'"
+              class="forgot-password"
+              to="/mot-de-passe-oublie"
+              >Mot de passe oublié ?</RouterLink
+            >
 
             <ErrorAlert :message="erreurGenerale" />
 
-            <PrimaryButton :label="mode === 'inscription' ? 'Créer mon compte' : 'Se connecter'" :loading="chargement"
-              :disabled="chargement || chargementGoogle" @click="agirEmail" />
+            <PrimaryButton
+              :label="mode === 'inscription' ? 'Créer mon compte' : 'Se connecter'"
+              :loading="chargement"
+              :disabled="chargement || chargementGoogle"
+              @click="agirEmail"
+            />
 
             <div class="separator"><span>ou</span></div>
 
-            <button type="button" class="google-button" :disabled="chargementGoogle" @click="agirGoogle">
+            <button
+              type="button"
+              class="google-button"
+              :disabled="chargementGoogle"
+              @click="agirGoogle"
+            >
               <img class="google-icon" src="/google-logo.svg" alt="" />
               <span>{{ chargementGoogle ? 'Connexion…' : 'Continuer avec Google' }}</span>
             </button>
@@ -56,7 +101,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { IonPage, IonContent } from '@ionic/vue'
 import { getCountryCallingCode, type CountryCode } from 'libphonenumber-js'
 import FormField from '@/components/FormField.vue'
@@ -142,7 +187,10 @@ async function agirEmail() {
     }
     await finirConnexion(null)
   } catch (error) {
-    erreurGenerale.value = messageErreurClient(error, 'Impossible de vous connecter. Vérifiez vos informations.')
+    erreurGenerale.value = messageErreurClient(
+      error,
+      'Impossible de vous connecter. Vérifiez vos informations.',
+    )
   } finally {
     chargement.value = false
   }
@@ -155,9 +203,10 @@ async function agirGoogle() {
   telephoneErreur.value = ''
 
   try {
-    const telephoneGoogle = mode.value === 'inscription' && telephone.value.replace(/\D/g, '').length >= 6
-      ? numeroComplet()
-      : undefined
+    const telephoneGoogle =
+      mode.value === 'inscription' && telephone.value.replace(/\D/g, '').length >= 6
+        ? numeroComplet()
+        : undefined
 
     const user = await connecterGoogle(telephoneGoogle)
 
@@ -188,10 +237,12 @@ async function agirGoogle() {
   left: 0;
   right: 0;
   height: 42vh;
-  background: radial-gradient(ellipse at top,
-      rgba(37, 99, 235, 0.10) 0%,
-      rgba(37, 99, 235, 0.03) 40%,
-      rgba(255, 255, 255, 0) 75%);
+  background: radial-gradient(
+    ellipse at top,
+    rgba(37, 99, 235, 0.1) 0%,
+    rgba(37, 99, 235, 0.03) 40%,
+    rgba(255, 255, 255, 0) 75%
+  );
   pointer-events: none;
   z-index: 0;
 }
@@ -308,7 +359,9 @@ async function agirGoogle() {
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
 }
 
 .google-button:active {
@@ -335,6 +388,15 @@ async function agirGoogle() {
   color: #6b7280;
 }
 
+.forgot-password {
+  align-self: flex-end;
+  margin-top: -8px;
+  color: #2563eb;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
 .switch-mode button {
   border: 0;
   background: transparent;
@@ -352,7 +414,9 @@ async function agirGoogle() {
 /* Transition entre les deux modes — une seule définition, propre */
 .auth-card-enter-active,
 .auth-card-leave-active {
-  transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition:
+    opacity 0.22s ease,
+    transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .auth-card-enter-from {

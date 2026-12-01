@@ -1,6 +1,11 @@
 import { Capacitor } from '@capacitor/core'
 import { FirebaseAuthentication } from '@capacitor-firebase/authentication'
-import { GoogleAuthProvider, signInWithPopup, type User as FirebaseUser } from 'firebase/auth'
+import {
+  GoogleAuthProvider,
+  signInWithCredential,
+  signInWithPopup,
+  type User as FirebaseUser,
+} from 'firebase/auth'
 import { doc, getDoc, setDoc } from 'firebase/firestore'
 import { auth, db } from '@/firebase/config'
 
@@ -16,15 +21,17 @@ export async function connecterGoogle(telephone?: string): Promise<FirebaseUser 
       })
 
       if (!resultat.user) return null
+      const idToken = resultat.credential?.idToken
+      if (!idToken) throw new Error('Google n’a pas retourné le jeton d’identification.')
 
-      await synchroniserProfilNatif(
-        resultat.user.uid,
-        resultat.user.displayName,
-        resultat.user.email,
-        resultat.user.photoUrl,
-        telephone || resultat.user.phoneNumber,
+      const credential = GoogleAuthProvider.credential(idToken)
+      const sessionWeb = await signInWithCredential(auth, credential)
+
+      await synchroniserProfilFirebase(
+        sessionWeb.user,
+        telephone || resultat.user.phoneNumber || undefined,
       )
-      return auth.currentUser
+      return sessionWeb.user
     }
 
     const resultat = await signInWithPopup(auth, provider)
@@ -36,39 +43,40 @@ export async function connecterGoogle(telephone?: string): Promise<FirebaseUser 
 }
 
 async function synchroniserProfilFirebase(user: FirebaseUser, telephone?: string): Promise<void> {
-  await synchroniserProfilNatif(user.uid, user.displayName, user.email, user.photoURL, telephone)
-}
-
-async function synchroniserProfilNatif(
-  uid: string,
-  nomGoogle: string | null,
-  emailGoogle: string | null,
-  photoGoogle: string | null,
-  telephone?: string | null,
-): Promise<void> {
-  const profilRef = doc(db, 'utilisateurs', uid)
+  const profilRef = doc(db, 'utilisateurs', user.uid)
   const snapshot = await getDoc(profilRef)
   const existant = snapshot.exists() ? snapshot.data() : {}
 
-  await setDoc(profilRef, {
-    nom: existant.nom || nomGoogle || 'Utilisateur Google',
-    email: emailGoogle || '',
-    telephone: telephone || existant.telephone || '',
-    urlPhoto: photoGoogle || existant.urlPhoto || '',
-  }, { merge: true })
+  await setDoc(
+    profilRef,
+    {
+      nom: existant.nom || user.displayName || 'Utilisateur Google',
+      email: user.email || '',
+      telephone: telephone || existant.telephone || '',
+      urlPhoto: user.photoURL || existant.urlPhoto || '',
+    },
+    { merge: true },
+  )
 }
 
 function traduireErreurGoogle(error: unknown): string {
-  const code = error instanceof Error && 'code' in error
-    ? String((error as Error & { code: string }).code)
-    : ''
+  const code =
+    error instanceof Error && 'code' in error
+      ? String((error as Error & { code: string }).code)
+      : ''
 
-  if (code.includes('popup-blocked')) return 'Autorisez les fenêtres contextuelles pour continuer avec Google.'
-  if (code.includes('popup-closed-by-user')) return 'La fenêtre Google a été fermée avant la connexion.'
-  if (code.includes('cancelled-popup-request')) return 'Une autre fenêtre de connexion est déjà ouverte.'
-  if (code.includes('unauthorized-domain')) return 'Ce domaine n’est pas autorisé dans Firebase Authentication.'
-  if (code.includes('argument-error')) return 'Configuration Google invalide. Vérifiez le fournisseur Google dans Firebase.'
-  if (code.includes('auth/')) return 'Échec de l’authentification Google. Vérifiez Firebase Authentication.'
+  if (code.includes('popup-blocked'))
+    return 'Autorisez les fenêtres contextuelles pour continuer avec Google.'
+  if (code.includes('popup-closed-by-user'))
+    return 'La fenêtre Google a été fermée avant la connexion.'
+  if (code.includes('cancelled-popup-request'))
+    return 'Une autre fenêtre de connexion est déjà ouverte.'
+  if (code.includes('unauthorized-domain'))
+    return 'Ce domaine n’est pas autorisé dans Firebase Authentication.'
+  if (code.includes('argument-error'))
+    return 'Configuration Google invalide. Vérifiez le fournisseur Google dans Firebase.'
+  if (code.includes('auth/'))
+    return 'Échec de l’authentification Google. Vérifiez Firebase Authentication.'
 
   return 'Impossible de se connecter avec Google. Réessayez.'
 }

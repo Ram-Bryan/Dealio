@@ -4,6 +4,7 @@ import type { RouteLocationNormalized, RouteRecordRaw } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import AppLayout from '@/layouts/AppLayout.vue'
 import AuthView from '@/views/AuthView.vue'
+import MotDePasseOublieView from '@/views/MotDePasseOublieView.vue'
 import AccueilView from '@/views/AccueilView.vue'
 import DetailView from '@/views/DetailView.vue'
 import PublierView from '@/views/PublierView.vue'
@@ -27,6 +28,12 @@ const routes: RouteRecordRaw[] = [
     name: 'inscription',
     component: AuthView,
     meta: { publicOnly: true, titre: 'Inscription' },
+  },
+  {
+    path: '/mot-de-passe-oublie',
+    name: 'mot-de-passe-oublie',
+    component: MotDePasseOublieView,
+    meta: { publicOnly: true, titre: 'Mot de passe oublié' },
   },
 
   {

@@ -45,6 +45,23 @@ jobs:
             echo "Android platform already exists, skipping."
           fi
 
+      - name: Enable native Google authentication dependencies
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path('android/variables.gradle')
+          text = path.read_text()
+          if 'rgcfaIncludeGoogle' not in text:
+              if 'ext {' not in text:
+                  raise SystemExit('android/variables.gradle has no ext block')
+              text = text.replace(
+                  'ext {',
+                  "ext {\n    rgcfaIncludeGoogle = true\n    androidxCredentialsVersion = '1.3.0'",
+                  1,
+              )
+              path.write_text(text)
+
       - name: Copy google-services.json
         run: cp src/assets/google-services.json android/app/google-services.json
 
