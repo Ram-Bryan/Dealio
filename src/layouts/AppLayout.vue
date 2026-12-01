@@ -52,7 +52,6 @@ import { useAuthStore } from '@/stores/auth'
 import { useNotificationsStore } from '@/stores/notifications'
 
 // Si le texte est coupé sur ton téléphone, remplace par 'Publiées'
-const LIBELLE_MES_ANNONCES = 'Mes annonces'
 
 const auth = useAuthStore()
 const notifications = useNotificationsStore()
