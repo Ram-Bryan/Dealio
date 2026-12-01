@@ -11,12 +11,13 @@ import { auth, db } from '@/firebase/config'
 
 const provider = new GoogleAuthProvider()
 provider.setCustomParameters({ prompt: 'select_account' })
+
 export async function connecterGoogle(telephone?: string): Promise<FirebaseUser | null> {
   try {
     if (Capacitor.isNativePlatform()) {
       // 1. Connexion native : ouvre le sélecteur de compte Google d'Android
       const resultat = await FirebaseAuthentication.signInWithGoogle({
-        useCredentialManager: true,
+        useCredentialManager: false,
       })
 
       // 2. Avec skipNativeAuth, resultat.user est vide : on lit le jeton
