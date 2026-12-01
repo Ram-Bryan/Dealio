@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "827548508899",
+    "project_id": "dealio-3f565",
+    "storage_bucket": "dealio-3f565.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:827548508899:android:7181f79326a0c910511bd6",
+        "android_client_info": {
+          "package_name": "com.dealio.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "827548508899-e9qma4sua4gv66nm4bnronl93kd0d0tr.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.dealio.app",
+            "certificate_hash": "f99eb947cabbb739aca744f110ed593dfc0ee536"
+          }
+        },
+        {
+          "client_id": "827548508899-q6t2ave8o7954gbftqmgblfaj81bbrho.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD8zs204fD4nO4JVM6DcPb-mseV1233KL4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "827548508899-q6t2ave8o7954gbftqmgblfaj81bbrho.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
