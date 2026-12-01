@@ -3,48 +3,32 @@
     <ion-tabs>
       <ion-router-outlet />
 
-      <ion-tab-bar>
-        <ion-tab-button
-          tab="accueil"
-          href="/accueil"
-        >
+      <ion-tab-bar slot="bottom">
+        <ion-tab-button tab="accueil" href="/accueil">
           <ion-icon :icon="homeOutline" />
           <ion-label>Accueil</ion-label>
         </ion-tab-button>
 
-        <ion-tab-button
-          tab="favoris"
-          href="/favoris"
-        >
+        <ion-tab-button tab="favoris" href="/favoris">
           <ion-icon :icon="heartOutline" />
           <ion-label>Favoris</ion-label>
         </ion-tab-button>
 
-        <ion-tab-button
-          tab="publier"
-          href="/publier"
-          class="publish-tab"
-        >
-          <ion-icon :icon="add" />
+        <ion-tab-button tab="publier" href="/publier" class="publish-tab" aria-label="Publier une annonce">
+          <span class="publish-circle">
+            <ion-icon :icon="add" />
+          </span>
         </ion-tab-button>
 
-        <ion-tab-button
-          tab="mes-annonces"
-          href="/mes-annonces"
-        >
+        <ion-tab-button tab="mes-annonces" href="/mes-annonces">
           <ion-icon :icon="listOutline" />
-          <ion-label>Mes annonces</ion-label>
+          <ion-label>Publiées</ion-label>
         </ion-tab-button>
 
-        <ion-tab-button
-          tab="profil"
-          href="/profil"
-        >
-          <div class="profile-tab-icon">
-            <ion-icon :icon="personOutline" />
-            <span v-if="badgeProfil" class="profile-badge" aria-label="Notifications ou informations à compléter" />
-          </div>
+        <ion-tab-button tab="profil" href="/profil">
+          <ion-icon :icon="personOutline" />
           <ion-label>Profil</ion-label>
+          <ion-badge v-if="badgeProfil" color="danger" class="dot" aria-label="Profil ou notifications à voir" />
         </ion-tab-button>
       </ion-tab-bar>
     </ion-tabs>
@@ -53,6 +37,7 @@
 
 <script setup lang="ts">
 import {
+  IonBadge,
   IonIcon,
   IonLabel,
   IonPage,
@@ -66,8 +51,12 @@ import { computed } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useNotificationsStore } from '@/stores/notifications'
 
+// Si le texte est coupé sur ton téléphone, remplace par 'Publiées'
+const LIBELLE_MES_ANNONCES = 'Mes annonces'
+
 const auth = useAuthStore()
 const notifications = useNotificationsStore()
+
 const badgeProfil = computed(() => {
   const email = auth.utilisateur?.email || auth.profil?.email
   const telephone = auth.profil?.telephone
@@ -78,68 +67,59 @@ const badgeProfil = computed(() => {
 <style scoped>
 ion-tab-bar {
   --background: var(--app-surface);
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 64px;
-  border: 0;
-  border-top: 1px solid rgba(229, 231, 235, 0.95);
-  border-radius: 0;
-  margin: 0;
-  padding: 4px 2px max(4px, env(safe-area-inset-bottom));
-  box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.06);
-}
-
-ion-tab-button {
-  --color: #9ca3af;
+  --border: 1px solid var(--app-border);
+  --color: var(--app-text-secondary);
   --color-selected: var(--ion-color-primary);
-  height: 56px;
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
-ion-tab-button ion-icon { font-size: 23px; }
-ion-tab-button ion-label { font-size: 11px; margin-top: 2px; }
-.publish-tab {
-  overflow: visible;
-  position: relative;
+/* 5 colonnes strictement égales : un label long n'élargit plus son bouton */
+ion-tab-button {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: none;
 }
 
-.publish-tab ion-icon {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 52px;
-  height: 36px;
-  padding: 10px;
-  border-radius: 10px;
-  color: #ffffff;
-  background: var(--ion-color-primary);
-  box-sizing: border-box;
-  box-shadow: 0 5px 12px rgba(37, 99, 235, 0.28);
-  font-size: 16px;
+ion-tab-button ion-icon {
+  font-size: 24px;
 }
 
-.publish-tab ion-label { display: none; }
+ion-tab-button ion-label {
+  max-width: 100%;
+  margin-top: 2px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 11px;
+}
 
-.profile-tab-icon {
-  position: relative;
+/* Bouton Publier : cercle plein, dans le flux, centré dans la colonne 3 */
+.publish-circle {
   display: grid;
   place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast);
 }
 
-.profile-badge {
-  position: absolute;
-  top: -7px;
-  right: -8px;
+.publish-circle ion-icon {
+  font-size: 26px;
+}
+
+/* Point rouge (sans chiffre) */
+.dot {
+  min-width: 0;
   width: 9px;
   height: 9px;
+  padding: 0;
   border-radius: 50%;
-  background: #ef4444;
-  border: 2px solid var(--app-surface);
 }
 
 @media (max-width: 360px) {
-  ion-tab-button ion-label { font-size: 10px; }
+  ion-tab-button ion-label {
+    font-size: 10px;
+  }
 }
 </style>

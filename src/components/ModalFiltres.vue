@@ -28,7 +28,7 @@
         </div>
         <div class="field">
           <label for="prix-max">Prix maximum</label>
-          <ion-input id="prix-max" v-model="prixMax" type="number" inputmode="numeric" min="0" placeholder="Illimité" />
+          <ion-input id="prix-max" v-model="prixMax" type="number" inputmode="numeric" min="0" placeholder="1000" />
         </div>
       </div>
       <ErrorAlert v-if="erreur" :message="erreur" />
