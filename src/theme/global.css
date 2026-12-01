@@ -21,3 +21,12 @@
   --box-shadow: 0 10px 30px rgba(22, 101, 52, 0.18);
   font-weight: 700;
 }
+
+input:-webkit-autofill,
+input:-webkit-autofill:focus,
+ion-input input:-webkit-autofill,
+ion-input input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--ion-text-color);
+  -webkit-box-shadow: 0 0 0 1000px var(--app-surface) inset;
+  transition: background-color 9999s ease-out 0s;
+}
