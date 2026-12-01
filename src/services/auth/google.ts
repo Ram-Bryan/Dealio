@@ -11,33 +11,32 @@ import { auth, db } from '@/firebase/config'
 
 const provider = new GoogleAuthProvider()
 provider.setCustomParameters({ prompt: 'select_account' })
-
 export async function connecterGoogle(telephone?: string): Promise<FirebaseUser | null> {
   try {
     if (Capacitor.isNativePlatform()) {
+      // 1. Connexion native : ouvre le sélecteur de compte Google d'Android
       const resultat = await FirebaseAuthentication.signInWithGoogle({
-        mode: 'popup',
         useCredentialManager: true,
       })
 
-      if (!resultat.user) return null
+      // 2. Avec skipNativeAuth, resultat.user est vide : on lit le jeton
       const idToken = resultat.credential?.idToken
       if (!idToken) throw new Error('Google n’a pas retourné le jeton d’identification.')
 
+      // 3. Connexion dans le SDK web : c'est lui que lit le reste de l'app
       const credential = GoogleAuthProvider.credential(idToken)
       const sessionWeb = await signInWithCredential(auth, credential)
 
-      await synchroniserProfilFirebase(
-        sessionWeb.user,
-        telephone || resultat.user.phoneNumber || undefined,
-      )
+      await synchroniserProfilFirebase(sessionWeb.user, telephone)
       return sessionWeb.user
     }
 
+    // Navigateur (dev)
     const resultat = await signInWithPopup(auth, provider)
     await synchroniserProfilFirebase(resultat.user, telephone)
     return resultat.user
   } catch (error: unknown) {
+    console.error('[connecterGoogle]', error) // garde le code brut visible dans chrome://inspect
     throw new Error(traduireErreurGoogle(error))
   }
 }
