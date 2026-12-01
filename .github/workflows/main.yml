@@ -2,7 +2,7 @@ name: Build Android
 
 on:
   push:
-    branches: [backup]
+    branches: [feat/a-auth-profil]
   workflow_dispatch:
 
 jobs:
@@ -81,6 +81,24 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+      
+      - name: Sign APK with fixed debug keystore
+        run: |
+          APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)
+          cp android/app/build/outputs/apk/debug/app-debug.apk app-signed.apk
+          $APKSIGNER sign \
+            --ks ~/.android/debug.keystore \
+            --ks-key-alias androiddebugkey \
+            --ks-pass pass:android \
+            --key-pass pass:android \
+            app-signed.apk
+          $APKSIGNER verify --print-certs app-signed.apk | grep "SHA-1"
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: app-signed.apk
 
       - name: Diagnostic Google Sign-In
         run: |
