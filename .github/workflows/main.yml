@@ -2,7 +2,7 @@ name: Build Android
 
 on:
   push:
-    branches: [feat/a-auth-profil]
+    branches: [backup]
   workflow_dispatch:
 
 jobs:
