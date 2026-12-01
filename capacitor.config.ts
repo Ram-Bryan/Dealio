@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli'
 
 const config: CapacitorConfig = {
-  appId: 'dealio',
+  appId: 'com.dealio.app',
   appName: 'Dealio',
   webDir: 'dist',
   android: {
