@@ -14,11 +14,11 @@
       },
       "oauth_client": [
         {
-          "client_id": "827548508899-rg288cs25nrnbdo42jmkvp1trsj98itg.apps.googleusercontent.com",
+          "client_id": "827548508899-e9qma4sua4gv66nm4bnronl93kd0d0tr.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.dealio.app",
-            "certificate_hash": "57d192ddb67fb5dfb97bce15e2a2ce91448312a8"
+            "certificate_hash": "f99eb947cabbb739aca744f110ed593dfc0ee536"
           }
         },
         {

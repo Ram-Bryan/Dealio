@@ -17,7 +17,7 @@ export async function connecterGoogle(telephone?: string): Promise<FirebaseUser 
     if (Capacitor.isNativePlatform()) {
       // 1. Connexion native : ouvre le sélecteur de compte Google d'Android
       const resultat = await FirebaseAuthentication.signInWithGoogle({
-        useCredentialManager: false,
+        useCredentialManager: true,
       })
 
       // 2. Avec skipNativeAuth, resultat.user est vide : on lit le jeton
