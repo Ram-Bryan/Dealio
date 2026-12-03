@@ -1,13 +1,13 @@
 <template>
   <div class="ville-field">
     <label>Ville</label>
-    <ion-item class="ville-control" lines="none">
+    <div class="ville-control">
       <ion-input
         :value="recherche"
         placeholder="Rechercher une commune"
         @ion-input="rechercher"
       />
-    </ion-item>
+    </div>
   </div>
   <ion-list v-if="resultats.length" class="ville-results">
     <ion-item
@@ -48,7 +48,9 @@ function choisir(ville: Ville) {
 <style scoped>
 .ville-field { display:grid; gap:7px; }
 .ville-field label { font-size:13px; font-weight:600; color:#4b5563; }
-.ville-control { --background:#f7f8fa; --padding-start:14px; --inner-padding-end:14px; min-height:48px; border-radius:12px; }
-.ville-control ion-input { --placeholder-color:#9ca3af; --placeholder-opacity:0.72; }
+.ville-control { min-height:48px; border:1.5px solid var(--app-field-border); border-radius:var(--app-radius); background:var(--app-field-background); box-sizing:border-box; }
+@media (hover:hover) { .ville-control:hover { background:var(--app-field-background-hover); border-color:var(--app-field-border-hover); } }
+.ville-control:focus-within { background:var(--app-field-background-hover); border-color:var(--ion-color-primary); box-shadow:var(--app-field-focus-shadow); }
+.ville-control ion-input { --background:transparent; --border-width:0; --highlight-height:0; --padding-start:14px; --padding-end:14px; --placeholder-color:#9ca3af; --placeholder-opacity:0.72; min-height:46px; }
 .ville-results { margin:6px 0 0; border:1px solid #edf0f4; border-radius:12px; box-shadow:0 8px 20px rgba(15,23,42,.08); }
 </style>

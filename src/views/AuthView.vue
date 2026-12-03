@@ -100,10 +100,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
+import type { CountryCode } from 'libphonenumber-js/max'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { IonPage, IonContent } from '@ionic/vue'
-import { getCountryCallingCode, type CountryCode } from 'libphonenumber-js'
 import FormField from '@/components/FormField.vue'
 import TelephoneInput from '@/components/TelephoneInput.vue'
 import PrimaryButton from '@/components/PrimaryButton.vue'
@@ -111,6 +111,7 @@ import ErrorAlert from '@/components/ErrorAlert.vue'
 import { inscrire, connecter } from '@/services/auth'
 import { connecterGoogle } from '@/services/auth/google'
 import { messageErreurClient } from '@/utils/errors'
+import { analyserTelephone, normaliserTelephone } from '@/utils/telephone'
 
 const route = useRoute()
 const router = useRouter()
@@ -130,6 +131,10 @@ const erreurGenerale = ref('')
 const chargement = ref(false)
 const chargementGoogle = ref(false)
 
+watch([telephone, codePays], () => {
+  telephoneErreur.value = ''
+})
+
 function changerMode() {
   mode.value = mode.value === 'inscription' ? 'connexion' : 'inscription'
   nomErreur.value = ''
@@ -141,7 +146,7 @@ function changerMode() {
 }
 
 function numeroComplet(): string {
-  return `+${getCountryCallingCode(codePays.value as CountryCode)}${telephone.value.replace(/\D/g, '')}`
+  return normaliserTelephone(telephone.value, codePays.value as CountryCode) ?? ''
 }
 
 function valider(): boolean {
@@ -156,9 +161,12 @@ function valider(): boolean {
     nomErreur.value = 'Veuillez saisir votre nom.'
     valide = false
   }
-  if (mode.value === 'inscription' && telephone.value.replace(/\D/g, '').length < 6) {
-    telephoneErreur.value = 'Veuillez saisir un numéro valide.'
-    valide = false
+  if (mode.value === 'inscription') {
+    const validationTelephone = analyserTelephone(telephone.value, codePays.value as CountryCode)
+    if (!validationTelephone.valide) {
+      telephoneErreur.value = validationTelephone.erreur
+      valide = false
+    }
   }
   if (!/^\S+@\S+\.\S+$/.test(email.value.trim())) {
     emailErreur.value = 'Veuillez saisir une adresse email valide.'
@@ -181,7 +189,7 @@ async function agirEmail() {
   chargement.value = true
   try {
     if (mode.value === 'inscription') {
-      await inscrire(email.value, motDePasse.value, nom.value, numeroComplet())
+      await inscrire(email.value, motDePasse.value, nom.value, numeroComplet(), codePays.value)
     } else {
       await connecter(email.value, motDePasse.value)
     }
@@ -203,12 +211,17 @@ async function agirGoogle() {
   telephoneErreur.value = ''
 
   try {
-    const telephoneGoogle =
-      mode.value === 'inscription' && telephone.value.replace(/\D/g, '').length >= 6
-        ? numeroComplet()
-        : undefined
+    const telephoneFourni = telephone.value.trim().length > 0
+    const validationTelephone = telephoneFourni
+      ? analyserTelephone(telephone.value, codePays.value as CountryCode)
+      : null
+    if (mode.value === 'inscription' && validationTelephone && !validationTelephone.valide) {
+      telephoneErreur.value = validationTelephone.erreur
+      return
+    }
+    const telephoneGoogle = mode.value === 'inscription' ? validationTelephone?.e164 ?? undefined : undefined
 
-    const user = await connecterGoogle(telephoneGoogle)
+    const user = await connecterGoogle(telephoneGoogle, telephoneGoogle ? codePays.value : undefined)
 
     if (user) {
       if (user.displayName?.trim()) nom.value = user.displayName.trim()

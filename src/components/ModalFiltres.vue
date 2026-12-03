@@ -112,6 +112,8 @@ function reinitialiser() {
 .field label { font-size: 13px; font-weight: 600; color: #4b5563; }
 .type-segment { --background: #f7f8fa; border-radius: 12px; }
 .prix-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-ion-input { --background: #f7f8fa; --padding-start: 14px; --padding-end: 14px; min-height: 48px; border-radius: 12px; }
+ion-input { --background:var(--app-field-background); --border-width:0; --highlight-height:0; --padding-start:14px; --padding-end:14px; min-height:48px; border:1.5px solid var(--app-field-border); border-radius:var(--app-radius); box-sizing:border-box; }
+@media (hover:hover) { ion-input:not(:disabled):hover { --background:var(--app-field-background-hover); border-color:var(--app-field-border-hover); } }
+ion-input:focus-within { --background:var(--app-field-background-hover); border-color:var(--ion-color-primary); box-shadow:var(--app-field-focus-shadow); }
 .appliquer { margin-top: 20px; }
 </style>

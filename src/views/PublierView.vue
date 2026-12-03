@@ -473,8 +473,7 @@ async function publier() {
   width: 100%;
 }
 
-::placeholder { color: #9ca3af; opacity: 0.72; }
-ion-textarea::part(native), ion-input::part(native) { opacity: 0.82; }
+::placeholder { color: #9ca3af; opacity: 0.8; }
 
 /* ---------- Champs ---------- */
 .field {
@@ -499,17 +498,31 @@ ion-textarea::part(native), ion-input::part(native) { opacity: 0.82; }
 
 /* Textarea Ionic */
 ion-textarea {
-  --background: #f7f8fa;
+  --background: var(--app-field-background);
   --padding-start: 14px;
   --padding-end: 14px;
   --padding-top: 12px;
   --padding-bottom: 12px;
   --border-radius: 12px;
+  --border-width: 0;
+  --highlight-height: 0;
   border-radius: 12px;
+  border: 1.5px solid var(--app-field-border);
+  box-sizing: border-box;
 }
+@media (hover: hover) {
+  ion-textarea:not(.has-error):hover,
+  .select-wrap:not(.has-error):hover,
+  .price-input:not(.has-error):hover { background: var(--app-field-background-hover); border-color: var(--app-field-border-hover); }
+  ion-textarea:not(.has-error):hover { --background: var(--app-field-background-hover); }
+}
+ion-textarea:focus-within,
+.select-wrap:focus-within,
+.price-input:focus-within { background: var(--app-field-background-hover); border-color: var(--ion-color-primary); box-shadow: var(--app-field-focus-shadow); }
+ion-textarea:focus-within { --background: var(--app-field-background-hover); }
 ion-textarea.has-error {
   --background: #fef2f2;
-  outline: 1.5px solid var(--ion-color-danger);
+  border-color: var(--ion-color-danger);
 }
 
 /* ---------- Segments ---------- */
@@ -556,13 +569,16 @@ ion-textarea.has-error {
   position: relative;
   height: 48px;
   border-radius: 12px;
-  background: #f7f8fa;
+  background: var(--app-field-background);
+  border: 1.5px solid var(--app-field-border);
+  box-sizing: border-box;
+  transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
   display: flex;
   align-items: center;
 }
 .select-wrap.has-error {
   background: #fef2f2;
-  outline: 1.5px solid var(--ion-color-danger);
+  border-color: var(--ion-color-danger);
 }
 
 .select-wrap ion-select {
@@ -570,6 +586,9 @@ ion-textarea.has-error {
   height: 100%;
   --padding-start: 14px;
   --padding-end: 38px;
+  --border-width: 0;
+  --highlight-height: 0;
+  cursor: pointer;
   --placeholder-color: #9ca3af;
   --placeholder-opacity: .72;
   font-size: 15px;
@@ -604,10 +623,13 @@ ion-textarea.has-error {
 .price-input {
   display: flex;
   align-items: center;
-  background: #f7f8fa;
+  background: var(--app-field-background);
+  border: 1.5px solid var(--app-field-border);
+  box-sizing: border-box;
   border-radius: 12px;
   padding: 0 14px;
   height: 48px;
+  transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
 }
 .price-input input {
   flex: 1;
@@ -626,7 +648,7 @@ ion-textarea.has-error {
 }
 .price-input.has-error {
   background: #fef2f2;
-  outline: 1.5px solid var(--ion-color-danger);
+  border-color: var(--ion-color-danger);
 }
 
 /* ---------- Responsive ---------- */

@@ -12,14 +12,15 @@ export async function lireProfil(uid: string): Promise<Utilisateur | null> {
   } catch { throw new Error('Impossible de charger le profil') }
 }
 
-export async function mettreAJourProfil(donnees: { nom: string; telephone: string; urlPhoto?: string }): Promise<void> {
+export async function mettreAJourProfil(donnees: { nom: string; telephone: string; paysTelephone?: string; urlPhoto?: string }): Promise<void> {
   if (!auth.currentUser) throw new Error('Vous devez être connecté')
-  const telephone = normaliserTelephone(donnees.telephone)
+  const telephone = normaliserTelephone(donnees.telephone, (donnees.paysTelephone || 'MG') as import('libphonenumber-js/max').CountryCode)
   if (!telephone) throw new Error('Numéro de téléphone invalide')
   if (donnees.nom.trim().length < 2) throw new Error('Le nom doit contenir au moins 2 caractères')
   try {
     await updateDoc(doc(db, 'utilisateurs', auth.currentUser.uid), {
       nom: donnees.nom.trim(), telephone,
+      ...(donnees.paysTelephone ? { paysTelephone: donnees.paysTelephone } : {}),
       ...(donnees.urlPhoto ? { urlPhoto: donnees.urlPhoto } : {}),
     })
   } catch { throw new Error('Impossible de mettre à jour le profil') }

@@ -49,8 +49,9 @@ export async function inscrire(
   motDePasse: string,
   nom: string,
   telephone: string,
+  paysTelephone = 'MG',
 ): Promise<User> {
-  const tel = normaliserTelephone(telephone)
+  const tel = normaliserTelephone(telephone, paysTelephone as import('libphonenumber-js/max').CountryCode)
   if (!tel) throw new Error('Numéro de téléphone invalide')
   try {
     const resultat = await createUserWithEmailAndPassword(auth, email.trim(), motDePasse)
@@ -59,6 +60,7 @@ export async function inscrire(
         nom: nom.trim(),
         email: email.trim(),
         telephone: tel,
+        paysTelephone,
       })
     } catch {
       throw new Error('Compte créé, mais le profil n’a pas pu être enregistré.')

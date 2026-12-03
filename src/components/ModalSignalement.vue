@@ -20,7 +20,6 @@
           :rows="6"
           counter
           :maxlength="500"
-          fill="outline"
           placeholder="Décrivez le problème rencontré…"
         />
       </div>
@@ -90,7 +89,10 @@ async function envoyer() {
   margin-bottom: 6px;
 }
 ion-textarea {
-  --background: #f7f8fa;
+  --background: var(--app-field-background);
+  --border-radius: var(--app-radius);
+  --border-width: 0;
+  --highlight-height: 0;
   --padding-start: 14px;
   --padding-end: 14px;
   --padding-top: 12px;
@@ -98,5 +100,8 @@ ion-textarea {
   --border-radius: 12px;
   --placeholder-color: #9ca3af;
   --placeholder-opacity: 0.72;
+  border: 1.5px solid var(--app-field-border);
+  border-radius: var(--app-radius);
+  box-sizing: border-box;
 }
 </style>
