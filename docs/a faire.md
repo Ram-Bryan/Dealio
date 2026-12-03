@@ -1,5 +1,5 @@
 OK - preference: mode sombre
-NOPE - notification systeme
+FARANY - notification systeme
 OK - numero:
   OK - ajouter espace 
   OK - format telephone validatio
@@ -16,8 +16,7 @@ OK - pas de souligne quand on focus sur l'input lors de l'hover sur tous les inp
 NOPE - dans la page de modificaiton: "aller a" valide directement les modification
 NOPE - transition entre page
 NOPE - Role: inviter. Possbilite: Cnosultations des annonces suelement
-NOPE - demande d autorisation de camera et auto
+FARANY - demande d autorisation de camera et auto
 
-NOPE - quand on va dans filtre pour la premiere fois, on dirait que 
+NOPE - quand on va dans filtre pour la premiere fois, on dirait que la page bouge.
 NOPE - badge couleur pour les annonces
-NOPE - Notification badge
