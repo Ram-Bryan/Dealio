@@ -9,7 +9,10 @@
     <ion-content class="profile-content">
       <main class="profile-main">
         <section class="identity-card">
-          <div class="avatar">{{ initiale }}</div>
+          <div class="avatar">
+            <img v-if="photoProfil && !photoErreur" :src="photoProfil" alt="" @error="photoErreur = true">
+            <span v-else>{{ initiale }}</span>
+          </div>
           <div class="identity-copy">
             <h1>{{ auth.profil?.nom || auth.utilisateur?.displayName || 'Utilisateur' }}</h1>
             <p>Compte Dealio</p>
@@ -74,7 +77,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonIcon, IonToggle } from '@ionic/vue'
 import { mailOutline, callOutline, notificationsOutline, logOutOutline, moonOutline } from 'ionicons/icons'
@@ -90,6 +93,8 @@ const router = useRouter()
 const initiale = computed(() => (auth.profil?.nom || auth.utilisateur?.displayName || auth.utilisateur?.email || 'U').charAt(0).toUpperCase())
 const emailProfil = computed(() => auth.utilisateur?.email || auth.profil?.email || '')
 const telephoneProfil = computed(() => auth.profil?.telephone || '')
+const photoProfil = computed(() => auth.profil?.urlPhoto || auth.utilisateur?.photoURL || '')
+const photoErreur = ref(false)
 
 async function deconnecter() {
   await fermer()
@@ -102,7 +107,8 @@ async function deconnecter() {
 .profile-content { --background:var(--ion-background-color); }
 .profile-main { width:min(680px,100%); margin:auto; padding:16px 14px 24px; }
 .identity-card { display:flex; align-items:center; gap:14px; background:var(--app-surface); border:1px solid var(--app-border); border-radius:20px; padding:16px; box-shadow:var(--app-shadow); color:var(--ion-text-color); }
-.avatar { width:68px; height:68px; flex:0 0 68px; border-radius:50%; background:linear-gradient(135deg,#2563eb,#60a5fa); color:white; display:grid; place-items:center; font-size:26px; font-weight:800; box-shadow:0 8px 18px rgba(37,99,235,.18); }
+.avatar { position:relative; box-sizing:border-box; width:68px; height:68px; aspect-ratio:1; flex:0 0 68px; overflow:hidden; border-radius:50%; background:linear-gradient(135deg,#2563eb,#60a5fa); color:white; display:grid; place-items:center; font-size:26px; font-weight:800; box-shadow:0 8px 18px rgba(37,99,235,.18); }
+.avatar img { position:absolute; inset:0; display:block; width:100%; height:100%; min-width:100%; min-height:100%; object-fit:cover; object-position:center; }
 .identity-copy { min-width:0; flex:1; }.identity-copy h1 { margin:0 0 3px; font-size:20px; }.identity-copy p { margin:0; color:var(--app-text-secondary); font-size:13px; }
 .edit-button { height:38px; --border-radius:10px; --border-color:var(--app-border); --color:var(--ion-color-primary); font-size:12px; margin:0; }
 .details-card,.preferences-card,.actions-card { background:var(--app-surface); border:1px solid var(--app-border); border-radius:20px; padding:16px; margin-top:12px; box-shadow:var(--app-shadow); color:var(--ion-text-color); }

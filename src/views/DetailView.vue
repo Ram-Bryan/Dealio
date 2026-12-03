@@ -149,40 +149,55 @@
           <p class="description">{{ data.annonce.description }}</p>
         </section>
 
-        <!-- CONTACT : nom + téléphone + email -->
-        <section v-if="!proprietaire" class="contact-section">
-          <h2>Contact</h2>
-
-          <div class="info-row">
-            <ion-icon :icon="personOutline" class="info-icon" />
-            <span>{{ data.annonce.proprietaireNom }}</span>
+        <section v-if="!proprietaire" class="contact-card">
+          <h2 class="contact-title">Contact</h2>
+          <div class="contact-owner">
+            <div class="contact-avatar">
+              <img
+                v-if="profile?.urlPhoto && !photoContactErreur"
+                :src="profile.urlPhoto"
+                alt=""
+                @error="photoContactErreur = true"
+              >
+              <span v-else>{{ initialeProprietaire }}</span>
+            </div>
+            <div class="contact-owner-copy">
+              <strong>{{ profile?.nom || data.annonce.proprietaireNom }}</strong>
+            </div>
           </div>
 
-          <div v-if="telephone" class="info-row">
-            <ion-icon :icon="callOutline" class="info-icon" />
-            <a :href="`tel:${telephone}`" class="info-link">{{ formaterTelephone(telephone) }}</a>
+          <div class="contact-details">
+            <div class="contact-detail">
+              <ion-icon :icon="callOutline" aria-hidden="true" />
+              <a v-if="telephone" :href="`tel:${telephone}`">{{ formaterTelephone(telephone) }}</a>
+              <span v-else>Numéro non disponible</span>
+            </div>
+            <div v-if="email" class="contact-detail">
+              <ion-icon :icon="mailOutline" aria-hidden="true" />
+              <a :href="`mailto:${email}`">{{ email }}</a>
+            </div>
           </div>
 
-          <div v-if="email" class="info-row">
-            <ion-icon :icon="mailOutline" class="info-icon" />
-            <a :href="`mailto:${email}`" class="info-link">{{ email }}</a>
-          </div>
+          <ion-button
+            class="contact-button"
+            expand="block"
+            :disabled="!telephone && !email"
+            @click="contactSheetOuvert = true"
+          >
+            <ion-icon :icon="callOutline" slot="start" />
+            Contacter
+          </ion-button>
+
+          <ion-action-sheet
+            :is-open="contactSheetOuvert"
+            header="Choisir un moyen de contact"
+            :buttons="optionsContact"
+            @did-dismiss="contactSheetOuvert = false"
+          />
         </section>
       </main>
 
-      <!-- Barre d'actions fixe : WhatsApp + Appeler uniquement -->
-      <div v-if="!proprietaire && telephone" class="action-bar">
-        <ion-button expand="block" class="btn-primary" @click="contacter">
-          <ion-icon :icon="logoWhatsapp" slot="start" />
-          WhatsApp
-        </ion-button>
-        <ion-button expand="block" fill="solid" class="btn-secondary app-button-secondary" @click="appeler">
-          <ion-icon :icon="callOutline" slot="start" />
-          Appeler
-        </ion-button>
-      </div>
-
-      <!-- Actions du propriétaire ou actions de contact -->
+      <!-- Owner actions -->
       <div v-if="proprietaire && data.annonce.statut === 'publie'" class="action-bar owner-action-bar">
         <ion-button expand="block" class="btn-conclude" @click="conclureAnnonce">
           {{ data.annonce.typeTransaction === 'vente' ? 'Vendue' : 'Louée' }}
@@ -221,10 +236,10 @@ import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import {
   IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton,
-  IonContent, IonButton, IonIcon, IonSkeletonText, toastController,
+  IonContent, IonButton, IonIcon, IonSkeletonText, IonActionSheet, toastController,
 } from '@ionic/vue'
 import {
-  chevronBackOutline, chevronForwardOutline, flagOutline, locationOutline, personOutline,
+  chevronBackOutline, chevronForwardOutline, flagOutline, locationOutline,
   callOutline, mailOutline, logoWhatsapp, closeOutline,
 } from 'ionicons/icons'
 import { lireAnnonce, formaterPrix, changerStatut } from '@/services/annonces'
@@ -251,6 +266,7 @@ const profile = ref<Utilisateur | null>(null)
 const modal = ref(false)
 const photoZoom = ref<PhotoAnnonce | null>(null)
 const photoIndex = ref(0)
+const photoContactErreur = ref(false)
 const galleryThumbnails = ref<HTMLDivElement | null>(null)
 const proprietaire = computed(() => auth.utilisateur?.uid === data.value?.annonce.proprietaireId)
 
@@ -264,10 +280,23 @@ const telephone = computed(() => {
   return brut ? normaliserTelephone(brut) : ''
 })
 const email = computed(() => profile.value?.email || '')
+const initialeProprietaire = computed(() =>
+  (profile.value?.nom || data.value?.annonce.proprietaireNom || 'V').charAt(0).toUpperCase(),
+)
+const contactSheetOuvert = ref(false)
+const optionsContact = computed(() => [
+  ...(telephone.value ? [
+    { text: 'Appeler', icon: callOutline, handler: appeler },
+    { text: 'WhatsApp', icon: logoWhatsapp, handler: contacterWhatsApp },
+  ] : []),
+  ...(email.value ? [{ text: 'Envoyer un email', icon: mailOutline, handler: envoyerEmail }] : []),
+  { text: 'Annuler', role: 'cancel' },
+])
 
 async function charger() {
   chargement.value = true
   erreur.value = ''
+  photoContactErreur.value = false
   try {
     const resultat = await lireAnnonce(String(route.params.id))
     data.value = resultat
@@ -289,7 +318,7 @@ function formaterTelephone(tel: string): string {
   return nettoye
 }
 
-function contacter() {
+function contacterWhatsApp() {
   const annonce = data.value?.annonce
   if (!annonce) return
   const tel = normaliserTelephone(profile.value?.telephone || '')
@@ -303,6 +332,10 @@ function contacter() {
 
 function appeler() {
   if (telephone.value) window.location.href = `tel:${telephone.value}`
+}
+
+function envoyerEmail() {
+  if (email.value) window.location.href = `mailto:${email.value}`
 }
 
 function ouvrirZoom(photo: PhotoAnnonce) { photoZoom.value = photo }
@@ -390,7 +423,7 @@ async function republierAnnonce() {
 /* ---------- Contenu ---------- */
 .detail-content {
   --background: #fff;
-  --padding-bottom: 96px;
+  --padding-bottom: 0;
 }
 
 .detail-skeleton-hero {
@@ -564,7 +597,7 @@ async function republierAnnonce() {
 
 /* ---------- Body ---------- */
 .content {
-  padding: 24px 20px 32px;
+  padding: 24px 20px 16px;
   max-width: 640px;
   margin: 0 auto;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, sans-serif;
@@ -630,23 +663,44 @@ async function republierAnnonce() {
 }
 .thumbnail img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-/* ---------- Section contact ---------- */
-.contact-section {
-  display: flex;
-  flex-direction: column;
+/* ---------- Contact card ---------- */
+.contact-card {
+  display: grid;
   gap: 12px;
-  padding-top: 20px;
-  border-top: 1px solid #f0f1f4;
-  margin-bottom: 24px;
+  margin: 20px 0 0;
+  padding: 14px;
+  border: 1px solid var(--app-border);
+  border-radius: 18px;
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow);
 }
-.contact-section h2 {
-  margin: 0 0 4px;
-  font-size: 13px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-  color: #6b7280;
+.contact-title { margin: 0; color: var(--ion-text-color); font-size: 17px; font-weight: 700; }
+.contact-owner { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.contact-avatar {
+  display: grid;
+  place-items: center;
+  position: relative;
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  aspect-ratio: 1;
+  flex: 0 0 40px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2563eb, #60a5fa);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
 }
+.contact-avatar img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; min-width: 100%; min-height: 100%; object-fit: cover; object-position: center; }
+.contact-owner-copy { min-width: 0; }
+.contact-owner-copy strong { color: var(--ion-text-color); font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
+.contact-details { display: grid; gap: 7px; }
+.contact-detail { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--app-text-secondary); font-size: 13px; }
+.contact-detail ion-icon { flex: 0 0 auto; color: var(--ion-color-primary); font-size: 18px; }
+.contact-detail a { min-width: 0; color: var(--ion-text-color); text-decoration: none; overflow-wrap: anywhere; }
+.contact-detail > span { color: var(--app-text-secondary); }
+.contact-button { height: 44px; margin: 8px 0 0; --border-radius: 12px; font-weight: 700; }
 
 /* ---------- Action bar fixe ---------- */
 .action-bar {
@@ -655,9 +709,9 @@ async function republierAnnonce() {
   grid-template-columns: 1fr 1fr;
   gap: 10px;
   padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
-  background: rgba(255, 255, 255, 0.96);
+  background: var(--app-surface);
   backdrop-filter: blur(16px);
-  border-top: 1px solid #f0f1f4;
+  border-top: 1px solid var(--app-border);
   max-width: 640px;
   margin: 0 auto;
 }
