@@ -1,0 +1,18 @@
+- preference: mode sombre
+- notification systeme
+- numero:
+  - ajouter espace 
+  - format telephone validatio
+- defile de photo
+- design loading chargement
+- cards dans detail
+  - photo de profil dans detail
+  - et contacete et appeller
+- code confirmation email
+- code verification telephone
+- design inscription
+- input remplir les bordures / continue bordure
+- pas de souligne quand on focus sur l'input lors de l'hover sur tous les inputs
+- dans la page de modificaiton: "aller a" valide directement les modification
+
+- Role: inviter. Possbilite: Cnosultations des annonces suelement
