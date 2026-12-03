@@ -59,10 +59,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import type { CountryCode } from 'libphonenumber-js/max'
 import { useRouter } from 'vue-router'
 import { IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonContent, alertController } from '@ionic/vue'
-import { getCountryCallingCode, type CountryCode } from 'libphonenumber-js'
 import FormField from '@/components/FormField.vue'
 import TelephoneInput from '@/components/TelephoneInput.vue'
 import PrimaryButton from '@/components/PrimaryButton.vue'
@@ -70,6 +70,7 @@ import ErrorAlert from '@/components/ErrorAlert.vue'
 import { useAuthStore } from '@/stores/auth'
 import { mettreAJourProfil, supprimerCompte } from '@/services/utilisateurs'
 import { messageErreurClient } from '@/utils/errors'
+import { analyserTelephone, formaterTelephoneNational, normaliserTelephone } from '@/utils/telephone'
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -81,21 +82,23 @@ const nomErreur = ref('')
 const telephoneErreur = ref('')
 const chargement = ref(false)
 
+watch([telephone, codePays], () => {
+  telephoneErreur.value = ''
+})
+
 const initiale = computed(() => (nom.value || auth.profil?.nom || auth.utilisateur?.email || 'U').charAt(0).toUpperCase())
 
 onMounted(() => {
   nom.value = auth.profil?.nom || auth.utilisateur?.displayName || ''
   const profilTelephone = auth.profil?.telephone || ''
-  const match = profilTelephone.match(/^\+(\d{1,3})(.*)$/)
-  if (match) {
-    telephone.value = match[2].replace(/\D/g, '')
-  } else {
-    telephone.value = profilTelephone.replace(/\D/g, '')
-  }
+  const paysEnregistre = auth.profil?.paysTelephone as CountryCode | undefined
+  const formatte = formaterTelephoneNational(profilTelephone, paysEnregistre)
+  codePays.value = formatte.pays || 'MG'
+  telephone.value = formatte.national
 })
 
 function numeroComplet(): string {
-  return `+${getCountryCallingCode(codePays.value as CountryCode)}${telephone.value.replace(/\D/g, '')}`
+  return normaliserTelephone(telephone.value, codePays.value as CountryCode) ?? ''
 }
 
 async function enregistrer() {
@@ -107,14 +110,15 @@ async function enregistrer() {
     nomErreur.value = 'Veuillez saisir votre nom.'
     return
   }
-  if (telephone.value.replace(/\D/g, '').length < 6) {
-    telephoneErreur.value = 'Veuillez saisir un numéro valide.'
+  const validationTelephone = analyserTelephone(telephone.value, codePays.value as CountryCode)
+  if (!validationTelephone.valide) {
+    telephoneErreur.value = validationTelephone.erreur
     return
   }
 
   chargement.value = true
   try {
-    await mettreAJourProfil({ nom: nom.value, telephone: numeroComplet() })
+    await mettreAJourProfil({ nom: nom.value, telephone: numeroComplet(), paysTelephone: codePays.value })
     await router.replace('/profil')
   } catch (e) {
     erreur.value = messageErreurClient(e, 'Impossible d’enregistrer les modifications')

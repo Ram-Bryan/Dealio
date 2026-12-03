@@ -22,6 +22,111 @@
   font-weight: 700;
 }
 
+/* Shared interaction states for form fields and their visual wrappers. */
+:is(.input-wrap, .phone-row, .ville-control, .categorie-select-wrap, .select-wrap, .price-input) {
+  transition: background-color 200ms cubic-bezier(0.4, 0, 0.2, 1), border-color 200ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (hover: hover) {
+  :is(.input-wrap, .phone-row, .ville-control, .categorie-select-wrap, .select-wrap, .price-input):not(.has-error):not(:has(:disabled)):hover {
+    background-color: var(--app-field-background-hover);
+    border-color: var(--app-field-border-hover);
+  }
+}
+
+:is(.input-wrap, .phone-row, .ville-control, .categorie-select-wrap, .select-wrap, .price-input):focus-within:not(.has-error) {
+  background-color: var(--app-field-background-hover);
+  border-color: var(--ion-color-primary);
+  box-shadow: var(--app-field-focus-shadow);
+}
+
+:is(.input-wrap, .phone-row, .ville-control, .categorie-select-wrap, .select-wrap, .price-input):has(:disabled) {
+  cursor: not-allowed;
+  background-color: #f3f4f6;
+}
+
+ion-input,
+ion-textarea,
+ion-select,
+input,
+textarea,
+select {
+  --highlight-color-focused: var(--ion-color-primary);
+  --border-color: var(--app-field-border);
+  --border-radius: var(--app-radius);
+  --highlight-height: 1.5px;
+  transition: background-color 200ms cubic-bezier(0.4, 0, 0.2, 1), border-color 200ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+ion-input { cursor: text; }
+ion-textarea { cursor: text; }
+ion-select, select { cursor: pointer; }
+
+@media (hover: hover) {
+  ion-input:not(:disabled):not(.has-error):hover,
+  ion-textarea:not(:disabled):not(.has-error):hover,
+  ion-select:not(:disabled):hover,
+  input:not(:disabled):hover,
+  textarea:not(:disabled):hover,
+  select:not(:disabled):hover {
+    --background: var(--app-field-background-hover);
+    --border-color: var(--app-field-border-hover);
+  }
+}
+
+ion-input:focus-within,
+ion-textarea:focus-within,
+ion-select:focus-within,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  --border-color: var(--ion-color-primary);
+  --highlight-color-focused: var(--ion-color-primary);
+  --background: var(--app-field-background-hover);
+}
+
+ion-textarea:focus-within { border-color: var(--ion-color-primary); }
+@media (hover: hover) {
+  ion-textarea:not(:disabled):not(.has-error):hover { border-color: var(--app-field-border-hover); }
+}
+
+.field > ion-input:focus-within,
+.field > ion-textarea:focus-within {
+  box-shadow: var(--app-field-focus-shadow);
+}
+ion-input:disabled,
+ion-textarea:disabled,
+ion-select:disabled,
+input:disabled,
+textarea:disabled,
+select:disabled {
+  cursor: not-allowed;
+  opacity: 0.56;
+}
+
+ion-input:disabled:hover,
+ion-textarea:disabled:hover,
+ion-select:disabled:hover,
+input:disabled:hover,
+textarea:disabled:hover,
+select:disabled:hover {
+  background-color: var(--app-field-background);
+  border-color: var(--app-field-border);
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.input-wrap, .phone-row, .ville-control, .categorie-select-wrap, .select-wrap, .price-input),
+  ion-input,
+  ion-textarea,
+  ion-select,
+  input,
+  textarea,
+  select {
+    transition-duration: 0.01ms !important;
+  }
+}
+
 input:-webkit-autofill,
 input:-webkit-autofill:focus,
 ion-input input:-webkit-autofill,

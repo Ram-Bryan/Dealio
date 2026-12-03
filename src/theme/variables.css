@@ -21,4 +21,9 @@
   --app-radius: 12px;
   --app-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
   --app-space: 16px;
+  --app-field-background: #f7f8fa;
+  --app-field-background-hover: #eff4ff;
+  --app-field-border: #e5e7eb;
+  --app-field-border-hover: rgba(var(--ion-color-primary-rgb), 0.45);
+  --app-field-focus-shadow: 0 1px 5px rgba(var(--ion-color-primary-rgb), 0.12);
 }

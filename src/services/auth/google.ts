@@ -8,11 +8,17 @@ import {
 } from 'firebase/auth'
 import { doc, getDoc, setDoc } from 'firebase/firestore'
 import { auth, db } from '@/firebase/config'
+import { normaliserTelephone } from '@/utils/telephone'
 
 const provider = new GoogleAuthProvider()
 provider.setCustomParameters({ prompt: 'select_account' })
 
-export async function connecterGoogle(telephone?: string): Promise<FirebaseUser | null> {
+export async function connecterGoogle(telephone?: string, paysTelephone?: string): Promise<FirebaseUser | null> {
+  const telephoneE164: string | undefined = telephone
+    ? normaliserTelephone(telephone, (paysTelephone || 'MG') as import('libphonenumber-js/max').CountryCode) ?? undefined
+    : undefined
+  if (telephone && !telephoneE164) throw new Error('Numéro de téléphone invalide')
+
   try {
     if (Capacitor.isNativePlatform()) {
       // 1. Connexion native : ouvre le sélecteur de compte Google d'Android
@@ -28,13 +34,13 @@ export async function connecterGoogle(telephone?: string): Promise<FirebaseUser 
       const credential = GoogleAuthProvider.credential(idToken)
       const sessionWeb = await signInWithCredential(auth, credential)
 
-      await synchroniserProfilFirebase(sessionWeb.user, telephone)
+      await synchroniserProfilFirebase(sessionWeb.user, telephoneE164, paysTelephone)
       return sessionWeb.user
     }
 
     // Navigateur (dev)
     const resultat = await signInWithPopup(auth, provider)
-    await synchroniserProfilFirebase(resultat.user, telephone)
+    await synchroniserProfilFirebase(resultat.user, telephoneE164, paysTelephone)
     return resultat.user
   } catch (error: unknown) {
     console.error('[connecterGoogle]', error) // garde le code brut visible dans chrome://inspect
@@ -42,7 +48,7 @@ export async function connecterGoogle(telephone?: string): Promise<FirebaseUser 
   }
 }
 
-async function synchroniserProfilFirebase(user: FirebaseUser, telephone?: string): Promise<void> {
+async function synchroniserProfilFirebase(user: FirebaseUser, telephone?: string, paysTelephone?: string): Promise<void> {
   const profilRef = doc(db, 'utilisateurs', user.uid)
   const snapshot = await getDoc(profilRef)
   const existant = snapshot.exists() ? snapshot.data() : {}
@@ -53,6 +59,7 @@ async function synchroniserProfilFirebase(user: FirebaseUser, telephone?: string
       nom: existant.nom || user.displayName || 'Utilisateur Google',
       email: user.email || '',
       telephone: telephone || existant.telephone || '',
+      paysTelephone: telephone ? paysTelephone : existant.paysTelephone || '',
       urlPhoto: user.photoURL || existant.urlPhoto || '',
     },
     { merge: true },
