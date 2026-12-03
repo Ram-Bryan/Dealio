@@ -2,6 +2,7 @@ import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import { IonicVue } from '@ionic/vue'
 import { defineCustomElements } from '@ionic/pwa-elements/loader'
+import { useThemeStore } from './stores/theme'
 
 import App from './App.vue'
 import router from './router/index'
@@ -14,12 +15,16 @@ import '@ionic/vue/css/typography.css'
 import '@ionic/vue/css/padding.css'
 import '@ionic/vue/css/flex-utils.css'
 import '@ionic/vue/css/display.css'
+import '@ionic/vue/css/palettes/dark.class.css'
 
 /* Thème */
 import './theme/variables.css'
 import './theme/global.css'
 
-const app = createApp(App).use(IonicVue).use(createPinia()).use(router)
+const pinia = createPinia()
+useThemeStore(pinia).initialiser()
+
+const app = createApp(App).use(IonicVue).use(pinia).use(router)
 
 // Active la caméra dans le navigateur (dev). Sans effet sur Android natif.
 defineCustomElements(window)

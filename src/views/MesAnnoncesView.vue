@@ -26,7 +26,7 @@
             @click="router.push(`/annonces/${a.id}`)"
           >
             <!-- Badge statut en haut à droite -->
-            <span class="badge" :class="`badge--${a.statut}`">
+            <span class="badge app-badge app-badge--status" :class="[`badge--${a.statut}`, `app-badge--${a.statut}`]">
               {{ STATUTS[a.statut].libelle }}
             </span>
 
@@ -50,7 +50,7 @@
                 <ion-button
                   size="small"
                   fill="outline"
-                  class="action-btn"
+                  class="action-btn app-button-outline"
                   :router-link="`/annonces/${a.id}/modifier`"
                 >
                   Modifier
@@ -59,7 +59,7 @@
                 <ion-button
                   v-if="a.statut === 'publie'"
                   size="small"
-                  class="action-btn action-btn--primary"
+                  class="action-btn action-btn--primary app-button-primary"
                   @click="changer(a, 'conclu')"
                 >
                   {{ a.typeTransaction === 'vente' ? 'Vendue' : 'Louée' }}
@@ -69,7 +69,7 @@
                   v-if="a.statut === 'conclu'"
                   size="small"
                   fill="outline"
-                  class="action-btn action-btn--outline-primary"
+                  class="action-btn action-btn--outline-primary app-button-outline"
                   @click="changer(a, 'publie')"
                 >
                   Republier
@@ -182,27 +182,9 @@ onIonViewWillEnter(charger)
   top: 10px;
   right: 10px;
   z-index: 1;
-  display: inline-block;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.3px;
   text-transform: uppercase;
   padding: 3px 8px;
   border-radius: 6px;
-  background: #f2f3f6;
-  color: #6b7280;
-}
-.badge--publie {
-  background: #ecfdf5;
-  color: #059669;
-}
-.badge--conclu {
-  background: #f2f3f6;
-  color: #6b7280;
-}
-.badge--supprime {
-  background: #fef2f2;
-  color: #dc2626;
 }
 
 /* ---------- Média ---------- */
@@ -286,21 +268,14 @@ onIonViewWillEnter(charger)
   font-size: 13px;
   font-weight: 600;
   text-transform: none;
-  --border-color: #e5e7eb;
-  --color: #374151;
 }
 .action-btn--primary {
-  --background: #2563eb;
-  --background-activated: #1d4ed8;
-  --color: #ffffff;
   --border-color: transparent;
 }
 /* Republier : fond blanc, contour bleu, texte bleu */
 .action-btn--outline-primary {
-  --background: #ffffff;
-  --background-activated: #eff6ff;
-  --color: #2563eb;
-  --border-color: #2563eb;
+  --border-color: var(--app-button-primary-outline-border);
+  --color: var(--ion-color-primary);
 }
 
 /* Bouton supprimer en icône seule */

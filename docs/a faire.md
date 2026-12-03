@@ -14,5 +14,6 @@
 - input remplir les bordures / continue bordure
 - pas de souligne quand on focus sur l'input lors de l'hover sur tous les inputs
 - dans la page de modificaiton: "aller a" valide directement les modification
-
+- transition entre page
 - Role: inviter. Possbilite: Cnosultations des annonces suelement
+- demande d autorisation de camera 

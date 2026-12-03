@@ -18,7 +18,7 @@
       <div class="hero">
         <img :src="photoHero?.donnees || placeholder" alt="Photo principale de l'annonce">
         <div class="hero-overlay">
-          <span class="badge">{{ data.annonce.statut === 'conclu' ? (data.annonce.typeTransaction === 'vente' ? 'Vendue' : 'Louée') : TYPES_TRANSACTION[data.annonce.typeTransaction].libelle }}</span>
+          <span class="badge app-badge app-badge--category">{{ data.annonce.statut === 'conclu' ? (data.annonce.typeTransaction === 'vente' ? 'Vendue' : 'Louée') : TYPES_TRANSACTION[data.annonce.typeTransaction].libelle }}</span>
         </div>
       </div>
 
@@ -99,7 +99,7 @@
           <ion-icon :icon="logoWhatsapp" slot="start" />
           WhatsApp
         </ion-button>
-        <ion-button expand="block" fill="solid" class="btn-secondary" @click="appeler">
+        <ion-button expand="block" fill="solid" class="btn-secondary app-button-secondary" @click="appeler">
           <ion-icon :icon="callOutline" slot="start" />
           Appeler
         </ion-button>
@@ -294,20 +294,7 @@ async function republierAnnonce() {
   background: linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 70%, rgba(0,0,0,.15) 100%);
   pointer-events: none;
 }
-.badge {
-  position: absolute;
-  bottom: 16px;
-  left: 16px;
-  background: #fff;
-  color: #111827;
-  border-radius: 999px;
-  padding: 6px 12px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .3px;
-  text-transform: uppercase;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-}
+.badge { position: absolute; bottom: 16px; left: 16px; padding: 6px 12px; letter-spacing: .3px; text-transform: uppercase; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); }
 
 /* ---------- Body ---------- */
 .content {
@@ -416,7 +403,6 @@ async function republierAnnonce() {
   --border-radius: 12px;
 }
 .btn-primary { --background: #25d366; --background-activated: #1ebe5b; --color: #fff; }
-.btn-secondary { --background: #f2f3f6; --background-activated: #e5e7ed; --color: #111827; }
 .owner-action-bar { grid-template-columns: 1fr; }
 .btn-conclude { --background: #2563eb; --background-activated: #1d4ed8; --color: #fff; }
 
