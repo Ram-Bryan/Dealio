@@ -3,6 +3,7 @@ import { createPinia } from 'pinia'
 import { IonicVue } from '@ionic/vue'
 import { defineCustomElements } from '@ionic/pwa-elements/loader'
 import { useThemeStore } from './stores/theme'
+import { initialiserNavigationNotifications } from './services/notificationsSysteme'
 
 import App from './App.vue'
 import router from './router/index'
@@ -29,4 +30,7 @@ const app = createApp(App).use(IonicVue).use(pinia).use(router)
 // Active la caméra dans le navigateur (dev). Sans effet sur Android natif.
 defineCustomElements(window)
 
-router.isReady().then(() => app.mount('#app'))
+router.isReady().then(async () => {
+	await initialiserNavigationNotifications(router)
+	app.mount('#app')
+})

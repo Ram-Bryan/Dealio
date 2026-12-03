@@ -52,9 +52,8 @@
   </div>
 </template>
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, useId, watch } from 'vue'
+import { computed, onMounted, ref, useId } from 'vue'
 import {
-  formatIncompletePhoneNumber,
   getCountries,
   getCountryCallingCode,
   getExampleNumber,
@@ -124,11 +123,6 @@ function choisirPays(pays: Pays) {
 function chiffres(saisie: string): string {
   return parseIncompletePhoneNumber(saisie).replace(/\D/g, '')
 }
-
-function formatterNational(saisie: string, pays: CountryCode): string {
-  return formatIncompletePhoneNumber(chiffres(saisie), pays)
-}
-
 
 function mettreAJourTelephone(event: CustomEvent<{ value?: string | null }>) {
   const cible = event.target as HTMLIonInputElement

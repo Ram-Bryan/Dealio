@@ -20,20 +20,12 @@
               type="button"
               :disabled="chargement"
               aria-label="Choisir une photo de profil"
-              @click="photoInput?.click()"
+              @click="photoSheetOuvert = true"
             >
               <img v-if="photoProfil" :src="photoProfil" alt="">
               <span v-else>{{ initiale }}</span>
             </button>
             <span class="avatar-edit-icon" aria-hidden="true"><ion-icon :icon="cameraOutline" /></span>
-            <input
-              ref="photoInput"
-              class="photo-input"
-              type="file"
-              accept="image/*"
-              aria-label="Importer une photo de profil"
-              @change="selectionnerPhoto"
-            >
           </div>
           <div class="form-card">
             <FormField
@@ -52,6 +44,13 @@
             />
           </div>
         </section>
+
+        <ion-action-sheet
+          :is-open="photoSheetOuvert"
+          header="Photo de profil"
+          :buttons="photoSheetButtons"
+          @did-dismiss="photoSheetOuvert = false"
+        />
 
         <!-- Bouton Enregistrer, directement dans le flux -->
         <div class="save-block">
@@ -75,17 +74,20 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import type { CountryCode } from 'libphonenumber-js/max'
 import { useRouter } from 'vue-router'
-import { IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonContent, IonIcon, alertController } from '@ionic/vue'
-import { cameraOutline } from 'ionicons/icons'
+import { Capacitor } from '@capacitor/core'
+import { IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonContent, IonIcon, IonActionSheet, alertController } from '@ionic/vue'
+import { Camera, CameraResultType, CameraSource } from '@capacitor/camera'
+import { cameraOutline, imageOutline } from 'ionicons/icons'
 import FormField from '@/components/FormField.vue'
 import TelephoneInput from '@/components/TelephoneInput.vue'
 import PrimaryButton from '@/components/PrimaryButton.vue'
 import ErrorAlert from '@/components/ErrorAlert.vue'
 import { useAuthStore } from '@/stores/auth'
 import { mettreAJourProfil, supprimerCompte } from '@/services/utilisateurs'
-import { messageErreurClient } from '@/utils/errors'
+import { estAnnulation, messageErreurClient } from '@/utils/errors'
 import { analyserTelephone, formaterTelephoneNational, normaliserTelephone } from '@/utils/telephone'
 import { compresserImage } from '@/utils/image'
+import { demanderPermissionPhoto } from '@/utils/photoPermissions'
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -97,7 +99,7 @@ const nomErreur = ref('')
 const telephoneErreur = ref('')
 const chargement = ref(false)
 const photoProfil = ref('')
-const photoInput = ref<HTMLInputElement | null>(null)
+const photoSheetOuvert = ref(false)
 
 watch([telephone, codePays], () => {
   telephoneErreur.value = ''
@@ -119,32 +121,33 @@ function numeroComplet(): string {
   return normaliserTelephone(telephone.value, codePays.value as CountryCode) ?? ''
 }
 
-async function selectionnerPhoto(event: Event) {
-  const input = event.target as HTMLInputElement
-  const fichier = input.files?.[0]
-  if (!fichier) return
-
+async function selectionnerPhoto(source: CameraSource) {
+  photoSheetOuvert.value = false
   erreur.value = ''
   try {
-    if (!fichier.type.startsWith('image/')) throw new Error('Choisissez un fichier image.')
-
-    const source = await new Promise<string>((resolve, reject) => {
-      const lecteur = new FileReader()
-      lecteur.onload = () => typeof lecteur.result === 'string'
-        ? resolve(lecteur.result)
-        : reject(new Error('Impossible de lire la photo sélectionnée.'))
-      lecteur.onerror = () => reject(new Error('Impossible de lire la photo sélectionnée.'))
-      lecteur.readAsDataURL(fichier)
+    if (Capacitor.isNativePlatform()) {
+      await demanderPermissionPhoto(source === CameraSource.Camera ? 'camera' : 'photos')
+    }
+    const resultat = await Camera.getPhoto({
+      source,
+      resultType: CameraResultType.DataUrl,
+      quality: 70,
+      width: 640,
     })
-    const photo = await compresserImage(source, 640)
+    if (!resultat.dataUrl) return
+
+    const photo = await compresserImage(resultat.dataUrl, 640)
     if (photo.length >= 400000) throw new Error('La photo est trop volumineuse. Choisissez une image plus légère.')
     photoProfil.value = photo
   } catch (e) {
-    erreur.value = messageErreurClient(e, 'Impossible de charger la photo.')
-  } finally {
-    input.value = ''
+    if (!estAnnulation(e)) erreur.value = messageErreurClient(e, 'Impossible de charger la photo.')
   }
 }
+
+const photoSheetButtons = [
+  { text: 'Choisir dans la galerie', icon: imageOutline, handler: () => { void selectionnerPhoto(CameraSource.Photos) } },
+  { text: 'Prendre une photo', icon: cameraOutline, handler: () => { void selectionnerPhoto(CameraSource.Camera) } },
+]
 
 async function enregistrer() {
   nomErreur.value = ''
@@ -266,7 +269,6 @@ async function supprimer() {
   pointer-events: none;
 }
 .avatar-edit-icon ion-icon { font-size: 13px; }
-.photo-input { display: none; }
 .form-card {
   min-width: 0;
   padding: 0;

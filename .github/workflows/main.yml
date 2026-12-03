@@ -69,7 +69,9 @@ jobs:
         run: npx capacitor-assets generate --android --assetPath ./src/assets/app
 
       - name: Sync Capacitor
-        run: npx cap sync android
+        run: |
+          npx cap sync android
+          node scripts/copy-android-notification-icon.mjs
 
       - name: Restore fixed debug keystore
         run: |

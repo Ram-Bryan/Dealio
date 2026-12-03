@@ -5,9 +5,9 @@ OK - numero:
   OK - format telephone validatio
 OK - defile de photo
 OK - design loading chargement
-NOPE - cards dans detail
-  NOPE - photo de profil dans detail
-  NOPE - et contacete et appeller
+OK - cards dans detail
+  OK - photo de profil dans detail
+  OK - et contacete et appeller
 NOPE - code confirmation email
 NOPE - code verification telephone
 NOPE - design inscription
