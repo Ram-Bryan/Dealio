@@ -26,6 +26,8 @@
   --app-field-border: #e5e7eb;
   --app-field-border-hover: rgba(var(--ion-color-primary-rgb), 0.45);
   --app-field-focus-shadow: 0 1px 5px rgba(var(--ion-color-primary-rgb), 0.12);
+  --app-skeleton-background: #e5e7eb;
+  --app-skeleton-rgb: 229, 231, 235;
   --app-badge-background: #f2f3f6;
   --app-badge-color: #4b5563;
   --app-badge-category-background: rgba(255, 255, 255, 0.96);
@@ -59,6 +61,8 @@
   --app-field-border: #3a424f;
   --app-field-border-hover: rgba(var(--ion-color-primary-rgb), 0.55);
   --app-field-focus-shadow: 0 1px 5px rgba(var(--ion-color-primary-rgb), 0.2);
+  --app-skeleton-background: #303641;
+  --app-skeleton-rgb: 48, 54, 65;
   --app-badge-background: #303641;
   --app-badge-color: #d0d5dd;
   --app-badge-category-background: rgba(27, 31, 39, 0.94);

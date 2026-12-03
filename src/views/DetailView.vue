@@ -13,7 +13,43 @@
       </ion-toolbar>
     </ion-header>
 
-    <ion-content v-if="data" class="detail-content">
+    <ion-content class="detail-content">
+      <div v-if="chargement" class="detail-skeleton" aria-label="Chargement de l’annonce" aria-busy="true">
+        <div class="detail-skeleton-hero">
+          <ion-skeleton-text animated />
+          <ion-skeleton-text class="detail-skeleton-badge" animated />
+        </div>
+
+        <main class="content detail-skeleton-content">
+          <div class="detail-skeleton-heading">
+            <ion-skeleton-text class="detail-skeleton-title" animated />
+            <ion-skeleton-text class="detail-skeleton-title-short" animated />
+            <ion-skeleton-text class="detail-skeleton-price" animated />
+          </div>
+          <div class="detail-skeleton-location">
+            <ion-skeleton-text class="detail-skeleton-location-icon" animated />
+            <ion-skeleton-text class="detail-skeleton-location-text" animated />
+          </div>
+          <section class="detail-skeleton-section">
+            <ion-skeleton-text class="detail-skeleton-heading-line" animated />
+            <ion-skeleton-text animated />
+            <ion-skeleton-text animated />
+            <ion-skeleton-text class="detail-skeleton-description-short" animated />
+          </section>
+          <section class="detail-skeleton-section">
+            <ion-skeleton-text class="detail-skeleton-heading-line" animated />
+            <div class="detail-skeleton-thumbnails">
+              <ion-skeleton-text v-for="item in 3" :key="item" animated />
+            </div>
+          </section>
+        </main>
+      </div>
+
+      <div v-else-if="erreur" class="detail-error">
+        <ErrorMessage :message="erreur" retry-label="Réessayer" @retry="charger" />
+      </div>
+
+      <template v-else-if="data">
       <!-- HERO -->
       <div class="hero">
         <img :src="photoHero?.donnees || placeholder" alt="Photo principale de l'annonce">
@@ -134,6 +170,7 @@
           <img :src="photoZoom.donnees" alt="Photo agrandie" @click.stop>
         </div>
       </Transition>
+      </template>
     </ion-content>
   </ion-page>
 </template>
@@ -143,7 +180,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import {
   IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton,
-  IonContent, IonButton, IonIcon, toastController,
+  IonContent, IonButton, IonIcon, IonSkeletonText, toastController,
 } from '@ionic/vue'
 import {
   flagOutline, locationOutline, personOutline,
@@ -155,15 +192,19 @@ import { TYPES_TRANSACTION } from '@/constants/typesTransaction'
 import { useAuthStore } from '@/stores/auth'
 import { normaliserTelephone } from '@/utils/telephone'
 import ModalSignalement from '@/components/ModalSignalement.vue'
+import ErrorMessage from '@/components/ErrorMessage.vue'
 import BoutonFavori from '@/components/BoutonFavori.vue'
 import placeholder from '@/assets/images/placeholder-annonce.svg'
 import type { Annonce, PhotoAnnonce } from '@/types/annonce'
 import type { Utilisateur } from '@/types/utilisateur'
 import type { AvecId } from '@/types/common'
+import { messageErreurClient } from '@/utils/errors'
 
 const route = useRoute()
 const auth = useAuthStore()
 const data = ref<{ annonce: AvecId<Annonce>; photos: PhotoAnnonce[] } | null>(null)
+const chargement = ref(true)
+const erreur = ref('')
 const photos = ref<PhotoAnnonce[]>([])
 const profile = ref<Utilisateur | null>(null)
 const modal = ref(false)
@@ -181,11 +222,22 @@ const telephone = computed(() => {
 })
 const email = computed(() => profile.value?.email || '')
 
-onMounted(async () => {
-  data.value = await lireAnnonce(String(route.params.id))
-  photos.value = data.value.photos
-  profile.value = await lireProfil(data.value.annonce.proprietaireId)
-})
+async function charger() {
+  chargement.value = true
+  erreur.value = ''
+  try {
+    const resultat = await lireAnnonce(String(route.params.id))
+    data.value = resultat
+    photos.value = resultat.photos
+    profile.value = await lireProfil(resultat.annonce.proprietaireId)
+  } catch (e) {
+    erreur.value = messageErreurClient(e, 'Impossible de charger cette annonce.') || 'Impossible de charger cette annonce.'
+  } finally {
+    chargement.value = false
+  }
+}
+
+onMounted(charger)
 
 function formaterTelephone(tel: string): string {
   const nettoye = tel.replace(/\s+/g, '')
@@ -279,6 +331,31 @@ async function republierAnnonce() {
   --background: #fff;
   --padding-bottom: 96px;
 }
+
+.detail-skeleton-hero {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--app-field-background);
+}
+.detail-skeleton-hero > ion-skeleton-text { width: 100%; height: 100%; margin: 0; border-radius: 0; }
+.detail-skeleton-badge { position: absolute; bottom: 16px; left: 16px; width: 96px; height: 28px; border-radius: 999px !important; }
+.detail-skeleton-content { padding-top: 24px; }
+.detail-skeleton-heading { display: grid; gap: 9px; margin-bottom: 20px; }
+.detail-skeleton-title { width: 86%; height: 23px; margin: 0; }
+.detail-skeleton-title-short { width: 58%; height: 23px; margin: 0; }
+.detail-skeleton-price { width: 118px; height: 30px; margin: 5px 0 0; }
+.detail-skeleton-location { display: flex; align-items: center; gap: 12px; padding: 16px 0; margin-bottom: 24px; border-top: 1px solid var(--app-border); border-bottom: 1px solid var(--app-border); }
+.detail-skeleton-location-icon { width: 20px; height: 20px; margin: 0; }
+.detail-skeleton-location-text { width: min(52%, 190px); height: 16px; margin: 0; }
+.detail-skeleton-section { display: grid; gap: 10px; margin-bottom: 24px; }
+.detail-skeleton-heading-line { width: 92px; height: 13px; margin: 0 0 2px; }
+.detail-skeleton-section > ion-skeleton-text { height: 15px; margin: 0; }
+.detail-skeleton-section > .detail-skeleton-description-short { width: 72%; }
+.detail-skeleton-thumbnails { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.detail-skeleton-thumbnails ion-skeleton-text { aspect-ratio: 1; height: auto; margin: 0; border-radius: 10px; }
+.detail-error { width: min(640px, 100%); margin: 32px auto; padding: 0 20px; }
 
 /* ---------- Hero ---------- */
 .hero {

@@ -165,7 +165,7 @@ onMounted(() => charger(true))
   --background: #f7f8fa;
 }
 .accueil-main {
-  padding: 0 16px 100px;
+  padding: 16px 16px 100px;
   max-width: 720px;
   margin: 0 auto;
 }
@@ -175,7 +175,7 @@ onMounted(() => charger(true))
   display: grid;
   grid-template-columns: 1fr;
   gap: 16px;
-  margin-top: 16px;
+  margin-top: 0;
 }
 @media (min-width: 600px) {
   .grid { grid-template-columns: repeat(2, 1fr); }

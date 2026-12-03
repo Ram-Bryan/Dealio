@@ -22,6 +22,11 @@
   line-height: 1.2;
 }
 
+ion-skeleton-text {
+  --background: var(--app-skeleton-background);
+  --background-rgb: var(--app-skeleton-rgb);
+}
+
 .app-badge--category {
   background: var(--app-badge-category-background);
   color: var(--app-badge-category-color);
