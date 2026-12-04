@@ -35,6 +35,7 @@
               placeholder="Votre nom"
               :icone="personOutline"
               :error="nomErreur"
+              @blur="validerNom"
             />
 
             <TelephoneInput
@@ -42,6 +43,7 @@
               v-model:indicatif="codePays"
               label="Téléphone"
               :error="telephoneErreur"
+              @blur="validerTelephone"
             />
           </div>
         </section>
@@ -178,6 +180,15 @@ async function enregistrer() {
   } finally {
     chargement.value = false
   }
+}
+
+function validerNom(): void {
+  nomErreur.value = nom.value.trim().length < 2 ? 'Veuillez saisir votre nom.' : ''
+}
+
+function validerTelephone(): void {
+  const resultat = analyserTelephone(telephone.value, codePays.value as CountryCode)
+  telephoneErreur.value = resultat.valide ? '' : resultat.erreur
 }
 </script>
 

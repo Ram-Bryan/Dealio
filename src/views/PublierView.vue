@@ -80,15 +80,44 @@
             label="Titre de l'annonce"
             placeholder="Ex. Appartement 2 pièces au centre-ville"
             :error="titreErreur"
-            :icone="documentTextOutline"
+            @blur="validerTitre"
           />
 
           <div class="field">
-            <label for="prix">Prix</label>
+            <label for="description">Description</label>
+            <ion-textarea
+              id="description"
+              v-model="description"
+              :rows="4"
+              placeholder="Décrivez l'état, les équipements, les avantages..."
+              :counter="true"
+              :maxlength="1000"
+              :class="{ 'has-error': Boolean(descriptionErreur) }"
+              @ion-blur="validerDescription"
+            />
+            <p v-if="descriptionErreur" class="field-error">{{ descriptionErreur }}</p>
+          </div>
+
+          <CategorieSelect v-model="categorieId" :error="categorieErreur" @blur="validerCategorie" />
+          <VilleSelect v-model="ville" :error="villeErreur" @blur="validerVille" />
+        </section>
+
+        <hr class="divider">
+
+        <!-- TYPE & PRIX -->
+        <section class="form-section">
+          <header class="section-header"><h2>Type & prix</h2></header>
+
+          <ion-segment v-model="type" class="type-segment">
+            <ion-segment-button value="vente"><ion-label>Vente</ion-label></ion-segment-button>
+            <ion-segment-button value="location"><ion-label>Location</ion-label></ion-segment-button>
+          </ion-segment>
+
+          <div class="field">
             <div v-if="type === 'location'" class="location-price-row">
               <div class="price-field">
                 <div class="price-input" :class="{ 'has-error': Boolean(prixErreur) }">
-                  <input id="prix" v-model="prix" type="number" inputmode="numeric" min="0" step="1" placeholder="0" @input="sanitiserPrix">
+                  <input id="prix" v-model="prix" type="number" inputmode="numeric" min="0" step="1" placeholder="0" @input="sanitiserPrix" @blur="validerPrix">
                   <span class="suffix">Ar</span>
                 </div>
               </div>
@@ -102,6 +131,7 @@
                     placeholder="Fréquence"
                     class="frequency-select"
                     @ion-change="changerPeriodicite($event.detail.value)"
+                    @ion-blur="validerPeriodicite"
                   >
                     <ion-select-option v-for="p in PERIODICITES_IDS" :key="p" :value="p">
                       {{ PERIODICITES[p].libelle }}
@@ -112,9 +142,12 @@
               </div>
             </div>
 
-            <div v-else class="price-input" :class="{ 'has-error': Boolean(prixErreur) }">
-              <input id="prix" v-model="prix" type="number" inputmode="numeric" min="0" step="1" placeholder="0" @input="sanitiserPrix">
-              <span class="suffix">Ar</span>
+            <div v-else>
+              <label for="prix">Prix</label>
+              <div class="price-input" :class="{ 'has-error': Boolean(prixErreur) }">
+                <input id="prix" v-model="prix" type="number" inputmode="numeric" min="0" step="1" placeholder="0" @input="sanitiserPrix" @blur="validerPrix">
+                <span class="suffix">Ar</span>
+              </div>
             </div>
 
             <p v-if="prixErreur" class="field-error">{{ prixErreur }}</p>
@@ -159,7 +192,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   IonPage, IonHeader, IonToolbar, IonContent, IonIcon, IonTextarea, IonActionSheet,
@@ -197,6 +230,7 @@ const descriptionErreur = ref('')
 const prixErreur = ref('')
 const periodiciteErreur = ref('')
 const villeErreur = ref('')
+const categorieErreur = ref('')
 const envoi = ref(false)
 const photoSheetOuvert = ref(false)
 
@@ -288,12 +322,57 @@ function changerPeriodicite(valeur: unknown): void {
   }
 }
 
+function validerTitre(): void {
+  titreErreur.value = titre.value.trim().length < 3 ? 'Le titre doit contenir au moins 3 caractères.' : ''
+}
+
+function validerDescription(): void {
+  descriptionErreur.value = description.value.trim().length < 10 ? 'Décrivez davantage l’annonce (10 caractères minimum).' : ''
+}
+
+function validerPrix(): void {
+  prixErreur.value = !prix.value || !/^\d+$/.test(prix.value) || Number(prix.value) <= 0
+    ? 'Saisissez un prix entier positif.'
+    : ''
+}
+
+function validerPeriodicite(): void {
+  periodiciteErreur.value = type.value === 'location' && !periodicite.value
+    ? 'Choisissez une périodicité.'
+    : ''
+}
+
+function validerCategorie(): void {
+  categorieErreur.value = categorieId.value ? '' : 'Sélectionnez une catégorie.'
+}
+
+function validerVille(): void {
+  villeErreur.value = ville.value ? '' : 'Sélectionnez une ville.'
+}
+
+async function defilerPremiereErreur(): Promise<void> {
+  await nextTick()
+  const cible = titreErreur.value ? '#titre'
+    : descriptionErreur.value ? '#description'
+      : villeErreur.value ? '.ville-control'
+        : prixErreur.value ? '#prix'
+          : periodiciteErreur.value ? '#periodicite'
+            : !categorieId.value ? '.categorie-select-wrap'
+              : null
+
+  if (!cible) return
+  const element = document.querySelector<HTMLElement>(cible)
+  element?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  window.setTimeout(() => element?.focus(), 350)
+}
+
 function valider(): boolean {
   titreErreur.value = ''
   descriptionErreur.value = ''
   prixErreur.value = ''
   periodiciteErreur.value = ''
   villeErreur.value = ''
+  categorieErreur.value = ''
   erreur.value = ''
 
   if (!contactDisponible.value) {
@@ -323,14 +402,18 @@ function valider(): boolean {
     valide = false
   }
   if (!categorieId.value) {
-    erreur.value = 'Sélectionnez une catégorie.'
+    categorieErreur.value = 'Sélectionnez une catégorie.'
     valide = false
   }
   return valide
 }
 
 async function publier() {
-  if (!valider() || !ville.value || !categorieId.value) return
+  if (!valider()) {
+    await defilerPremiereErreur()
+    return
+  }
+  if (!ville.value || !categorieId.value) return
 
   envoi.value = true
   try {

@@ -15,6 +15,30 @@ export const useNotificationsStore = defineStore('notifications', () => {
   let utilisateurEcoute = ''
   let premiereLectureServeur = false
   let evenementsTraites = new Map<string, string>()
+  let idsVus = new Set<string>()
+
+  function cleIdsVus(uid: string): string {
+    return `notifications-vues:${uid}`
+  }
+
+  function lireIdsVus(uid: string): Set<string> {
+    try {
+      const valeur = localStorage.getItem(cleIdsVus(uid))
+      if (!valeur) return new Set()
+      const ids = JSON.parse(valeur)
+      return new Set(Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : [])
+    } catch {
+      return new Set()
+    }
+  }
+
+  function enregistrerIdsVus(uid: string): void {
+    try {
+      localStorage.setItem(cleIdsVus(uid), JSON.stringify([...idsVus]))
+    } catch {
+      // Le badge reste fonctionnel dans la session si le stockage local est indisponible.
+    }
+  }
 
   function cleEvenement(notification: AvecId<Notification>): string {
     const horodatage = notification.creeLe as { seconds?: number; nanoseconds?: number; toMillis?: () => number }
@@ -31,6 +55,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
     notifications.value = []
     nombre.value = 0
     chargement.value = false
+    idsVus.clear()
   }
 
   function demarrer(uid: string): void {
@@ -38,6 +63,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
     utilisateurEcoute = uid
     chargement.value = true
     evenementsTraites = new Map()
+    idsVus = lireIdsVus(uid)
 
     arreterEcoute = ecouterNotifications(uid, (liste, changements, depuisServeur) => {
       if (uid !== utilisateurEcoute) return
@@ -46,7 +72,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
       if (!premiereLectureServeur) {
         if (!depuisServeur) return
         premiereLectureServeur = true
-        nombre.value = liste.length
+        nombre.value = liste.filter((notification) => !idsVus.has(notification.id)).length
         chargement.value = false
         liste.forEach((notification) => {
           evenementsTraites.set(notification.id, cleEvenement(notification))
@@ -59,8 +85,12 @@ export const useNotificationsStore = defineStore('notifications', () => {
 
       for (const changement of changements) {
         if (changement.type === 'removed') {
-          nombre.value = Math.max(0, nombre.value - 1)
+          idsVus.delete(changement.notification.id)
+          if (!idsVus.has(changement.notification.id)) {
+            nombre.value = Math.max(0, nombre.value - 1)
+          }
           evenementsTraites.delete(changement.notification.id)
+          enregistrerIdsVus(uid)
           continue
         }
 
@@ -69,14 +99,18 @@ export const useNotificationsStore = defineStore('notifications', () => {
         if (evenementsTraites.get(changement.notification.id) === cle) continue
 
         evenementsTraites.set(changement.notification.id, cle)
-        nombre.value += 1
+        if (!idsVus.has(changement.notification.id)) {
+          nombre.value += 1
 
-        if (changement.notification.type === 'annonce_signalee') {
-          void notifierAnnonceSignalee(changement.notification, cle).catch((error: unknown) => {
-            console.warn('[notifications]', error)
-          })
+          if (changement.notification.type === 'annonce_signalee') {
+            void notifierAnnonceSignalee(changement.notification, cle).catch((error: unknown) => {
+              console.warn('[notifications]', error)
+            })
+          }
         }
       }
+
+      idsVus = lireIdsVus(uid)
     }, (error) => {
       if (uid !== utilisateurEcoute) return
       chargement.value = false
@@ -100,7 +134,9 @@ export const useNotificationsStore = defineStore('notifications', () => {
   }
 
   function marquerCommeVues(): void {
+    notifications.value.forEach((notification) => idsVus.add(notification.id))
     nombre.value = 0
+    if (utilisateurEcoute) enregistrerIdsVus(utilisateurEcoute)
   }
 
   async function supprimer(id: string): Promise<void> {

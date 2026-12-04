@@ -7,16 +7,14 @@
           <span class="brand-name">Dealio</span>
         </header>
 
-        <section class="reset-card">
+        <section v-if="pret" class="reset-card">
           <RouterLink class="back-link" to="/connexion">
             <ion-icon :icon="arrowBackOutline" aria-hidden="true" />
             Retour à la connexion
           </RouterLink>
 
           <div v-if="!envoye" class="content">
-            <div class="icon-circle">
-              <ion-icon :icon="mailOutline" aria-hidden="true" />
-            </div>
+            
             <div class="heading">
               <h1>Mot de passe oublié ?</h1>
               <p>
@@ -35,6 +33,7 @@
                 :icone="mailOutline"
                 :error="erreurEmail"
                 @update:model-value="modifierEmail"
+                @blur="validerEmail"
               />
 
               <ErrorAlert :message="erreurGenerale" />
@@ -67,8 +66,14 @@
 </template>
 
 <script setup lang="ts">
-import { IonContent, IonIcon, IonPage } from '@ionic/vue'
-import { arrowBackOutline, checkmarkCircleOutline, mailOutline } from 'ionicons/icons'
+import {
+  IonContent,
+  IonIcon,
+  IonPage,
+  onIonViewDidLeave,
+  onIonViewWillEnter,
+} from '@ionic/vue'
+import { arrowBackOutline, checkmarkCircleOutline } from 'ionicons/icons'
 import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
@@ -83,11 +88,21 @@ const erreurEmail = ref('')
 const erreurGenerale = ref('')
 const chargement = ref(false)
 const envoye = ref(false)
+const pret = ref(false)
 
 function modifierEmail(valeur: string): void {
   email.value = valeur
   erreurEmail.value = ''
   erreurGenerale.value = ''
+}
+
+function validerEmail(): void {
+  const adresse = email.value.trim().toLowerCase()
+  erreurEmail.value = !adresse
+    ? 'Saisissez votre adresse e-mail.'
+    : !/^\S+@\S+\.\S+$/.test(adresse)
+      ? 'Saisissez une adresse e-mail valide.'
+      : ''
 }
 
 async function envoyer(): Promise<void> {
@@ -117,6 +132,22 @@ async function envoyer(): Promise<void> {
     chargement.value = false
   }
 }
+
+function reinitialiser(): void {
+  email.value = ''
+  erreurEmail.value = ''
+  erreurGenerale.value = ''
+  chargement.value = false
+  envoye.value = false
+  pret.value = false
+}
+
+onIonViewWillEnter(() => {
+  reinitialiser()
+  pret.value = true
+})
+
+onIonViewDidLeave(reinitialiser)
 </script>
 
 <style scoped>

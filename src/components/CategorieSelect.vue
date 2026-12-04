@@ -1,15 +1,15 @@
 <template>
   <div class="categorie-field">
     <label>Catégorie</label>
-    <div class="categorie-select-wrap">
+    <div class="categorie-select-wrap" :class="{ 'has-error': Boolean(props.error) }">
       <ion-select
-        :value="modelValue"
+        :value="props.modelValue"
         placeholder="Choisir une catégorie"
         interface="action-sheet"
         :disabled="chargement || Boolean(erreurCharge)"
         ok-text="Choisir"
         class="categorie-select"
-        @ion-change="$emit('update:modelValue', String($event.detail.value ?? '') || null)"
+        @ion-change="selectionnerCategorie($event.detail.value)"
       >
         <ion-select-option v-for="categorie in categories" :key="categorie.id" :value="categorie.id">
           {{ categorie.libelle }}
@@ -18,6 +18,7 @@
       <ion-icon :icon="chevronDownOutline" class="categorie-chevron" />
     </div>
     <p v-if="chargement" class="categorie-state">Chargement des catégories…</p>
+    <p v-if="props.error" class="categorie-error">{{ props.error }}</p>
     <p v-if="erreurCharge" class="categorie-error">{{ erreurCharge }}</p>
   </div>
 </template>
@@ -31,8 +32,9 @@ import type { AvecId } from '@/types/common'
 import type { Categorie } from '@/types/categorie'
 import { messageErreurClient } from '@/utils/errors'
 
-defineProps<{ modelValue: string | null }>()
-defineEmits<{ 'update:modelValue': [value: string | null] }>()
+const props = withDefaults(defineProps<{ modelValue: string | null; error?: string }>(), { error: '' })
+
+const emit = defineEmits<{ 'update:modelValue': [value: string | null]; blur: [] }>()
 const categories = ref<AvecId<Categorie>[]>([])
 const chargement = ref(true)
 const erreurCharge = ref('')
@@ -42,6 +44,12 @@ onMounted(async () => {
   catch (error) { erreurCharge.value = messageErreurClient(error, 'Impossible de charger les catégories') }
   finally { chargement.value = false }
 })
+
+function selectionnerCategorie(valeur: unknown): void {
+  const categorie = typeof valeur === 'string' ? valeur : ''
+  emit('update:modelValue', categorie || null)
+  emit('blur')
+}
 </script>
 
 <style scoped>
@@ -55,4 +63,5 @@ onMounted(async () => {
 .categorie-chevron { position:absolute; right:12px; top:50%; transform:translateY(-50%); font-size:16px; color:var(--app-text-muted); pointer-events:none; }
 .categorie-state { margin:0; font-size:12px; color:var(--app-text-muted); }
 .categorie-error { margin:0; font-size:12px; color:var(--ion-color-danger); }
+.categorie-select-wrap.has-error { border-color: var(--ion-color-danger); }
 </style>
