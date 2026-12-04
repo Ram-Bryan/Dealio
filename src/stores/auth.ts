@@ -47,8 +47,20 @@ export const useAuthStore = defineStore('auth', () => {
   function attendreSession(): Promise<void> {
     if (sessionPrete.value) return Promise.resolve()
 
+    if (!navigator.onLine) {
+      sessionPrete.value = true
+      return Promise.resolve()
+    }
+
     promesseSession ??= new Promise((resolve) => {
       resoudreSession = resolve
+      window.setTimeout(() => {
+        if (!sessionPrete.value) {
+          sessionPrete.value = true
+          resoudreSession?.()
+          resoudreSession = undefined
+        }
+      }, 2500)
     })
 
     return promesseSession

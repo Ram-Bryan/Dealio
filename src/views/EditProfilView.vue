@@ -61,10 +61,6 @@
             @click="enregistrer"
           />
         </div>
-
-        <button type="button" class="delete-account" @click="supprimer">
-          Supprimer mon compte
-        </button>
       </main>
     </ion-content>
   </ion-page>
@@ -75,7 +71,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import type { CountryCode } from 'libphonenumber-js/max'
 import { useRouter } from 'vue-router'
 import { Capacitor } from '@capacitor/core'
-import { IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonContent, IonIcon, IonActionSheet, alertController } from '@ionic/vue'
+import { IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonContent, IonIcon, IonActionSheet } from '@ionic/vue'
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera'
 import { cameraOutline, imageOutline } from 'ionicons/icons'
 import FormField from '@/components/FormField.vue'
@@ -83,7 +79,7 @@ import TelephoneInput from '@/components/TelephoneInput.vue'
 import PrimaryButton from '@/components/PrimaryButton.vue'
 import ErrorAlert from '@/components/ErrorAlert.vue'
 import { useAuthStore } from '@/stores/auth'
-import { mettreAJourProfil, supprimerCompte } from '@/services/utilisateurs'
+import { mettreAJourProfil } from '@/services/utilisateurs'
 import { estAnnulation, messageErreurClient } from '@/utils/errors'
 import { analyserTelephone, formaterTelephoneNational, normaliserTelephone } from '@/utils/telephone'
 import { compresserImage } from '@/utils/image'
@@ -182,25 +178,6 @@ async function enregistrer() {
     chargement.value = false
   }
 }
-
-async function supprimer() {
-  const alerte = await alertController.create({
-    header: 'Supprimer le compte ?',
-    message: 'Vos annonces seront supprimées définitivement de l’affichage.',
-    buttons: [
-      { text: 'Annuler', role: 'cancel' },
-      { text: 'Supprimer', role: 'destructive', handler: async () => {
-        try {
-          await supprimerCompte()
-          await router.replace('/connexion')
-        } catch (e) {
-          erreur.value = messageErreurClient(e, 'Impossible de supprimer le compte')
-        }
-      } },
-    ],
-  })
-  await alerte.present()
-}
 </script>
 
 <style scoped>
@@ -290,15 +267,5 @@ async function supprimer() {
   height: 48px;
   font-weight: 700;
   --border-radius: 12px;
-}
-
-.delete-account {
-  width: 100%;
-  height: 44px;
-  margin-top: 8px;
-  border: 0;
-  background: transparent;
-  color: var(--ion-color-danger);
-  font-weight: 700;
 }
 </style>

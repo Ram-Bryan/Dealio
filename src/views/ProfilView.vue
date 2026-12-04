@@ -70,6 +70,10 @@
             <ion-icon slot="start" :icon="logOutOutline" />
             Se déconnecter
           </ion-button>
+          <ion-button expand="block" fill="clear" color="danger" @click="demanderSuppression">
+            <ion-icon slot="start" :icon="trashOutline" />
+            Supprimer mon compte
+          </ion-button>
         </section>
       </main>
     </ion-content>
@@ -79,12 +83,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonIcon, IonToggle } from '@ionic/vue'
-import { mailOutline, callOutline, notificationsOutline, logOutOutline, moonOutline } from 'ionicons/icons'
+import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonIcon, IonToggle, alertController, loadingController, toastController } from '@ionic/vue'
+import { mailOutline, callOutline, notificationsOutline, logOutOutline, moonOutline, trashOutline } from 'ionicons/icons'
 import { useAuthStore } from '@/stores/auth'
 import { useNotificationsStore } from '@/stores/notifications'
 import { useThemeStore } from '@/stores/theme'
 import { deconnecter as fermer } from '@/services/auth'
+import { supprimerCompte } from '@/services/utilisateurs'
 
 const auth = useAuthStore()
 const notifications = useNotificationsStore()
@@ -99,6 +104,53 @@ const photoErreur = ref(false)
 async function deconnecter() {
   await fermer()
   await router.replace('/connexion')
+}
+
+async function demanderSuppression() {
+  const alerte = await alertController.create({
+    header: 'Supprimer votre compte ?',
+    message: 'Votre compte et toutes vos annonces seront supprimés définitivement.',
+    buttons: [
+      { text: 'Annuler', role: 'cancel' },
+      {
+        text: 'Supprimer',
+        role: 'destructive',
+        handler: () => { void supprimerCompteAction() },
+      },
+    ],
+  })
+  await alerte.present()
+}
+
+async function supprimerCompteAction() {
+  const chargement = await loadingController.create({
+    message: 'Suppression du compte…',
+    spinner: 'crescent',
+  })
+  await chargement.present()
+
+  try {
+    await supprimerCompte()
+    await chargement.dismiss()
+
+    const toast = await toastController.create({
+      message: 'Compte supprimé avec succès.',
+      duration: 2500,
+      position: 'top',
+      color: 'success',
+    })
+    await toast.present()
+    await router.replace('/connexion')
+  } catch (error) {
+    await chargement.dismiss()
+    const toast = await toastController.create({
+      message: error instanceof Error ? error.message : 'Impossible de supprimer le compte.',
+      duration: 3000,
+      position: 'top',
+      color: 'danger',
+    })
+    await toast.present()
+  }
 }
 </script>
 

@@ -16,16 +16,15 @@ NOPE - transition entre page
 NOPE - Role: inviter. Possbilite: Cnosultations des annonces suelement
 OK - demande d autorisation de camera et auto
 
-NOPE - quand on va dans filtre pour la premiere fois, on dirait que la page bouge.
-
 NOPE - badge couleur pour les annonces
-NOPE - failed network connection quand il n y a pas de connection
+OK - failed network connection quand il n y a pas de connection
 NOPE - mode sombre page de creer annonce
 NOPE - notification toujorus present quand
 NOPE - dans creation de annonce: scroll automatique vers l'erreur
-NOPE - Compte supprimer avec success
-NOPE - bouton "suprrimer compte" dans la page de profil et non dans la page de modifeir profil
+OK - Compte supprimer avec success
+OK - bouton "suprrimer compte" dans la page de profil et non dans la page de modifeir profil
 NOPE - mettre un spinner quand on supprime l'annonce
+NOPE - mot de passe de login a 6 charater
 
 PLUS TARD:
 NOPE - code verification telephone
