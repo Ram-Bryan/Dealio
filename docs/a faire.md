@@ -23,7 +23,6 @@ NOPE - notification toujorus present quand
 NOPE - dans creation de annonce: scroll automatique vers l'erreur
 OK - Compte supprimer avec success
 OK - bouton "suprrimer compte" dans la page de profil et non dans la page de modifeir profil
-NOPE - mettre un spinner quand on supprime l'annonce
 NOPE - mot de passe de login a 6 charater
 
 PLUS TARD:
