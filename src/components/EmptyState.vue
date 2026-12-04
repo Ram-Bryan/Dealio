@@ -1,21 +1,25 @@
 <template>
   <div class="empty-state">
-    <ion-icon :icon="iconName" />
+    <div class="empty-icon" aria-hidden="true">
+      <ion-icon :icon="iconName" />
+    </div>
     <h2>{{ titre }}</h2>
     <p v-if="description || message">
       {{ description || message }}
     </p>
-    <ion-button
+    <button
       v-if="actionLabel"
+      type="button"
+      class="app-btn app-btn--soft"
       @click="$emit('action')"
     >
       {{ actionLabel }}
-    </ion-button>
+    </button>
   </div>
 </template>
 
 <script setup lang="ts">
-import { IonButton, IonIcon } from '@ionic/vue'
+import { IonIcon } from '@ionic/vue'
 import { cubeOutline } from 'ionicons/icons'
 
 withDefaults(defineProps<{ titre: string; description?: string; message?: string; actionLabel?: string; iconName?: string }>(), {
@@ -30,27 +34,46 @@ defineEmits<{ action: [] }>()
 
 <style scoped>
 .empty-state {
-  min-height: 220px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  min-height: 320px;
+  padding: 36px 24px;
   text-align: center;
-  color: var(--app-text-secondary);
-  padding: 24px;
 }
 
-.empty-state ion-icon {
-  font-size: 48px;
-  color: var(--ion-color-primary);
+.empty-icon {
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  margin-bottom: 18px;
+  border-radius: 26px;
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+  font-size: 34px;
 }
 
 .empty-state h2 {
-  color: var(--ion-text-color);
-  margin-bottom: 4px;
+  margin: 0 0 8px;
+  color: var(--app-text);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 .empty-state p {
-  margin-top: 0;
+  max-width: 280px;
+  margin: 0 0 20px;
+  color: var(--app-text-secondary);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.empty-state .app-btn {
+  min-height: 46px;
+  padding: 0 22px;
+  font-size: 14px;
 }
 </style>

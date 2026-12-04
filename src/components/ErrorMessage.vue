@@ -1,27 +1,22 @@
 <template>
-  <ion-card
-    class="error-message"
-    role="alert"
-  >
-    <ion-card-content>
-      <div class="error-row">
-        <ion-icon :icon="alertCircleOutline" />
-        <span>{{ message }}</span>
-      </div>
-      <ion-button
-        v-if="retryLabel"
-        fill="clear"
-        size="small"
-        @click="$emit('retry')"
-      >
-        {{ retryLabel }}
-      </ion-button>
-    </ion-card-content>
-  </ion-card>
+  <div class="error-message" role="alert">
+    <div class="error-row">
+      <ion-icon :icon="alertCircleOutline" aria-hidden="true" />
+      <span>{{ message }}</span>
+    </div>
+    <button
+      v-if="retryLabel"
+      type="button"
+      class="retry-button"
+      @click="$emit('retry')"
+    >
+      {{ retryLabel }}
+    </button>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { IonButton, IonCard, IonCardContent, IonIcon } from '@ionic/vue'
+import { IonIcon } from '@ionic/vue'
 import { alertCircleOutline } from 'ionicons/icons'
 
 withDefaults(defineProps<{ message: string; retryLabel?: string }>(), {
@@ -33,16 +28,41 @@ defineEmits<{ retry: [] }>()
 
 <style scoped>
 .error-message {
-  color: var(--ion-color-danger);
-  background: linear-gradient(135deg, #fff7f7 0%, #ffefef 100%);
-  border: 1px solid rgba(220, 38, 38, 0.14);
-  border-radius: 14px;
-  box-shadow: 0 6px 18px rgba(220, 38, 38, 0.06);
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid rgba(186, 26, 26, 0.16);
+  border-radius: var(--app-radius-lg);
+  background: var(--app-danger-surface);
+  color: var(--app-danger);
 }
 
 .error-row {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.error-row ion-icon {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  font-size: 20px;
+}
+
+.retry-button {
+  justify-self: start;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--app-radius-sm);
+  background: var(--app-danger);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
 }
 </style>

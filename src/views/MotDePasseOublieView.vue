@@ -1,35 +1,39 @@
 <template>
   <ion-page>
+    <ion-header class="app-header">
+      <ion-toolbar>
+        <ion-buttons slot="start">
+          <ion-back-button default-href="/connexion" text="" aria-label="Retour" />
+        </ion-buttons>
+        <ion-title class="center-title">Mot de passe oublié</ion-title>
+      </ion-toolbar>
+    </ion-header>
+
     <ion-content class="reset-page">
       <main class="reset-shell">
-        <header class="brand">
-          <img src="/icon-app.png" alt="" class="brand-logo" />
-          <span class="brand-name">Dealio</span>
-        </header>
-
         <section v-if="pret" class="reset-card">
-          <RouterLink class="back-link" to="/connexion">
-            <ion-icon :icon="arrowBackOutline" aria-hidden="true" />
-            Retour à la connexion
-          </RouterLink>
-
-          <div v-if="!envoye" class="content">
-            
-            <div class="heading">
-              <h1>Mot de passe oublié ?</h1>
-              <p>
-                Saisissez l’adresse e-mail de votre compte. Nous vous enverrons un lien pour en
-                choisir un nouveau.
-              </p>
+          <template v-if="!envoye">
+            <div class="icon-circle" aria-hidden="true">
+              <ion-icon :icon="lockClosedOutline" />
             </div>
 
-            <form class="form" novalidate @submit.prevent="envoyer">
+            <header class="reset-heading">
+              <h1>Mot de passe oublié ?</h1>
+              <p>
+                Saisissez l'adresse e-mail associée à votre compte Dealio pour recevoir les
+                instructions de réinitialisation.
+              </p>
+            </header>
+
+            <form class="reset-form" novalidate @submit.prevent="envoyer">
               <FormField
                 id="reset-email"
                 :model-value="email"
-                label="Adresse e-mail"
+                label="E-mail"
                 type="email"
-                placeholder="adresse email"
+                placeholder="exemple@dealio.com"
+                :icon="mailOutline"
+                autocomplete="email"
                 :error="erreurEmail"
                 @update:model-value="modifierEmail"
                 @blur="validerEmail"
@@ -39,20 +43,33 @@
 
               <PrimaryButton
                 type="submit"
-                label="Envoyer le lien"
+                label="Envoyer le lien de réinitialisation"
                 :loading="chargement"
                 :disabled="chargement"
               />
             </form>
-          </div>
+
+            <div class="info-note">
+              <ion-icon :icon="informationCircleOutline" aria-hidden="true" />
+              <p>
+                Si vous ne recevez rien d'ici quelques minutes, pensez à vérifier votre dossier de
+                courriers indésirables (spams).
+              </p>
+            </div>
+
+            <RouterLink class="back-link" to="/connexion">
+              <ion-icon :icon="arrowBackOutline" aria-hidden="true" />
+              Retour à la connexion
+            </RouterLink>
+          </template>
 
           <section v-else class="confirmation" role="status" aria-live="polite">
-            <div class="icon-circle success">
-              <ion-icon :icon="checkmarkCircleOutline" aria-hidden="true" />
+            <div class="icon-circle success" aria-hidden="true">
+              <ion-icon :icon="checkmarkCircleOutline" />
             </div>
             <h1>Vérifiez votre boîte e-mail</h1>
             <p>
-              Si un compte correspond à cette adresse, un lien de réinitialisation vient d’être
+              Si un compte correspond à cette adresse, un lien de réinitialisation vient d'être
               envoyé.
             </p>
             <p class="spam-note">Pensez à vérifier vos courriers indésirables.</p>
@@ -67,12 +84,20 @@
 <script setup lang="ts">
 import {
   IonContent,
+  IonHeader,
+  IonToolbar,
+  IonTitle,
+  IonButtons,
+  IonBackButton,
   IonIcon,
   IonPage,
   onIonViewDidLeave,
   onIonViewWillEnter,
 } from '@ionic/vue'
-import { arrowBackOutline, checkmarkCircleOutline } from 'ionicons/icons'
+import {
+  arrowBackOutline, checkmarkCircleOutline, informationCircleOutline,
+  lockClosedOutline, mailOutline,
+} from 'ionicons/icons'
 import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
@@ -150,106 +175,151 @@ onIonViewDidLeave(reinitialiser)
 </script>
 
 <style scoped>
+.center-title {
+  padding: 0 44px;
+  color: var(--app-text);
+  font-size: 17px;
+  font-weight: 800;
+  text-align: center;
+}
+
 .reset-page {
-  --background: #f8fafc;
+  --background: var(--app-bg);
 }
+
 .reset-shell {
-  width: min(100% - 32px, 440px);
-  min-height: 100%;
-  margin: 0 auto;
-  padding: 40px 0 32px;
-}
-.brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 28px;
+  width: min(100% - 32px, 620px);
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 24px 0 calc(28px + env(safe-area-inset-bottom));
 }
-.brand-logo {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  object-fit: cover;
-}
-.brand-name {
-  color: #111827;
-  font-size: 19px;
-  font-weight: 800;
-}
+
 .reset-card {
-  padding: 22px;
-  background: #fff;
-  border: 1px solid #eef0f3;
-  border-radius: 18px;
-  box-shadow: 0 12px 34px rgba(15, 23, 42, 0.06);
+  width: 100%;
+  padding: 28px 20px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-xl);
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-card);
+  text-align: center;
 }
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 24px;
-  color: #4b5563;
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: none;
-}
-.content {
-  display: grid;
-  gap: 18px;
-}
+
 .icon-circle {
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
-  color: #2563eb;
-  background: #eff6ff;
-  border-radius: 16px;
-  font-size: 24px;
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+  font-size: 32px;
 }
-.heading h1,
+
+.icon-circle.success {
+  background: var(--app-accent-soft);
+  color: var(--app-accent-strong);
+}
+
+.reset-heading h1,
 .confirmation h1 {
   margin: 0 0 8px;
-  color: #111827;
-  font-size: 24px;
+  color: var(--app-text);
+  font-size: 25px;
   font-weight: 800;
-  letter-spacing: -0.5px;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
 }
-.heading p,
+
+.reset-heading p,
 .confirmation p {
-  margin: 0;
-  color: #6b7280;
+  margin: 0 auto;
+  color: var(--app-text-secondary);
   font-size: 14px;
+  line-height: 1.6;
+}
+
+.reset-form {
+  display: block;
+  margin-top: 22px;
+  text-align: left;
+}
+
+.info-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 14px;
+  margin-top: 18px;
+  border-radius: var(--app-radius-md);
+  background: var(--app-surface-muted);
+  color: var(--app-text-secondary);
+  text-align: left;
+}
+
+.info-note ion-icon {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: var(--app-primary);
+  font-size: 20px;
+}
+
+.info-note p {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
   line-height: 1.55;
 }
-.form {
-  display: grid;
-  gap: 8px;
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 20px;
+  color: var(--app-primary);
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
 }
+
+.back-link ion-icon {
+  font-size: 17px;
+}
+
 .confirmation {
   display: grid;
-  justify-items: start;
-  gap: 14px;
+  justify-items: center;
+  gap: 10px;
+  padding: 6px 0;
 }
-.success {
-  color: #15803d;
-  background: #f0fdf4;
+
+.confirmation .icon-circle {
+  margin-bottom: 4px;
 }
+
 .spam-note {
   font-size: 13px !important;
 }
+
 .primary-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-height: 48px;
-  margin-top: 8px;
-  color: #fff;
-  background: #2563eb;
-  border-radius: 12px;
+  min-height: 50px;
+  margin-top: 10px;
+  border-radius: var(--app-radius-md);
+  background: var(--app-primary);
+  color: #ffffff;
   font-size: 14px;
   font-weight: 700;
   text-decoration: none;
+}
+
+.ion-palette-dark .primary-link {
+  color: #0b1c30;
 }
 </style>

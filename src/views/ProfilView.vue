@@ -1,80 +1,115 @@
 <template>
   <ion-page>
-    <ion-header class="profile-header">
+    <ion-header class="app-header profile-header">
       <ion-toolbar>
-        <ion-title>Profil</ion-title>
+        <div class="profile-topbar">
+          <h1>Profil</h1>
+          <button
+            type="button"
+            class="icon-button settings-button"
+            aria-label="Paramètres du compte"
+            @click="router.push('/profil/modifier')"
+          >
+            <ion-icon :icon="settingsOutline" />
+          </button>
+        </div>
       </ion-toolbar>
     </ion-header>
 
     <ion-content class="profile-content">
-      <main class="profile-main">
-        <section class="identity-card">
-          <div class="avatar">
-            <img v-if="photoProfil && !photoErreur" :src="photoProfil" alt="" @error="photoErreur = true">
-            <span v-else>{{ initiale }}</span>
+      <main class="page-main page-main--tab profile-main">
+        <!-- Carte d'identité -->
+        <section class="identity-card surface-card">
+          <div class="identity-head">
+            <div class="avatar">
+              <img v-if="photoProfil && !photoErreur" :src="photoProfil" alt="" @error="photoErreur = true">
+              <span v-else>{{ initiale }}</span>
+            </div>
+            <div class="identity-copy">
+              <h2>{{ nomAffiche }}</h2>
+              <p v-if="telephoneProfil">
+                <ion-icon :icon="callOutline" aria-hidden="true" />
+                <span>{{ telephoneProfil }}</span>
+              </p>
+              <p v-if="emailProfil">
+                <ion-icon :icon="mailOutline" aria-hidden="true" />
+                <span>{{ emailProfil }}</span>
+              </p>
+              <p v-if="!telephoneProfil" class="identity-missing">
+                <ion-icon :icon="callOutline" aria-hidden="true" />
+                <span>Téléphone non renseigné</span>
+              </p>
+            </div>
           </div>
-          <div class="identity-copy">
-            <h1>{{ auth.profil?.nom || auth.utilisateur?.displayName || 'Utilisateur' }}</h1>
-            <p>Compte Dealio</p>
-          </div>
-          <ion-button class="edit-button" fill="outline" router-link="/profil/modifier">
-            Modifier
-          </ion-button>
+
+          <RouterLink to="/profil/modifier" class="edit-profile-button">
+            <ion-icon :icon="pencilOutline" aria-hidden="true" />
+            Modifier le profil
+          </RouterLink>
         </section>
 
-        <section class="details-card">
-          <h2>Informations</h2>
+        <!-- Menu principal -->
+        <nav class="menu-card surface-card" aria-label="Navigation du compte">
+          <RouterLink to="/notifications" class="menu-row">
+            <span class="menu-icon menu-icon--bell">
+              <ion-icon :icon="notificationsOutline" />
+            </span>
+            <span class="menu-label">Notifications</span>
+            <span v-if="notifications.nombre > 0" class="menu-badge">{{ notifications.nombre }}</span>
+            <ion-icon :icon="chevronForwardOutline" class="menu-chevron" aria-hidden="true" />
+          </RouterLink>
 
-          <div class="detail-row">
-            <div class="detail-icon"><ion-icon :icon="mailOutline" /></div>
-            <div>
-              <span>Email</span>
-              <strong :class="{ 'detail-missing': !emailProfil }">{{ emailProfil || 'Veuillez ajouter un email' }}</strong>
-            </div>
-          </div>
+          <RouterLink to="/favoris" class="menu-row">
+            <span class="menu-icon menu-icon--heart">
+              <ion-icon :icon="heartOutline" />
+            </span>
+            <span class="menu-label">Mes favoris</span>
+            <ion-icon :icon="chevronForwardOutline" class="menu-chevron" aria-hidden="true" />
+          </RouterLink>
 
-          <div class="detail-row">
-            <div class="detail-icon"><ion-icon :icon="callOutline" /></div>
-            <div>
-              <span>Téléphone</span>
-              <strong :class="{ 'detail-missing': !telephoneProfil }">{{ telephoneProfil || 'Veuillez ajouter un téléphone' }}</strong>
-            </div>
-          </div>
-        </section>
+          <RouterLink to="/mes-annonces" class="menu-row">
+            <span class="menu-icon menu-icon--file">
+              <ion-icon :icon="fileTrayFullOutline" />
+            </span>
+            <span class="menu-label">Mes annonces</span>
+            <ion-icon :icon="chevronForwardOutline" class="menu-chevron" aria-hidden="true" />
+          </RouterLink>
 
-        <section class="preferences-card">
-          <h2>Préférences</h2>
-          <div class="preference-row">
-            <div class="preference-icon"><ion-icon :icon="moonOutline" /></div>
-            <div class="preference-copy">
-              <strong>Mode sombre</strong>
-              <span>Une apparence plus douce, partout dans Dealio</span>
-            </div>
+          <a
+            :href="lienSupport"
+            class="menu-row"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="menu-icon menu-icon--support">
+              <ion-icon :icon="logoWhatsapp" />
+            </span>
+            <span class="menu-label">Aide &amp; Support WhatsApp</span>
+            <ion-icon :icon="chevronForwardOutline" class="menu-chevron" aria-hidden="true" />
+          </a>
+
+          <div class="menu-row menu-row--toggle">
+            <span class="menu-icon menu-icon--moon">
+              <ion-icon :icon="moonOutline" />
+            </span>
+            <span class="menu-label">Mode sombre</span>
             <ion-toggle
               :checked="theme.modeSombre"
               aria-label="Activer le mode sombre"
               @ion-change="theme.definirModeSombre($event.detail.checked)"
             />
           </div>
-        </section>
+        </nav>
 
-        <section class="actions-card">
-          <div class="notification-action">
-            <ion-button expand="block" fill="outline" router-link="/notifications">
-              <ion-icon slot="start" :icon="notificationsOutline" />
-              Notifications
-            </ion-button>
-            <span v-if="notifications.nombre > 0" class="notification-badge" />
-          </div>
-          <ion-button expand="block" fill="clear" color="danger" @click="deconnecter">
-            <ion-icon slot="start" :icon="logOutOutline" />
-            Se déconnecter
-          </ion-button>
-          <ion-button expand="block" fill="clear" color="danger" @click="demanderSuppression">
-            <ion-icon slot="start" :icon="trashOutline" />
-            Supprimer mon compte
-          </ion-button>
-        </section>
+        <!-- Déconnexion -->
+        <button type="button" class="logout-button" @click="deconnecter">
+          <ion-icon :icon="logOutOutline" aria-hidden="true" />
+          Se déconnecter
+        </button>
+
+        <button type="button" class="delete-button" @click="demanderSuppression">
+          Supprimer mon compte
+        </button>
       </main>
     </ion-content>
   </ion-page>
@@ -83,23 +118,43 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonIcon, IonToggle, alertController, loadingController, toastController } from '@ionic/vue'
-import { mailOutline, callOutline, notificationsOutline, logOutOutline, moonOutline, trashOutline } from 'ionicons/icons'
+import {
+  IonPage, IonHeader, IonToolbar, IonContent, IonIcon, IonToggle,
+  alertController, loadingController, toastController,
+} from '@ionic/vue'
+import {
+  callOutline, chevronForwardOutline, fileTrayFullOutline, heartOutline,
+  logOutOutline, mailOutline, moonOutline, notificationsOutline,
+  pencilOutline, settingsOutline, logoWhatsapp,
+} from 'ionicons/icons'
 import { useAuthStore } from '@/stores/auth'
 import { useNotificationsStore } from '@/stores/notifications'
 import { useThemeStore } from '@/stores/theme'
 import { deconnecter as fermer } from '@/services/auth'
 import { supprimerCompte } from '@/services/utilisateurs'
+import { formaterTelephoneNational } from '@/utils/telephone'
+import type { CountryCode } from 'libphonenumber-js/max'
 
 const auth = useAuthStore()
 const notifications = useNotificationsStore()
 const theme = useThemeStore()
 const router = useRouter()
-const initiale = computed(() => (auth.profil?.nom || auth.utilisateur?.displayName || auth.utilisateur?.email || 'U').charAt(0).toUpperCase())
-const emailProfil = computed(() => auth.utilisateur?.email || auth.profil?.email || '')
-const telephoneProfil = computed(() => auth.profil?.telephone || '')
-const photoProfil = computed(() => auth.profil?.urlPhoto || auth.utilisateur?.photoURL || '')
 const photoErreur = ref(false)
+
+const lienSupport = 'https://wa.me/261341234567?text=Bonjour%2C%20j%27ai%20besoin%20d%27aide%20sur%20Dealio'
+
+const nomAffiche = computed(
+  () => auth.profil?.nom || auth.utilisateur?.displayName || 'Utilisateur Dealio',
+)
+const initiale = computed(() => nomAffiche.value.charAt(0).toUpperCase())
+const emailProfil = computed(() => auth.utilisateur?.email || auth.profil?.email || '')
+const telephoneProfil = computed(() => {
+  const brut = auth.profil?.telephone
+  if (!brut) return ''
+  const { national } = formaterTelephoneNational(brut, auth.profil?.paysTelephone as CountryCode | undefined)
+  return national || brut
+})
+const photoProfil = computed(() => auth.profil?.urlPhoto || auth.utilisateur?.photoURL || '')
 
 async function deconnecter() {
   await fermer()
@@ -137,7 +192,7 @@ async function supprimerCompteAction() {
       message: 'Compte supprimé avec succès.',
       duration: 2500,
       position: 'top',
-      color: 'success',
+      cssClass: 'success-toast',
     })
     await toast.present()
     await router.replace('/connexion')
@@ -147,7 +202,7 @@ async function supprimerCompteAction() {
       message: error instanceof Error ? error.message : 'Impossible de supprimer le compte.',
       duration: 3000,
       position: 'top',
-      color: 'danger',
+      cssClass: 'error-toast',
     })
     await toast.present()
   }
@@ -155,37 +210,297 @@ async function supprimerCompteAction() {
 </script>
 
 <style scoped>
-.profile-header ion-toolbar { --background:var(--app-surface); --border-width:0 0 1px 0; --border-color:var(--app-border); }
-.profile-content { --background:var(--ion-background-color); }
-.profile-main { width:min(680px,100%); margin:auto; padding:16px 14px 24px; }
-.identity-card { display:flex; align-items:center; gap:14px; background:var(--app-surface); border:1px solid var(--app-border); border-radius:20px; padding:16px; box-shadow:var(--app-shadow); color:var(--ion-text-color); }
-.avatar { position:relative; box-sizing:border-box; width:68px; height:68px; aspect-ratio:1; flex:0 0 68px; overflow:hidden; border-radius:50%; background:linear-gradient(135deg,#2563eb,#60a5fa); color:white; display:grid; place-items:center; font-size:26px; font-weight:800; box-shadow:0 8px 18px rgba(37,99,235,.18); }
-.avatar img { position:absolute; inset:0; display:block; width:100%; height:100%; min-width:100%; min-height:100%; object-fit:cover; object-position:center; }
-.identity-copy { min-width:0; flex:1; }.identity-copy h1 { margin:0 0 3px; font-size:20px; }.identity-copy p { margin:0; color:var(--app-text-secondary); font-size:13px; }
-.edit-button { height:38px; --border-radius:10px; --border-color:var(--app-border); --color:var(--ion-color-primary); font-size:12px; margin:0; }
-.details-card,.preferences-card,.actions-card { background:var(--app-surface); border:1px solid var(--app-border); border-radius:20px; padding:16px; margin-top:12px; box-shadow:var(--app-shadow); color:var(--ion-text-color); }
-.details-card h2,.preferences-card h2 { margin:0 0 12px; font-size:16px; }
-.detail-row { display:flex; align-items:center; gap:12px; min-height:64px; border-top:1px solid var(--app-border); }.detail-row:first-of-type { border-top:0; }
-.detail-icon { width:40px; height:40px; border-radius:12px; background:#eff6ff; color:#2563eb; display:grid; place-items:center; }.detail-icon ion-icon { font-size:20px; }
-.detail-row div:last-child { min-width:0; }.detail-row span { display:block; color:var(--app-text-secondary); font-size:11px; }.detail-row strong { display:block; margin-top:3px; font-size:14px; word-break:break-word; }
-.preference-row { display:flex; align-items:center; gap:12px; min-height:56px; border-top:1px solid var(--app-border); padding-top:12px; }
-.preference-icon { width:40px; height:40px; flex:0 0 40px; border-radius:12px; background:#eff6ff; color:#2563eb; display:grid; place-items:center; }.preference-icon ion-icon { font-size:20px; }
-.preference-copy { display:grid; gap:3px; flex:1; min-width:0; }.preference-copy strong { font-size:14px; }.preference-copy span { color:var(--app-text-secondary); font-size:12px; }
-.preference-row ion-toggle { flex:0 0 auto; --track-background:var(--app-border); --track-background-checked:var(--ion-color-primary); }
-.actions-card ion-button { height:48px; --border-radius:12px; margin:0 0 8px; }.actions-card ion-button:last-child { margin-bottom:0; }
-.detail-missing { color: #dc2626; }
-.notification-action { position: relative; }
-.notification-badge {
-  position: absolute;
-  top: 50%;
-  left: 12px;
-  width: 14px;
-  height: 14px;
+.profile-header ion-toolbar {
+  --min-height: 62px;
+}
+
+.profile-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 0 16px;
+}
+
+.profile-topbar h1 {
+  margin: 0;
+  color: var(--app-text);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.settings-button {
+  border: 0;
+  background: transparent;
+  color: var(--app-text-secondary);
+}
+
+.settings-button ion-icon {
+  font-size: 24px;
+}
+
+.profile-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 16px;
+}
+
+/* Carte d'identité */
+.identity-card {
+  padding: 18px;
+}
+
+.identity-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  flex: 0 0 78px;
+  overflow: hidden;
   border-radius: 50%;
-  background: #ef4444;
-  border: 2px solid var(--app-surface);
-  transform: translateY(-50%);
-  box-shadow: 0 3px 10px rgba(239, 68, 68, 0.32);
-  pointer-events: none;
+  background: var(--app-primary-soft-strong);
+  color: var(--app-primary);
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.identity-copy {
+  display: grid;
+  flex: 1;
+  gap: 7px;
+  min-width: 0;
+  padding-top: 3px;
+}
+
+.identity-copy h2 {
+  margin: 0 0 2px;
+  overflow: hidden;
+  color: var(--app-text);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.identity-copy p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  color: var(--app-text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.identity-copy p span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.identity-copy ion-icon {
+  flex: 0 0 auto;
+  color: var(--app-primary);
+  font-size: 16px;
+}
+
+.identity-missing {
+  color: var(--app-danger) !important;
+  font-size: 12px !important;
+}
+
+.identity-missing ion-icon {
+  color: var(--app-danger);
+}
+
+.edit-profile-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 18px;
+  border-top: 1px solid var(--app-border);
+  padding-top: 16px;
+  color: var(--app-primary);
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.edit-profile-button ion-icon {
+  font-size: 19px;
+}
+
+/* Menu */
+.menu-card {
+  overflow: hidden;
+  padding: 0 6px;
+}
+
+.menu-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 66px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--app-border);
+  color: var(--app-text);
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.menu-row:last-child {
+  border-bottom: 0;
+}
+
+.menu-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border-radius: 13px;
+  font-size: 21px;
+}
+
+.menu-icon--bell {
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+}
+
+.menu-icon--heart {
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+}
+
+.menu-icon--file {
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+}
+
+.menu-icon--support {
+  background: var(--app-accent-soft);
+  color: var(--app-accent-strong);
+}
+
+.menu-icon--moon {
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+}
+
+.menu-label {
+  flex: 1;
+  min-width: 0;
+  color: var(--app-text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.menu-chevron {
+  flex: 0 0 auto;
+  color: var(--app-text-muted);
+  font-size: 19px;
+}
+
+.menu-badge {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: var(--app-radius-pill);
+  background: #d92d20;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.menu-count {
+  color: var(--app-text-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.menu-row--toggle {
+  cursor: default;
+}
+
+.menu-row--toggle ion-toggle {
+  flex: 0 0 auto;
+  --track-background: var(--app-border-strong);
+  --track-background-checked: var(--app-primary);
+  --handle-background: #ffffff;
+  --handle-background-checked: #ffffff;
+}
+
+/* Déconnexion */
+.logout-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 54px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: var(--app-radius-md);
+  background: var(--app-danger-surface);
+  color: #c1121f;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 150ms ease, background 160ms ease;
+}
+
+.logout-button:active {
+  transform: scale(0.985);
+}
+
+.ion-palette-dark .logout-button {
+  color: var(--app-danger);
+}
+
+.logout-button ion-icon {
+  font-size: 20px;
+}
+
+.delete-button {
+  align-self: center;
+  padding: 8px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--app-text-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 </style>

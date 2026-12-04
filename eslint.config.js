@@ -12,6 +12,8 @@ export default tseslint.config(
   {
     rules: {
       'vue/multi-word-component-names': 'off',
+      // Les composants Ionic utilisent encore l'attribut `slot` natif des Web Components.
+      'vue/no-deprecated-slot-attribute': 'off',
     },
   },
 )

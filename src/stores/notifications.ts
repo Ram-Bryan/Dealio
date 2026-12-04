@@ -10,6 +10,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
   const notifications = ref<AvecId<Notification>[]>([])
   const nombre = ref(0)
   const chargement = ref(false)
+  const lues = ref<Record<string, boolean>>({})
   const auth = useAuthStore()
   let arreterEcoute: (() => void) | undefined
   let utilisateurEcoute = ''
@@ -38,6 +39,13 @@ export const useNotificationsStore = defineStore('notifications', () => {
     } catch {
       // Le badge reste fonctionnel dans la session si le stockage local est indisponible.
     }
+    synchroniserLues()
+  }
+
+  function synchroniserLues(): void {
+    const prochain: Record<string, boolean> = {}
+    idsVus.forEach((id) => { prochain[id] = true })
+    lues.value = prochain
   }
 
   function cleEvenement(notification: AvecId<Notification>): string {
@@ -56,6 +64,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
     nombre.value = 0
     chargement.value = false
     idsVus.clear()
+    lues.value = {}
   }
 
   function demarrer(uid: string): void {
@@ -64,6 +73,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
     chargement.value = true
     evenementsTraites = new Map()
     idsVus = lireIdsVus(uid)
+    synchroniserLues()
 
     arreterEcoute = ecouterNotifications(uid, (liste, changements, depuisServeur) => {
       if (uid !== utilisateurEcoute) return
@@ -111,6 +121,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
       }
 
       idsVus = lireIdsVus(uid)
+      synchroniserLues()
     }, (error) => {
       if (uid !== utilisateurEcoute) return
       chargement.value = false
@@ -137,6 +148,15 @@ export const useNotificationsStore = defineStore('notifications', () => {
     notifications.value.forEach((notification) => idsVus.add(notification.id))
     nombre.value = 0
     if (utilisateurEcoute) enregistrerIdsVus(utilisateurEcoute)
+    else synchroniserLues()
+  }
+
+  function marquerCommeVue(id: string): void {
+    if (!id || idsVus.has(id)) return
+    idsVus.add(id)
+    nombre.value = Math.max(0, nombre.value - 1)
+    if (utilisateurEcoute) enregistrerIdsVus(utilisateurEcoute)
+    else synchroniserLues()
   }
 
   async function supprimer(id: string): Promise<void> {
@@ -148,5 +168,5 @@ export const useNotificationsStore = defineStore('notifications', () => {
     else arreter()
   }, { immediate: true })
 
-  return { notifications, nombre, chargement, charger, marquerCommeVues, supprimer }
+  return { notifications, nombre, chargement, lues, charger, marquerCommeVues, marquerCommeVue, supprimer }
 })

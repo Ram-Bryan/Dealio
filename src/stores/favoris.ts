@@ -4,6 +4,7 @@ import { Timestamp } from 'firebase/firestore'
 import type { AvecId } from '@/types/common'
 import type { Favori } from '@/types/favori'
 import type { Periodicite } from '@/constants/periodicites'
+import type { TypeTransaction } from '@/constants/typesTransaction'
 import {
   ajouterFavori,
   retirerFavori,
@@ -18,6 +19,8 @@ export interface DonneesFavori {
   periodicite?: Periodicite
   villeNom: string
   miniature?: string
+  typeTransaction?: TypeTransaction
+  categorieId?: string
 }
 
 export const useFavorisStore = defineStore('favoris', () => {
@@ -64,6 +67,8 @@ export const useFavorisStore = defineStore('favoris', () => {
           periodicite: donnees.periodicite,
           villeNom: donnees.villeNom,
           miniature: donnees.miniature,
+          typeTransaction: donnees.typeTransaction,
+          categorieId: donnees.categorieId,
           creeLe: Timestamp.now(),
         },
         ...favoris.value.filter((favori) => favori.id !== id),

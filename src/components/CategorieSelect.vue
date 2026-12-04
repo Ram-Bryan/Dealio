@@ -1,67 +1,81 @@
 <template>
   <div class="categorie-field">
     <label>Catégorie</label>
-    <div class="categorie-select-wrap" :class="{ 'has-error': Boolean(props.error) }">
-      <ion-select
-        :value="props.modelValue"
-        placeholder="Choisir une catégorie"
-        interface="action-sheet"
-        :disabled="chargement || Boolean(erreurCharge)"
-        ok-text="Choisir"
-        class="categorie-select"
-        @ion-change="selectionnerCategorie($event.detail.value)"
+    <div v-if="chargement" class="categorie-state">Chargement des catégories…</div>
+    <div v-else class="categorie-chips" role="group" aria-label="Choisir une catégorie">
+      <button
+        v-if="allowClear"
+        type="button"
+        class="chip"
+        :class="{ 'chip--active': !props.modelValue }"
+        @click="selectionnerCategorie(null)"
       >
-        <ion-select-option v-for="categorie in categories" :key="categorie.id" :value="categorie.id">
-          {{ categorie.libelle }}
-        </ion-select-option>
-      </ion-select>
-      <ion-icon :icon="chevronDownOutline" class="categorie-chevron" />
+        Toutes
+      </button>
+      <button
+        v-for="categorie in categories"
+        :key="categorie.id"
+        type="button"
+        class="chip"
+        :class="{ 'chip--active': props.modelValue === categorie.id }"
+        :aria-pressed="props.modelValue === categorie.id"
+        @click="selectionnerCategorie(categorie.id)"
+      >
+        {{ categorie.libelle }}
+      </button>
     </div>
-    <p v-if="chargement" class="categorie-state">Chargement des catégories…</p>
-    <p v-if="props.error" class="categorie-error">{{ props.error }}</p>
-    <p v-if="erreurCharge" class="categorie-error">{{ erreurCharge }}</p>
+    <p v-if="props.error" class="field-error">{{ props.error }}</p>
+    <p v-if="erreur" class="field-error">{{ erreur }}</p>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { IonSelect, IonSelectOption, IonIcon } from '@ionic/vue'
-import { chevronDownOutline } from 'ionicons/icons'
-import { listerCategories } from '@/services/categories'
-import type { AvecId } from '@/types/common'
-import type { Categorie } from '@/types/categorie'
-import { messageErreurClient } from '@/utils/errors'
+import { useCategories } from '@/composables/useCategories'
 
-const props = withDefaults(defineProps<{ modelValue: string | null; error?: string }>(), { error: '' })
-
-const emit = defineEmits<{ 'update:modelValue': [value: string | null]; blur: [] }>()
-const categories = ref<AvecId<Categorie>[]>([])
-const chargement = ref(true)
-const erreurCharge = ref('')
-
-onMounted(async () => {
-  try { categories.value = await listerCategories() }
-  catch (error) { erreurCharge.value = messageErreurClient(error, 'Impossible de charger les catégories') }
-  finally { chargement.value = false }
+const props = withDefaults(defineProps<{ modelValue: string | null; error?: string; allowClear?: boolean }>(), {
+  error: '',
+  allowClear: false,
 })
 
-function selectionnerCategorie(valeur: unknown): void {
-  const categorie = typeof valeur === 'string' ? valeur : ''
-  emit('update:modelValue', categorie || null)
+const emit = defineEmits<{ 'update:modelValue': [value: string | null]; blur: [] }>()
+const { categories, chargement, erreur, charger } = useCategories()
+
+void charger()
+
+function selectionnerCategorie(valeur: string | null): void {
+  emit('update:modelValue', valeur)
   emit('blur')
 }
 </script>
 
 <style scoped>
-.categorie-field { display:grid; gap:7px; margin-bottom:16px; }
-.categorie-field label { font-size:13px; font-weight:600; color:#4b5563; }
-.categorie-select-wrap { position:relative; height:48px; border:1.5px solid var(--app-field-border); border-radius:var(--app-radius); background:var(--app-field-background); display:flex; align-items:center; box-sizing:border-box; }
-@media (hover:hover) { .categorie-select-wrap:hover { background:var(--app-field-background-hover); border-color:var(--app-field-border-hover); } }
-.categorie-select-wrap:focus-within { background:var(--app-field-background-hover); border-color:var(--ion-color-primary); box-shadow:var(--app-field-focus-shadow); }
-.categorie-select { width:100%; height:100%; --border-width:0; --highlight-height:0; --padding-start:14px; --padding-end:38px; --placeholder-color:#9ca3af; --placeholder-opacity:.72; }
-.categorie-select::part(icon) { display:none; }
-.categorie-chevron { position:absolute; right:12px; top:50%; transform:translateY(-50%); font-size:16px; color:#9ca3af; pointer-events:none; }
-.categorie-state { margin:0; font-size:12px; color:#9ca3af; }
-.categorie-error { margin:0; font-size:12px; color:var(--ion-color-danger); }
-.categorie-select-wrap.has-error { border-color: var(--ion-color-danger); }
+.categorie-field { display: grid; gap: 0; }
+
+.categorie-field > label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--app-text);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.categorie-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.categorie-chips .chip {
+  min-height: 36px;
+  padding: 0 15px;
+  font-size: 13px;
+}
+
+.categorie-state {
+  margin: 0;
+  color: var(--app-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
 </style>

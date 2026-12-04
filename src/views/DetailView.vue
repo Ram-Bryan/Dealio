@@ -1,251 +1,300 @@
 <template>
   <ion-page>
-    <ion-header v-if="!photoZoom" class="detail-header">
-      <ion-toolbar>
-        <ion-buttons slot="start">
-          <ion-back-button default-href="/accueil" text="" />
-        </ion-buttons>
-        <ion-buttons v-if="data && !proprietaire" slot="end">
-          <ion-button class="icon-btn" @click="modal = true" aria-label="Signaler">
-            <ion-icon :icon="flagOutline" />
-          </ion-button>
-        </ion-buttons>
-      </ion-toolbar>
-    </ion-header>
-
-    <ion-content class="detail-content">
+    <ion-content class="detail-content" :fullscreen="true">
+      <!-- Chargement -->
       <div v-if="chargement" class="detail-skeleton" aria-label="Chargement de l’annonce" aria-busy="true">
-        <div class="detail-skeleton-hero">
+        <div class="skeleton-hero">
+          <button type="button" class="icon-button icon-button--glass skeleton-back" aria-label="Retour" @click="retour">
+            <ion-icon :icon="arrowBackOutline" />
+          </button>
           <ion-skeleton-text animated />
-          <ion-skeleton-text class="detail-skeleton-badge" animated />
         </div>
-
-        <main class="content detail-skeleton-content">
-          <div class="detail-skeleton-heading">
-            <ion-skeleton-text class="detail-skeleton-title" animated />
-            <ion-skeleton-text class="detail-skeleton-title-short" animated />
-            <ion-skeleton-text class="detail-skeleton-price" animated />
+        <main class="detail-main">
+          <ion-skeleton-text class="sk sk--short" animated />
+          <ion-skeleton-text class="sk sk--title" animated />
+          <ion-skeleton-text class="sk sk--price" animated />
+          <div class="skeleton-grid">
+            <ion-skeleton-text v-for="item in 4" :key="item" animated />
           </div>
-          <div class="detail-skeleton-location">
-            <ion-skeleton-text class="detail-skeleton-location-icon" animated />
-            <ion-skeleton-text class="detail-skeleton-location-text" animated />
-          </div>
-          <section class="detail-skeleton-section">
-            <ion-skeleton-text class="detail-skeleton-heading-line" animated />
-            <ion-skeleton-text animated />
-            <ion-skeleton-text animated />
-            <ion-skeleton-text class="detail-skeleton-description-short" animated />
-          </section>
-          <section class="detail-skeleton-section">
-            <ion-skeleton-text class="detail-skeleton-heading-line" animated />
-            <div class="detail-skeleton-thumbnails">
-              <ion-skeleton-text v-for="item in 3" :key="item" animated />
-            </div>
-          </section>
+          <ion-skeleton-text class="sk sk--block" animated />
         </main>
       </div>
 
+      <!-- Erreur -->
       <div v-else-if="erreur" class="detail-error">
+        <button type="button" class="icon-button detail-error-back" aria-label="Retour" @click="retour">
+          <ion-icon :icon="arrowBackOutline" />
+        </button>
         <ErrorMessage :message="erreur" retry-label="Réessayer" @retry="charger" />
       </div>
 
       <template v-else-if="data">
-      <section class="gallery" aria-label="Galerie photos de l’annonce">
-        <div class="hero">
-          <button
+        <!-- Galerie -->
+        <section class="hero" aria-label="Photos de l'annonce">
+          <img
             class="hero-image"
-            type="button"
-            :disabled="!photoHero"
-            :aria-label="photoHero ? 'Agrandir la photo principale' : 'Aucune photo disponible'"
-            @click="photoHero && ouvrirZoom(photoHero)"
+            :src="photoHero?.donnees || placeholder"
+            :alt="`Photo de l'annonce ${data.annonce.titre}`"
           >
-            <div
-              class="hero-track"
-              :style="{ transform: `translateX(-${photoIndex * 100}%)` }"
-              aria-hidden="true"
-            >
-              <img
+          <div class="hero-shade" aria-hidden="true" />
+
+          <div class="hero-top">
+            <button type="button" class="icon-button icon-button--glass" aria-label="Retour" @click="retour">
+              <ion-icon :icon="arrowBackOutline" />
+            </button>
+            <div class="hero-actions">
+              <button type="button" class="icon-button icon-button--glass" aria-label="Partager l'annonce" @click="partager">
+                <ion-icon :icon="shareSocialOutline" />
+              </button>
+              <BoutonFavori
+                :annonce-id="data.annonce.id"
+                :titre="data.annonce.titre"
+                :prix="data.annonce.prix"
+                :periodicite="data.annonce.periodicite"
+                :ville-nom="data.annonce.localisation.villeNom"
+                :miniature="data.annonce.miniature"
+                :type-transaction="data.annonce.typeTransaction"
+                :categorie-id="data.annonce.categorieId"
+              />
+            </div>
+          </div>
+
+          <span
+            class="hero-badge"
+            :class="data.annonce.statut === 'conclu' ? 'badge-conclu' : (data.annonce.typeTransaction === 'vente' ? 'badge-sale' : 'badge-rent')"
+          >
+            {{ badgeStatut }}
+          </span>
+
+          <div v-if="photosTriees.length > 1" class="hero-pagination">
+            <span class="dots" aria-hidden="true">
+              <span
                 v-for="(photo, index) in photosTriees"
                 :key="photo.ordre ?? index"
-                :src="photo.donnees"
-                :alt="`Photo ${index + 1} de l’annonce ${data.annonce.titre}`"
-              >
-              <img v-if="!photosTriees.length" :src="placeholder" alt="">
-            </div>
-            <span class="hero-overlay">
-              <span class="badge app-badge app-badge--category">{{ data.annonce.statut === 'conclu' ? (data.annonce.typeTransaction === 'vente' ? 'Vendue' : 'Louée') : TYPES_TRANSACTION[data.annonce.typeTransaction].libelle }}</span>
+                class="dot"
+                :class="{ 'dot--active': index === photoIndex }"
+              />
             </span>
-          </button>
+            <span class="counter">{{ photoIndex + 1 }}/{{ photosTriees.length }}</span>
+          </div>
+        </section>
 
+        <!-- Miniatures -->
+        <div v-if="photosTriees.length > 1" class="gallery-strip" aria-label="Choisir une photo">
+          <button
+            v-for="(photo, index) in photosTriees"
+            :key="photo.ordre ?? index"
+            type="button"
+            class="thumbnail"
+            :class="{ 'thumbnail--active': index === photoIndex }"
+            :aria-label="`Afficher la photo ${index + 1}`"
+            :aria-pressed="index === photoIndex"
+            @click="selectionnerPhoto(photo, index)"
+          >
+            <img :src="photo.donnees" alt="" loading="lazy">
+          </button>
         </div>
 
-        <div v-if="photosTriees.length > 1" class="gallery-strip">
-          <button
-            class="thumbnail-arrow"
-            type="button"
-            aria-label="Défiler vers les photos précédentes"
-            @click="naviguerPhotos(-1)"
-          >
-            <ion-icon :icon="chevronBackOutline" aria-hidden="true" />
-          </button>
-
-          <div ref="galleryThumbnails" class="gallery-thumbnails" aria-label="Choisir une photo">
-            <button
-              v-for="(photo, index) in photosTriees"
-              :key="photo.ordre"
-              class="thumbnail"
-              :class="{ 'thumbnail--active': index === photoIndex }"
-              type="button"
-              :aria-label="index === photoIndex ? `Agrandir la photo ${index + 1}` : `Afficher la photo ${index + 1}`"
-              :aria-pressed="index === photoIndex"
-              @click="selectionnerPhoto(photo, index)"
-            >
-              <img :src="photo.donnees" :alt="''" loading="lazy">
-            </button>
+        <main class="detail-main">
+          <div class="badge-row">
+            <span class="pill" :class="data.annonce.typeTransaction === 'vente' ? 'pill--amber' : 'pill--primary'">
+              {{ TYPES_TRANSACTION[data.annonce.typeTransaction].libelle }}
+            </span>
+            <span v-if="categorie" class="pill">{{ categorie }}</span>
           </div>
 
-          <button
-            class="thumbnail-arrow"
-            type="button"
-            aria-label="Défiler vers les photos suivantes"
-            @click="naviguerPhotos(1)"
-          >
-            <ion-icon :icon="chevronForwardOutline" aria-hidden="true" />
-          </button>
-        </div>
-      </section>
+          <h1 class="detail-title">{{ data.annonce.titre }}</h1>
 
-      <main class="content">
-        <!-- Titre + Prix -->
-        <header class="title-block">
-          <div class="title-row">
-            <h1>{{ data.annonce.titre }}</h1>
-            <BoutonFavori
-              :annonce-id="data.annonce.id"
-              :titre="data.annonce.titre"
-              :prix="data.annonce.prix"
-              :periodicite="data.annonce.periodicite"
-              :ville-nom="data.annonce.localisation.villeNom"
-              :miniature="data.annonce.miniature"
-            />
-          </div>
-          <div class="price">
-            <span class="price-value">{{ formaterPrix(data.annonce.prix) }}</span>
-            <span v-if="data.annonce.periodicite" class="price-period">/{{ data.annonce.periodicite }}</span>
-          </div>
-        </header>
+          <p class="detail-price">
+            {{ formaterPrix(data.annonce.prix) }}<small v-if="data.annonce.periodicite">/{{ data.annonce.periodicite }}</small>
+          </p>
 
-        <!-- Ville uniquement (nom déplacé dans Contact) -->
-        <section class="quick-info">
-          <div class="info-row">
-            <ion-icon :icon="locationOutline" class="info-icon" />
+          <p class="detail-location">
+            <ion-icon :icon="locationOutline" aria-hidden="true" />
             <span>{{ data.annonce.localisation.villeNom }}</span>
-          </div>
-        </section>
+          </p>
 
-        <!-- Description -->
-        <section class="section">
-          <h2>Description</h2>
-          <p class="description">{{ data.annonce.description }}</p>
-        </section>
+          <!-- Bento caractéristiques -->
+          <section class="spec-grid" aria-label="Caractéristiques de l'annonce">
+            <div class="spec-card">
+              <div class="spec-icon"><ion-icon :icon="pricetagsOutline" /></div>
+              <div class="spec-copy">
+                <span>Catégorie</span>
+                <strong>{{ categorie || 'Annonce' }}</strong>
+              </div>
+            </div>
+            <div class="spec-card">
+              <div class="spec-icon"><ion-icon :icon="swapHorizontalOutline" /></div>
+              <div class="spec-copy">
+                <span>Transaction</span>
+                <strong>{{ TYPES_TRANSACTION[data.annonce.typeTransaction].libelle }}</strong>
+              </div>
+            </div>
+            <div class="spec-card">
+              <div class="spec-icon"><ion-icon :icon="locationOutline" /></div>
+              <div class="spec-copy">
+                <span>Localisation</span>
+                <strong>{{ data.annonce.localisation.villeNom }}</strong>
+              </div>
+            </div>
+            <div class="spec-card">
+              <div class="spec-icon"><ion-icon :icon="calendarOutline" /></div>
+              <div class="spec-copy">
+                <span>Publication</span>
+                <strong>{{ datePublication }}</strong>
+              </div>
+            </div>
+          </section>
 
-        <section v-if="!proprietaire" class="contact-card">
-          <h2 class="contact-title">Contact</h2>
-          <div class="contact-owner">
-            <div class="contact-avatar">
-              <img
-                v-if="profile?.urlPhoto && !photoContactErreur"
-                :src="profile.urlPhoto"
-                alt=""
-                @error="photoContactErreur = true"
-              >
-              <span v-else>{{ initialeProprietaire }}</span>
-            </div>
-            <div class="contact-owner-copy">
-              <strong>{{ profile?.nom || data.annonce.proprietaireNom }}</strong>
-            </div>
-          </div>
+          <section class="content-card description-card">
+            <h2>Description</h2>
+            <p>{{ data.annonce.description }}</p>
+          </section>
 
-          <div class="contact-details">
-            <div class="contact-detail">
-              <ion-icon :icon="callOutline" aria-hidden="true" />
-              <a v-if="telephone" :href="`tel:${telephone}`">{{ formaterTelephone(telephone) }}</a>
-              <span v-else>Numéro non disponible</span>
+          <!-- Propriétaire -->
+          <section v-if="!proprietaire" class="content-card owner-card">
+            <div class="owner-main">
+              <div class="owner-avatar">
+                <img
+                  v-if="profile?.urlPhoto && !photoContactErreur"
+                  :src="profile.urlPhoto"
+                  alt=""
+                  @error="photoContactErreur = true"
+                >
+                <span v-else>{{ initialeProprietaire }}</span>
+              </div>
+              <div class="owner-copy">
+                <strong>{{ profile?.nom || data.annonce.proprietaireNom }}</strong>
+                <span>
+                  Membre Dealio
+                  <ion-icon :icon="checkmarkCircle" class="owner-check" aria-hidden="true" />
+                </span>
+              </div>
+              <span v-if="telephone" class="pill pill--success owner-fast">Répond vite</span>
             </div>
-            <div v-if="email" class="contact-detail">
-              <ion-icon :icon="mailOutline" aria-hidden="true" />
-              <a :href="`mailto:${email}`">{{ email }}</a>
-            </div>
-          </div>
 
-          <ion-button
-            class="contact-button"
-            expand="block"
-            :disabled="!telephone && !email"
-            @click="contactSheetOuvert = true"
+            <div class="owner-contact">
+              <p v-if="telephone">
+                <ion-icon :icon="callOutline" aria-hidden="true" />
+                <a :href="`tel:${telephone}`">{{ formaterTelephone(telephone) }}</a>
+              </p>
+              <p v-if="email">
+                <ion-icon :icon="mailOutline" aria-hidden="true" />
+                <a :href="`mailto:${email}`">{{ email }}</a>
+              </p>
+            </div>
+          </section>
+
+          <button
+            v-if="!proprietaire"
+            type="button"
+            class="report-link"
+            @click="modal = true"
           >
-            <ion-icon :icon="callOutline" slot="start" />
-            Contacter
-          </ion-button>
-
-          <ion-action-sheet
-            :is-open="contactSheetOuvert"
-            header="Choisir un moyen de contact"
-            :buttons="optionsContact"
-            @did-dismiss="contactSheetOuvert = false"
-          />
-        </section>
-      </main>
-
-      <!-- Owner actions -->
-      <div v-if="proprietaire && data.annonce.statut === 'publie'" class="action-bar owner-action-bar">
-        <ion-button expand="block" class="btn-conclude" @click="conclureAnnonce">
-          {{ data.annonce.typeTransaction === 'vente' ? 'Vendue' : 'Louée' }}
-        </ion-button>
-      </div>
-
-      <div v-else-if="proprietaire && data.annonce.statut === 'conclu'" class="action-bar owner-action-bar">
-        <ion-button expand="block" fill="outline" @click="republierAnnonce">
-          Republier
-        </ion-button>
-      </div>
-
-      <ModalSignalement
-        v-if="modal"
-        :annonce-id="data.annonce.id"
-        :annonce-titre="data.annonce.titre"
-        @close="modal = false"
-      />
-
-      <!-- Lightbox -->
-      <Transition name="lightbox">
-        <div v-if="photoZoom" class="lightbox" @click="fermerZoom">
-          <button type="button" class="lightbox-close" aria-label="Fermer" @click.stop="fermerZoom">
-            <ion-icon :icon="closeOutline" />
+            <ion-icon :icon="flagOutline" aria-hidden="true" />
+            Signaler cette annonce
           </button>
-          <img :src="photoZoom.donnees" alt="Photo agrandie" @click.stop>
-        </div>
-      </Transition>
+
+          <div v-else class="owner-note">
+            <ion-icon :icon="informationCircleOutline" aria-hidden="true" />
+            <span>Vous êtes le propriétaire de cette annonce.</span>
+          </div>
+        </main>
+
+        <!-- Lightbox -->
+        <Transition name="lightbox">
+          <div v-if="photoZoom" class="lightbox" @click="fermerZoom">
+            <button type="button" class="lightbox-close" aria-label="Fermer" @click.stop="fermerZoom">
+              <ion-icon :icon="closeOutline" />
+            </button>
+            <img :src="photoZoom.donnees" alt="Photo agrandie" @click.stop>
+          </div>
+        </Transition>
       </template>
     </ion-content>
+
+    <!-- Barre d'action fixe -->
+    <footer v-if="data && !photoZoom" class="detail-dock">
+      <template v-if="!proprietaire">
+        <template v-if="telephone">
+          <button type="button" class="app-btn dock-btn dock-btn--whatsapp" @click="contacterWhatsApp">
+            <ion-icon :icon="logoWhatsapp" aria-hidden="true" />
+            WhatsApp
+          </button>
+          <button type="button" class="app-btn dock-btn dock-btn--call" @click="appeler">
+            <ion-icon :icon="callOutline" aria-hidden="true" />
+            Appeler
+          </button>
+        </template>
+        <a
+          v-else-if="email"
+          :href="`mailto:${email}`"
+          class="app-btn app-btn--primary dock-btn dock-btn--wide"
+        >
+          <ion-icon :icon="mailOutline" aria-hidden="true" />
+          Envoyer un email
+        </a>
+        <button v-else type="button" class="app-btn dock-btn dock-btn--wide" disabled>
+          Contact indisponible
+        </button>
+      </template>
+
+      <template v-else>
+        <RouterLink
+          :to="`/annonces/${data.annonce.id}/modifier`"
+          class="app-btn app-btn--ghost dock-btn"
+        >
+          <ion-icon :icon="createOutline" aria-hidden="true" />
+          Modifier
+        </RouterLink>
+        <button
+          v-if="data.annonce.statut === 'publie'"
+          type="button"
+          class="app-btn app-btn--primary dock-btn"
+          @click="conclureAnnonce"
+        >
+          <ion-icon :icon="checkmarkDoneOutline" aria-hidden="true" />
+          {{ data.annonce.typeTransaction === 'vente' ? 'Vendue' : 'Louée' }}
+        </button>
+        <button
+          v-else
+          type="button"
+          class="app-btn app-btn--primary dock-btn"
+          @click="republierAnnonce"
+        >
+          <ion-icon :icon="refreshOutline" aria-hidden="true" />
+          Republier
+        </button>
+      </template>
+    </footer>
+
+    <ModalSignalement
+      v-if="modal && data"
+      :annonce-id="data.annonce.id"
+      :annonce-titre="data.annonce.titre"
+      :annonce-miniature="data.annonce.miniature"
+      @close="modal = false"
+    />
   </ion-page>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, onMounted, ref } from 'vue'
+import { useRoute, useRouter, RouterLink } from 'vue-router'
 import {
-  IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton,
-  IonContent, IonButton, IonIcon, IonSkeletonText, IonActionSheet, toastController,
+  IonPage, IonContent, IonIcon, IonSkeletonText, toastController,
 } from '@ionic/vue'
 import {
-  chevronBackOutline, chevronForwardOutline, flagOutline, locationOutline,
-  callOutline, mailOutline, logoWhatsapp, closeOutline,
+  arrowBackOutline, calendarOutline, callOutline, checkmarkCircle, checkmarkDoneOutline,
+  closeOutline, createOutline, flagOutline, informationCircleOutline, locationOutline,
+  logoWhatsapp, mailOutline, pricetagsOutline, refreshOutline, shareSocialOutline,
+  swapHorizontalOutline,
 } from 'ionicons/icons'
-import { lireAnnonce, formaterPrix, changerStatut } from '@/services/annonces'
+import { lireAnnonce, formaterPrix, formaterDateRelative, changerStatut } from '@/services/annonces'
 import { lireProfil } from '@/services/utilisateurs'
 import { TYPES_TRANSACTION } from '@/constants/typesTransaction'
 import { useAuthStore } from '@/stores/auth'
+import { useCategories } from '@/composables/useCategories'
 import { normaliserTelephone } from '@/utils/telephone'
 import ModalSignalement from '@/components/ModalSignalement.vue'
 import ErrorMessage from '@/components/ErrorMessage.vue'
@@ -257,7 +306,10 @@ import type { AvecId } from '@/types/common'
 import { messageErreurClient } from '@/utils/errors'
 
 const route = useRoute()
+const router = useRouter()
 const auth = useAuthStore()
+const { nomCategorie, charger: chargerCategories } = useCategories()
+
 const data = ref<{ annonce: AvecId<Annonce>; photos: PhotoAnnonce[] } | null>(null)
 const chargement = ref(true)
 const erreur = ref('')
@@ -267,13 +319,11 @@ const modal = ref(false)
 const photoZoom = ref<PhotoAnnonce | null>(null)
 const photoIndex = ref(0)
 const photoContactErreur = ref(false)
-const galleryThumbnails = ref<HTMLDivElement | null>(null)
-const proprietaire = computed(() => auth.utilisateur?.uid === data.value?.annonce.proprietaireId)
 
-const photosTriees = computed(() =>
-  [...photos.value].sort((a, b) => (a.ordre ?? 0) - (b.ordre ?? 0)),
-)
+const proprietaire = computed(() => auth.utilisateur?.uid === data.value?.annonce.proprietaireId)
+const photosTriees = computed(() => [...photos.value].sort((a, b) => (a.ordre ?? 0) - (b.ordre ?? 0)))
 const photoHero = computed(() => photosTriees.value[photoIndex.value] ?? null)
+const categorie = computed(() => nomCategorie(data.value?.annonce.categorieId))
 
 const telephone = computed(() => {
   const brut = profile.value?.telephone || ''
@@ -283,15 +333,15 @@ const email = computed(() => profile.value?.email || '')
 const initialeProprietaire = computed(() =>
   (profile.value?.nom || data.value?.annonce.proprietaireNom || 'V').charAt(0).toUpperCase(),
 )
-const contactSheetOuvert = ref(false)
-const optionsContact = computed(() => [
-  ...(telephone.value ? [
-    { text: 'Appeler', icon: callOutline, handler: appeler },
-    { text: 'WhatsApp', icon: logoWhatsapp, handler: contacterWhatsApp },
-  ] : []),
-  ...(email.value ? [{ text: 'Envoyer un email', icon: mailOutline, handler: envoyerEmail }] : []),
-  { text: 'Annuler', role: 'cancel' },
-])
+
+const badgeStatut = computed(() => {
+  const annonce = data.value?.annonce
+  if (!annonce) return ''
+  if (annonce.statut === 'conclu') return annonce.typeTransaction === 'vente' ? 'Vendue' : 'Louée'
+  return TYPES_TRANSACTION[annonce.typeTransaction].libelle
+})
+
+const datePublication = computed(() => formaterDateRelative(data.value?.annonce.publieLe) || 'Récemment')
 
 async function charger() {
   chargement.value = true
@@ -309,7 +359,14 @@ async function charger() {
   }
 }
 
-onMounted(charger)
+onMounted(async () => {
+  await Promise.all([charger(), chargerCategories()])
+})
+
+function retour(): void {
+  if (window.history.length > 1) router.back()
+  else void router.replace('/accueil')
+}
 
 function formaterTelephone(tel: string): string {
   const nettoye = tel.replace(/\s+/g, '')
@@ -323,7 +380,7 @@ function contacterWhatsApp() {
   if (!annonce) return
   const tel = normaliserTelephone(profile.value?.telephone || '')
   if (!tel) {
-    alert("Le numéro de téléphone du vendeur n'est pas disponible.")
+    void afficherToast("Le numéro de téléphone du vendeur n'est pas disponible.", 'error-toast')
     return
   }
   const message = encodeURIComponent(`Bonjour, je suis intéressé par « ${annonce.titre} »`)
@@ -334,12 +391,30 @@ function appeler() {
   if (telephone.value) window.location.href = `tel:${telephone.value}`
 }
 
-function envoyerEmail() {
-  if (email.value) window.location.href = `mailto:${email.value}`
+async function partager() {
+  if (!data.value) return
+  const url = window.location.href
+  const payload = {
+    title: data.value.annonce.titre,
+    text: `Découvrez cette annonce sur Dealio : ${data.value.annonce.titre}`,
+    url,
+  }
+
+  try {
+    if (navigator.share) {
+      await navigator.share(payload)
+      return
+    }
+    await navigator.clipboard.writeText(url)
+    await afficherToast('Lien de l’annonce copié', 'success-toast')
+  } catch {
+    // Partage annulé par l'utilisateur : rien à signaler.
+  }
 }
 
 function ouvrirZoom(photo: PhotoAnnonce) { photoZoom.value = photo }
 function fermerZoom() { photoZoom.value = null }
+
 function selectionnerPhoto(photo: PhotoAnnonce, index: number) {
   if (index === photoIndex.value) {
     ouvrirZoom(photo)
@@ -348,15 +423,9 @@ function selectionnerPhoto(photo: PhotoAnnonce, index: number) {
   photoIndex.value = index
 }
 
-function naviguerPhotos(direction: -1 | 1) {
-  const total = photosTriees.value.length
-  if (total < 2) return
-  photoIndex.value = (photoIndex.value + direction + total) % total
-  void nextTick(() => {
-    galleryThumbnails.value
-      ?.querySelector<HTMLButtonElement>('.thumbnail--active')
-      ?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' })
-  })
+async function afficherToast(message: string, cssClass: string) {
+  const toast = await toastController.create({ message, duration: 2200, position: 'top', cssClass })
+  await toast.present()
 }
 
 async function conclureAnnonce() {
@@ -364,16 +433,12 @@ async function conclureAnnonce() {
   try {
     await changerStatut(data.value.annonce.id, data.value.annonce.statut, 'conclu')
     data.value.annonce.statut = 'conclu'
-    const toast = await toastController.create({
-      message: data.value.annonce.typeTransaction === 'vente' ? 'Annonce vendue' : 'Annonce louée',
-      duration: 2200,
-      position: 'top',
-      cssClass: 'success-toast',
-    })
-    await toast.present()
+    await afficherToast(
+      data.value.annonce.typeTransaction === 'vente' ? 'Annonce vendue' : 'Annonce louée',
+      'success-toast',
+    )
   } catch (e) {
-    const toast = await toastController.create({ message: e instanceof Error ? e.message : 'Impossible de changer le statut', duration: 2200, position: 'top', cssClass: 'error-toast' })
-    await toast.present()
+    await afficherToast(e instanceof Error ? e.message : 'Impossible de changer le statut', 'error-toast')
   }
 }
 
@@ -382,381 +447,587 @@ async function republierAnnonce() {
   try {
     await changerStatut(data.value.annonce.id, data.value.annonce.statut, 'publie')
     data.value.annonce.statut = 'publie'
-    const toast = await toastController.create({ message: 'Annonce republiée', duration: 2200, position: 'top', cssClass: 'success-toast' })
-    await toast.present()
+    await afficherToast('Annonce republiée', 'success-toast')
   } catch (e) {
-    const toast = await toastController.create({ message: e instanceof Error ? e.message : 'Impossible de republier', duration: 2200, position: 'top', cssClass: 'error-toast' })
-    await toast.present()
+    await afficherToast(e instanceof Error ? e.message : 'Impossible de republier', 'error-toast')
   }
 }
 </script>
 
 <style scoped>
-/* ---------- Header transparent ---------- */
-.detail-header ion-toolbar {
-  --background: transparent;
-  --border-width: 0;
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 20;
-  --color: #fff;
-}
-.detail-header ion-back-button {
-  --color: #fff;
-  --icon-font-size: 22px;
-  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.3));
-}
-.icon-btn {
-  --color: #fff;
-  --background: rgba(0, 0, 0, 0.32);
-  --background-activated: rgba(0, 0, 0, 0.5);
-  --border-radius: 50%;
-  width: 38px;
-  height: 38px;
-  margin-left: 8px;
-  backdrop-filter: blur(8px);
-}
-.icon-btn ion-icon { font-size: 19px; }
-
-/* ---------- Contenu ---------- */
 .detail-content {
-  --background: #fff;
+  --background: var(--app-bg);
   --padding-bottom: 0;
 }
 
-.detail-skeleton-hero {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  background: var(--app-field-background);
-}
-.detail-skeleton-hero > ion-skeleton-text {
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  border-radius: 0;
-}
-.detail-skeleton-badge {
-  position: absolute;
-  bottom: 16px;
-  left: 16px;
-  width: 96px;
-  height: 28px;
-  border-radius: 999px !important;
-}
-.detail-skeleton-content { padding-top: 24px; }
-.detail-skeleton-heading { display: grid; gap: 9px; margin-bottom: 20px; }
-.detail-skeleton-title { width: 86%; height: 23px; margin: 0; }
-.detail-skeleton-title-short { width: 58%; height: 23px; margin: 0; }
-.detail-skeleton-price { width: 118px; height: 30px; margin: 5px 0 0; }
-.detail-skeleton-location {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 16px 0;
-  margin-bottom: 24px;
-  border-top: 1px solid var(--app-border);
-  border-bottom: 1px solid var(--app-border);
-}
-.detail-skeleton-location-icon { width: 20px; height: 20px; margin: 0; }
-.detail-skeleton-location-text { width: min(52%, 190px); height: 16px; margin: 0; }
-.detail-skeleton-section { display: grid; gap: 10px; margin-bottom: 24px; }
-.detail-skeleton-heading-line { width: 92px; height: 13px; margin: 0 0 2px; }
-.detail-skeleton-section > ion-skeleton-text { height: 15px; margin: 0; }
-.detail-skeleton-section > .detail-skeleton-description-short { width: 72%; }
-.detail-skeleton-thumbnails { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.detail-skeleton-thumbnails ion-skeleton-text { aspect-ratio: 1; height: auto; margin: 0; border-radius: 10px; }
-.detail-error { width: min(640px, 100%); margin: 32px auto; padding: 0 20px; }
-
-/* ---------- Hero ---------- */
+/* ------------------------------------------------------------------ */
+/* Hero                                                                */
+/* ------------------------------------------------------------------ */
 .hero {
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  background: #f2f3f6;
+  background: var(--app-field-background);
 }
+
 .hero-image {
-  position: absolute;
-  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
+  object-fit: cover;
   cursor: zoom-in;
 }
-.hero-image:disabled { cursor: default; }
-.hero-track {
-  display: flex;
-  width: 100%;
-  height: 100%;
-  transition: transform 360ms cubic-bezier(.22, .61, .36, 1);
+
+.hero-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.36) 0%, rgba(0, 0, 0, 0) 28%, rgba(0, 0, 0, 0) 65%, rgba(0, 0, 0, 0.32) 100%);
+  pointer-events: none;
 }
-.hero-track img {
+
+.hero-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(12px + env(safe-area-inset-top)) 14px 0;
+  z-index: 3;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.hero-badge {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 3;
+  padding: 6px 12px;
+  border-radius: var(--app-radius-pill);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.hero-pagination {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  transition: width 180ms ease, background 180ms ease;
+}
+
+.dot--active {
+  width: 16px;
+  border-radius: 999px;
+  background: #ffffff;
+}
+
+.counter {
+  padding: 4px 9px;
+  border-radius: var(--app-radius-pill);
+  background: rgba(15, 23, 42, 0.62);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  backdrop-filter: blur(6px);
+}
+
+/* Miniatures */
+.gallery-strip {
+  display: flex;
+  gap: 9px;
+  overflow-x: auto;
+  padding: 12px 16px 2px;
+  scrollbar-width: none;
+  background: var(--app-bg);
+}
+
+.gallery-strip::-webkit-scrollbar { display: none; }
+
+.thumbnail {
+  flex: 0 0 68px;
+  width: 68px;
+  height: 58px;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: var(--app-radius-md);
+  background: var(--app-field-background);
+  cursor: pointer;
+  opacity: 0.7;
+  transition: border-color 160ms ease, opacity 160ms ease, transform 160ms ease;
+}
+
+.thumbnail img {
   display: block;
-  flex: 0 0 100%;
-  min-width: 100%;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.hero-overlay {
-  position: absolute;
-  inset: 0;
-  display: block;
-  background: linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 70%, rgba(0,0,0,.15) 100%);
-  pointer-events: none;
+
+.thumbnail--active {
+  border-color: var(--app-primary);
+  opacity: 1;
+  transform: translateY(-1px);
 }
-.badge {
-  position: absolute;
-  bottom: 16px;
-  left: 16px;
-  padding: 6px 12px;
-  letter-spacing: .3px;
-  text-transform: uppercase;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-}
-.thumbnail-arrow {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border-radius: 50%;
-  border: 1px solid var(--app-border);
-  background: var(--app-surface);
-  color: var(--ion-text-color);
-  cursor: pointer;
-  appearance: none;
-  -webkit-tap-highlight-color: transparent;
-  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
-}
-.thumbnail-arrow ion-icon { font-size: 20px; }
-.thumbnail-arrow:hover,
-.thumbnail-arrow:active { background: var(--app-field-background-hover); }
-.thumbnail-arrow:active { transform: scale(.94); }
-.thumbnail-arrow:focus:not(:focus-visible) { outline: none; box-shadow: none; }
-.thumbnail-arrow:focus-visible,
-.thumbnail:focus-visible,
-.hero-image:focus-visible { outline: 3px solid var(--ion-color-primary-tint); outline-offset: 3px; }
-.gallery-strip {
-  display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) 36px;
-  align-items: center;
-  gap: 8px;
+
+/* ------------------------------------------------------------------ */
+/* Contenu                                                             */
+/* ------------------------------------------------------------------ */
+.detail-main {
   width: min(640px, 100%);
   margin: 0 auto;
-  padding: 14px 20px 0;
+  padding: 16px 16px 28px;
 }
-.gallery-thumbnails {
+
+.badge-row {
   display: flex;
-  justify-content: safe center;
-  gap: 10px;
-  min-width: 0;
-  overflow-x: auto;
-  padding: 3px 4px 6px;
-  scrollbar-width: none;
-  scroll-behavior: smooth;
-  scroll-snap-type: x mandatory;
-}
-.gallery-thumbnails::-webkit-scrollbar { display: none; }
-.thumbnail {
-  position: relative;
-  flex: 0 0 68px;
-  width: 68px;
-  height: 68px;
-  padding: 0;
-  overflow: hidden;
-  border: 2px solid transparent;
-  border-radius: 12px;
-  background: var(--app-field-background);
-  cursor: pointer;
-  opacity: .68;
-  transition: border-color 160ms ease, opacity 160ms ease, transform 160ms ease;
-  scroll-snap-align: center;
-}
-.thumbnail img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.thumbnail--active {
-  border-color: var(--ion-color-primary);
-  opacity: 1;
-  transform: translateY(-2px);
-  box-shadow: 0 3px 10px rgba(var(--ion-color-primary-rgb), .22);
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .gallery-thumbnails { scroll-behavior: auto; }
-  .hero-track,
-  .thumbnail,
-  .thumbnail-arrow { transition-duration: 0.01ms; }
+.pill--amber {
+  background: var(--app-amber-soft);
+  color: var(--app-amber);
 }
 
-/* ---------- Body ---------- */
-.content {
-  padding: 24px 20px 16px;
-  max-width: 640px;
-  margin: 0 auto;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, sans-serif;
-}
-.title-block { margin-bottom: 20px; }
-.title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.title-block h1 {
-  margin: 0 0 12px;
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.4px;
+.detail-title {
+  margin: 0 0 8px;
+  color: var(--app-text);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
   line-height: 1.25;
-  color: #111827;
 }
-.price { display: flex; align-items: baseline; gap: 6px; }
-.price-value { font-size: 28px; font-weight: 800; letter-spacing: -0.6px; color: #111827; }
-.price-period { font-size: 15px; font-weight: 600; color: #6b7280; }
 
-/* Ville (en haut) */
-.quick-info {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 16px 0;
-  border-top: 1px solid #f0f1f4;
-  border-bottom: 1px solid #f0f1f4;
-  margin-bottom: 24px;
+.detail-price {
+  margin: 0 0 10px;
+  color: var(--app-primary);
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
 }
-.info-row {
+
+.detail-price small {
+  color: var(--app-text-secondary);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.detail-location {
   display: flex;
   align-items: center;
-  gap: 12px;
-  font-size: 15px;
-  color: #374151;
-  font-weight: 500;
-}
-.info-icon { font-size: 20px; color: #2563eb; flex-shrink: 0; }
-.info-link { color: #2563eb; text-decoration: none; font-weight: 600; }
-
-/* Sections */
-.section { margin-bottom: 24px; }
-.section h2 {
-  margin: 0 0 10px;
+  gap: 6px;
+  margin: 0 0 20px;
+  color: var(--app-text-secondary);
   font-size: 13px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-  color: #6b7280;
+  font-weight: 600;
 }
-.description { margin: 0; font-size: 15px; line-height: 1.65; color: #374151; white-space: pre-line; }
 
-/* ---------- Galerie ---------- */
-.thumbnail-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.thumbnail {
-  position: relative;
-  aspect-ratio: 1;
-  padding: 0;
-  border: 0;
-  border-radius: 10px;
-  overflow: hidden;
-  background: #f2f3f6;
-  cursor: pointer;
+.detail-location ion-icon {
+  color: var(--app-primary);
+  font-size: 17px;
 }
-.thumbnail img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-/* ---------- Contact card ---------- */
-.contact-card {
-  display: grid;
-  gap: 12px;
-  margin: 20px 0 0;
-  padding: 14px;
-  border: 1px solid var(--app-border);
-  border-radius: 18px;
-  background: var(--app-surface);
-  box-shadow: var(--app-shadow);
-}
-.contact-title { margin: 0; color: var(--ion-text-color); font-size: 17px; font-weight: 700; }
-.contact-owner { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.contact-avatar {
-  display: grid;
-  place-items: center;
-  position: relative;
-  box-sizing: border-box;
-  width: 40px;
-  height: 40px;
-  aspect-ratio: 1;
-  flex: 0 0 40px;
-  overflow: hidden;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #2563eb, #60a5fa);
-  color: #fff;
-  font-size: 16px;
-  font-weight: 800;
-}
-.contact-avatar img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; min-width: 100%; min-height: 100%; object-fit: cover; object-position: center; }
-.contact-owner-copy { min-width: 0; }
-.contact-owner-copy strong { color: var(--ion-text-color); font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
-.contact-details { display: grid; gap: 7px; }
-.contact-detail { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--app-text-secondary); font-size: 13px; }
-.contact-detail ion-icon { flex: 0 0 auto; color: var(--ion-color-primary); font-size: 18px; }
-.contact-detail a { min-width: 0; color: var(--ion-text-color); text-decoration: none; overflow-wrap: anywhere; }
-.contact-detail > span { color: var(--app-text-secondary); }
-.contact-button { height: 44px; margin: 8px 0 0; --border-radius: 12px; font-weight: 700; }
-
-/* ---------- Action bar fixe ---------- */
-.action-bar {
-  position: relative;
+/* Bento */
+.spec-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
-  padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
-  background: var(--app-surface);
-  backdrop-filter: blur(16px);
-  border-top: 1px solid var(--app-border);
-  max-width: 640px;
-  margin: 0 auto;
+  margin-bottom: 16px;
 }
-.action-bar ion-button {
-  margin: 0;
-  height: 48px;
-  font-weight: 700;
-  font-size: 15px;
-  --border-radius: 12px;
-}
-.btn-primary { --background: #25d366; --background-activated: #1ebe5b; --color: #fff; }
-.owner-action-bar { grid-template-columns: 1fr; }
-.btn-conclude { --background: #2563eb; --background-activated: #1d4ed8; --color: #fff; }
 
-/* ---------- Lightbox ---------- */
+.spec-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 76px;
+  padding: 12px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-card);
+}
+
+.spec-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border-radius: 12px;
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+  font-size: 20px;
+}
+
+.spec-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.spec-copy span {
+  color: var(--app-text-secondary);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.spec-copy strong {
+  overflow: hidden;
+  color: var(--app-text);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Cartes de contenu */
+.content-card {
+  padding: 18px;
+  margin-bottom: 14px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-lg);
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-card);
+}
+
+.content-card h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.description-card p {
+  margin: 0;
+  color: var(--app-text-secondary);
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+/* Propriétaire */
+.owner-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.owner-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  flex: 0 0 54px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.owner-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.owner-copy {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+
+.owner-copy strong {
+  overflow: hidden;
+  color: var(--app-text);
+  font-size: 16px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.owner-copy span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--app-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.owner-check {
+  color: var(--app-accent);
+  font-size: 14px;
+}
+
+.owner-fast {
+  flex: 0 0 auto;
+  font-size: 10px;
+}
+
+.owner-contact {
+  display: grid;
+  gap: 7px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--app-border);
+}
+
+.owner-contact p {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  margin: 0;
+  color: var(--app-text-secondary);
+  font-size: 12px;
+}
+
+.owner-contact ion-icon {
+  flex: 0 0 auto;
+  color: var(--app-primary);
+  font-size: 17px;
+}
+
+.owner-contact a {
+  overflow: hidden;
+  color: var(--app-text);
+  font-weight: 600;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.report-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 6px;
+  border: 0;
+  border-radius: var(--app-radius-md);
+  background: transparent;
+  color: var(--app-text-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.report-link ion-icon {
+  font-size: 17px;
+}
+
+.owner-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 14px;
+  border-radius: var(--app-radius-md);
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.owner-note ion-icon {
+  flex: 0 0 auto;
+  font-size: 18px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Dock d'action                                                       */
+/* ------------------------------------------------------------------ */
+.detail-dock {
+  display: flex;
+  gap: 10px;
+  padding: 11px 16px calc(11px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--app-border);
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-dock);
+}
+
+.dock-btn {
+  flex: 1;
+  min-height: 52px;
+  font-size: 15px;
+}
+
+.dock-btn--wide {
+  flex: 1 1 100%;
+}
+
+.dock-btn--whatsapp {
+  background: var(--app-whatsapp);
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(37, 211, 102, 0.28);
+}
+
+.dock-btn--call {
+  background: var(--app-primary);
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(30, 58, 138, 0.24);
+}
+
+.ion-palette-dark .dock-btn--call {
+  color: #0b1c30;
+  box-shadow: none;
+}
+
+.dock-btn ion-icon {
+  font-size: 20px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Squelette / erreur                                                  */
+/* ------------------------------------------------------------------ */
+.detail-skeleton {
+  min-height: 100%;
+}
+
+.skeleton-hero {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--app-field-background);
+}
+
+.skeleton-hero ion-skeleton-text {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: 0;
+}
+
+.skeleton-back {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top));
+  left: 14px;
+  z-index: 2;
+}
+
+.sk {
+  height: 15px;
+  margin: 0 0 10px;
+  border-radius: 7px;
+}
+
+.sk--short { width: 40%; height: 12px; }
+.sk--title { width: 82%; height: 25px; }
+.sk--price { width: 56%; height: 30px; margin-bottom: 22px; }
+.sk--block { width: 100%; height: 150px; margin-top: 8px; }
+
+.skeleton-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.skeleton-grid ion-skeleton-text {
+  height: 76px;
+  margin: 0;
+  border-radius: var(--app-radius-md);
+}
+
+.detail-error {
+  position: relative;
+  display: grid;
+  min-height: 100%;
+  place-items: center;
+  padding: 80px 20px 40px;
+}
+
+.detail-error-back {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top));
+  left: 16px;
+}
+
+/* Lightbox */
 .lightbox {
   position: fixed;
   inset: 0;
-  z-index: 1000;
-  background: rgba(0, 0, 0, 0.92);
+  z-index: 3000;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
+  background: rgba(0, 0, 0, 0.94);
 }
-.lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; }
+
+.lightbox img {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 6px;
+  object-fit: contain;
+}
+
 .lightbox-close {
   position: absolute;
   top: calc(16px + env(safe-area-inset-top));
   right: 16px;
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
   display: grid;
   place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  cursor: pointer;
   backdrop-filter: blur(8px);
-  z-index: 1001;
 }
-.lightbox-close ion-icon { font-size: 22px; }
+
+.lightbox-close ion-icon { font-size: 23px; }
 
 .lightbox-enter-active,
-.lightbox-leave-active { transition: opacity .28s ease, transform .28s cubic-bezier(.2,.8,.2,1); }
+.lightbox-leave-active { transition: opacity 0.26s ease; }
 .lightbox-enter-from,
-.lightbox-leave-to { opacity: 0; transform: translateY(30px); }
+.lightbox-leave-to { opacity: 0; }
+
+@media (max-width: 360px) {
+  .detail-title { font-size: 21px; }
+  .detail-price { font-size: 24px; }
+  .spec-copy strong { font-size: 12px; }
+}
 </style>

@@ -3,7 +3,7 @@
     <ion-tabs>
       <ion-router-outlet />
 
-      <ion-tab-bar slot="bottom">
+      <ion-tab-bar v-show="afficherBarre" slot="bottom" class="app-tab-bar">
         <ion-tab-button tab="accueil" href="/accueil">
           <ion-icon :icon="homeOutline" />
           <ion-label>Accueil</ion-label>
@@ -15,9 +15,10 @@
         </ion-tab-button>
 
         <ion-tab-button tab="publier" href="/publier" class="publish-tab" aria-label="Publier une annonce">
-          <span class="publish-circle">
+          <span class="publish-circle" aria-hidden="true">
             <ion-icon :icon="add" />
           </span>
+          <ion-label>Publier</ion-label>
         </ion-tab-button>
 
         <ion-tab-button tab="mes-annonces" href="/mes-annonces">
@@ -26,9 +27,11 @@
         </ion-tab-button>
 
         <ion-tab-button tab="profil" href="/profil">
-          <ion-icon :icon="personOutline" />
+          <span class="tab-icon-wrap">
+            <ion-icon :icon="personOutline" />
+            <span v-if="badgeProfil" class="tab-dot" aria-label="Notifications à voir" />
+          </span>
           <ion-label>Profil</ion-label>
-          <ion-badge v-if="badgeProfil" color="danger" class="dot" aria-label="Profil ou notifications à voir" />
         </ion-tab-button>
       </ion-tab-bar>
     </ion-tabs>
@@ -37,7 +40,6 @@
 
 <script setup lang="ts">
 import {
-  IonBadge,
   IonIcon,
   IonLabel,
   IonPage,
@@ -48,13 +50,18 @@ import {
 } from '@ionic/vue'
 import { add, heartOutline, homeOutline, listOutline, personOutline } from 'ionicons/icons'
 import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useNotificationsStore } from '@/stores/notifications'
 
-// Si le texte est coupé sur ton téléphone, remplace par 'Publiées'
-
+const route = useRoute()
 const auth = useAuthStore()
 const notifications = useNotificationsStore()
+
+const routesAvecBarre = new Set(['/accueil', '/favoris', '/publier', '/mes-annonces', '/profil'])
+const afficherBarre = computed(() =>
+  routesAvecBarre.has(route.path) || /^\/annonces\/[^/]+\/modifier$/.test(route.path),
+)
 
 const badgeProfil = computed(() => {
   const email = auth.utilisateur?.email || auth.profil?.email
@@ -64,19 +71,36 @@ const badgeProfil = computed(() => {
 </script>
 
 <style scoped>
-ion-tab-bar {
-  --background: var(--app-surface);
+.app-tab-bar {
+  --background: var(--ion-tab-bar-background);
   --border: 1px solid var(--app-border);
-  --color: var(--app-text-secondary);
-  --color-selected: var(--ion-color-primary);
-  padding-bottom: env(safe-area-inset-bottom);
+  --color: var(--app-text-muted);
+  --color-selected: var(--app-primary);
+  min-height: 66px;
+  padding: 2px 6px calc(4px + env(safe-area-inset-bottom));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: var(--app-shadow-dock);
 }
 
-/* 5 colonnes strictement égales : un label long n'élargit plus son bouton */
 ion-tab-button {
+  --background: transparent;
+  --background-focused: transparent;
+  --ripple-color: transparent;
   flex: 1 1 0;
   min-width: 0;
   max-width: none;
+  padding: 0;
+}
+
+ion-tab-button::part(native) {
+  margin: 3px 2px;
+  border-radius: 15px;
+  transition: background 180ms ease;
+}
+
+ion-tab-button.tab-selected::part(native) {
+  background: var(--app-primary-soft);
 }
 
 ion-tab-button ion-icon {
@@ -85,35 +109,53 @@ ion-tab-button ion-icon {
 
 ion-tab-button ion-label {
   max-width: 100%;
-  margin-top: 2px;
+  margin: 3px 0 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+  font-family: var(--ion-font-family);
   font-size: 11px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
-/* Bouton Publier : cercle plein, dans le flux, centré dans la colonne 3 */
+.tab-icon-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.tab-dot {
+  position: absolute;
+  top: -2px;
+  right: -4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ef4444;
+  border: 2px solid var(--app-surface);
+}
+
+/* Colonne Publier */
+.publish-tab::part(native) {
+  background: transparent;
+}
+
+.publish-tab.tab-selected::part(native) {
+  background: var(--app-primary-soft);
+}
+
 .publish-circle {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--app-primary);
   border-radius: 50%;
-  background: var(--ion-color-primary);
-  color: var(--ion-color-primary-contrast);
+  color: var(--app-primary);
 }
 
 .publish-circle ion-icon {
-  font-size: 26px;
-}
-
-/* Point rouge (sans chiffre) */
-.dot {
-  min-width: 0;
-  width: 9px;
-  height: 9px;
-  padding: 0;
-  border-radius: 50%;
+  font-size: 19px;
 }
 
 @media (max-width: 360px) {

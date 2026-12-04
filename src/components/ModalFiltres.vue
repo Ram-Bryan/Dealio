@@ -1,45 +1,77 @@
 <template>
-  <ion-modal :is-open="isOpen" @did-dismiss="emit('close')">
-    <ion-header>
+  <ion-modal :is-open="isOpen" class="filters-modal" @did-dismiss="emit('close')">
+    <ion-header class="app-header">
       <ion-toolbar>
         <ion-buttons slot="start">
-          <ion-button aria-label="Fermer" @click="emit('close')"><ion-icon :icon="closeOutline" /></ion-button>
+          <ion-button aria-label="Fermer" @click="emit('close')">
+            <ion-icon :icon="closeOutline" slot="icon-only" />
+          </ion-button>
         </ion-buttons>
         <ion-title>Filtres</ion-title>
-        <ion-buttons slot="end"><ion-button @click="reinitialiser">Réinitialiser</ion-button></ion-buttons>
+        <ion-buttons slot="end">
+          <ion-button class="reset-button" @click="reinitialiser">Réinitialiser</ion-button>
+        </ion-buttons>
       </ion-toolbar>
     </ion-header>
 
-    <ion-content class="ion-padding">
-      <CategorieSelect v-model="categorieId" />
-      <div class="field">
-        <label>Type de transaction</label>
-        <ion-segment v-model="typeTransaction" class="type-segment">
-          <ion-segment-button :value="undefined"><ion-label>Tous</ion-label></ion-segment-button>
-          <ion-segment-button value="vente"><ion-label>Vente</ion-label></ion-segment-button>
-          <ion-segment-button value="location"><ion-label>Location</ion-label></ion-segment-button>
-        </ion-segment>
-      </div>
-      <VilleSelect v-model="ville" />
-      <div class="prix-grid">
-        <div class="field">
-          <label for="prix-min">Prix minimum</label>
-          <ion-input id="prix-min" v-model="prixMin" type="number" inputmode="numeric" min="0" placeholder="0" />
-        </div>
-        <div class="field">
-          <label for="prix-max">Prix maximum</label>
-          <ion-input id="prix-max" v-model="prixMax" type="number" inputmode="numeric" min="0" placeholder="1000" />
-        </div>
-      </div>
-      <ErrorAlert v-if="erreur" :message="erreur" />
-      <ion-button expand="block" class="appliquer" @click="appliquer">Appliquer les filtres</ion-button>
+    <ion-content class="filters-content">
+      <main class="filters-main">
+        <section class="filter-section">
+          <h2>Catégorie</h2>
+          <CategorieSelect v-model="categorieId" allow-clear />
+        </section>
+
+        <section class="filter-section">
+          <h2>Type de transaction</h2>
+          <div class="chip-row">
+            <button type="button" class="chip" :class="{ 'chip--active': !typeTransaction }" @click="typeTransaction = undefined">Tous</button>
+            <button type="button" class="chip" :class="{ 'chip--active': typeTransaction === 'vente' }" @click="typeTransaction = 'vente'">Vente</button>
+            <button type="button" class="chip" :class="{ 'chip--active': typeTransaction === 'location' }" @click="typeTransaction = 'location'">Location</button>
+          </div>
+        </section>
+
+        <section class="filter-section">
+          <VilleSelect v-model="ville" />
+        </section>
+
+        <section class="filter-section">
+          <h2>Budget</h2>
+          <div class="prix-grid">
+            <div class="budget-field">
+              <label for="prix-min">Minimum</label>
+              <div class="budget-input">
+                <ion-input id="prix-min" v-model="prixMin" type="number" inputmode="numeric" min="0" placeholder="0" />
+                <span>Ar</span>
+              </div>
+            </div>
+            <div class="budget-field">
+              <label for="prix-max">Maximum</label>
+              <div class="budget-input">
+                <ion-input id="prix-max" v-model="prixMax" type="number" inputmode="numeric" min="0" placeholder="Illimité" />
+                <span>Ar</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <ErrorAlert v-if="erreur" :message="erreur" />
+      </main>
     </ion-content>
+
+    <ion-footer class="filters-footer">
+      <button type="button" class="app-btn app-btn--primary app-btn--block" @click="appliquer">
+        Appliquer les filtres
+      </button>
+    </ion-footer>
   </ion-modal>
 </template>
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { IonModal, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon, IonContent, IonSegment, IonSegmentButton, IonLabel, IonInput } from '@ionic/vue'
+import {
+  IonModal, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon,
+  IonContent, IonInput, IonFooter,
+} from '@ionic/vue'
 import { closeOutline } from 'ionicons/icons'
 import CategorieSelect from '@/components/CategorieSelect.vue'
 import VilleSelect, { type VilleSelection } from '@/components/VilleSelect.vue'
@@ -108,12 +140,98 @@ function reinitialiser() {
 </script>
 
 <style scoped>
-.field { display: grid; gap: 7px; margin-bottom: 16px; }
-.field label { font-size: 13px; font-weight: 600; color: #4b5563; }
-.type-segment { --background: #f7f8fa; border-radius: 12px; }
-.prix-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-ion-input { --background:var(--app-field-background); --border-width:0; --highlight-height:0; --padding-start:14px; --padding-end:14px; min-height:48px; border:1.5px solid var(--app-field-border); border-radius:var(--app-radius); box-sizing:border-box; }
-@media (hover:hover) { ion-input:not(:disabled):hover { --background:var(--app-field-background-hover); border-color:var(--app-field-border-hover); } }
-ion-input:focus-within { --background:var(--app-field-background-hover); border-color:var(--ion-color-primary); box-shadow:var(--app-field-focus-shadow); }
-.appliquer { margin-top: 20px; }
+.filters-modal {
+  --border-radius: var(--app-radius-xl) var(--app-radius-xl) 0 0;
+  --height: 92%;
+  --max-height: 92%;
+  align-items: flex-end;
+}
+
+.filters-content {
+  --background: var(--app-bg);
+}
+
+.filters-main {
+  width: min(640px, 100%);
+  margin: 0 auto;
+  padding: 18px 16px 24px;
+}
+
+.filter-section {
+  margin-bottom: 24px;
+}
+
+.filter-section h2 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.reset-button {
+  --color: var(--app-primary);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: none;
+}
+
+.prix-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.budget-field label {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--app-text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.budget-input {
+  display: flex;
+  align-items: center;
+  min-height: 50px;
+  border: 1px solid var(--app-field-border);
+  border-radius: var(--app-radius);
+  background: var(--app-field-background);
+  padding-right: 12px;
+}
+
+.budget-input:focus-within {
+  border-color: var(--app-primary);
+  background: var(--app-surface);
+  box-shadow: var(--app-field-focus-shadow);
+}
+
+.budget-input ion-input {
+  --background: transparent;
+  --border-width: 0;
+  --highlight-height: 0;
+  --padding-start: 13px;
+  --padding-end: 6px;
+  --color: var(--app-text);
+  --placeholder-color: var(--app-text-muted);
+  min-height: 48px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.budget-input span {
+  color: var(--app-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.filters-footer {
+  background: var(--app-surface);
+  border-top: 1px solid var(--app-border);
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+}
+
+.filters-footer .app-btn {
+  max-width: 640px;
+  margin: 0 auto;
+}
 </style>

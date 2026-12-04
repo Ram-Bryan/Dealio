@@ -1,68 +1,100 @@
 <template>
   <ion-page>
-    <ion-header class="edit-profile-header">
+    <ion-header class="app-header">
       <ion-toolbar>
         <ion-buttons slot="start">
-          <ion-back-button default-href="/profil" text="" />
+          <ion-back-button default-href="/profil" text="" aria-label="Retour" />
         </ion-buttons>
-        <ion-title>Modifier le profil</ion-title>
+        <ion-title class="center-title">Modifier le profil</ion-title>
       </ion-toolbar>
     </ion-header>
 
-    <ion-content class="edit-profile-content">
-      <main class="edit-profile-main">
+    <ion-content class="edit-page">
+      <main class="edit-shell">
         <ErrorAlert :message="erreur" />
 
-        <section class="profile-card">
+        <!-- Avatar -->
+        <section class="avatar-section">
           <div class="avatar-wrap">
-            <button
-              class="avatar-preview"
-              type="button"
-              :disabled="chargement"
-              aria-label="Choisir une photo de profil"
-              @click="photoSheetOuvert = true"
-            >
+            <div class="avatar-preview">
               <img v-if="photoProfil" :src="photoProfil" alt="">
               <span v-else>{{ initiale }}</span>
-            </button>
-            <span class="avatar-edit-icon" aria-hidden="true"><ion-icon :icon="cameraOutline" /></span>
+            </div>
+            <span class="avatar-check" aria-hidden="true">
+              <ion-icon :icon="checkmarkCircle" />
+            </span>
           </div>
-          <div class="form-card">
-            <FormField
-              id="nom"
-              v-model="nom"
-              label="Nom complet"
-              placeholder="Votre nom"
-              :error="nomErreur"
-              @blur="validerNom"
-            />
 
-            <TelephoneInput
-              v-model="telephone"
-              v-model:indicatif="codePays"
-              label="Téléphone"
-              :error="telephoneErreur"
-              @blur="validerTelephone"
-            />
+          <div class="photo-actions">
+            <button
+              type="button"
+              class="photo-pill"
+              :disabled="chargement"
+              @click="choisir(CameraSource.Photos)"
+            >
+              <ion-icon :icon="imagesOutline" aria-hidden="true" />
+              Galerie
+            </button>
+            <button
+              type="button"
+              class="photo-pill"
+              :disabled="chargement"
+              @click="choisir(CameraSource.Camera)"
+            >
+              <ion-icon :icon="cameraOutline" aria-hidden="true" />
+              Caméra
+            </button>
           </div>
+
+          <p class="photo-note">
+            <ion-icon :icon="informationCircleOutline" aria-hidden="true" />
+            Image compressée automatiquement (max 400 Ko)
+          </p>
         </section>
 
-        <ion-action-sheet
-          :is-open="photoSheetOuvert"
-          header="Photo de profil"
-          :buttons="photoSheetButtons"
-          @did-dismiss="photoSheetOuvert = false"
-        />
-
-        <!-- Bouton Enregistrer, directement dans le flux -->
-        <div class="save-block">
-          <PrimaryButton
-            label="Enregistrer"
-            :loading="chargement"
-            :disabled="chargement"
-            @click="enregistrer"
+        <!-- Formulaire -->
+        <form class="edit-card" novalidate @submit.prevent="enregistrer">
+          <FormField
+            id="nom"
+            v-model="nom"
+            label="Nom complet"
+            placeholder="Votre nom"
+            :icon="personOutline"
+            autocomplete="name"
+            :error="nomErreur"
+            @blur="validerNom"
           />
-        </div>
+
+          <TelephoneInput
+            v-model="telephone"
+            v-model:indicatif="codePays"
+            label="Téléphone"
+            :error="telephoneErreur"
+            @blur="validerTelephone"
+          />
+
+          <div class="email-field">
+            <div class="field-label">
+              <label for="email-verrouille">Adresse e-mail</label>
+              <span class="verified-pill">
+                <ion-icon :icon="checkmarkCircle" aria-hidden="true" />
+                Vérifiée
+              </span>
+            </div>
+            <div class="email-input">
+              <span id="email-verrouille" class="email-value">{{ emailProfil || 'Aucune adresse' }}</span>
+              <ion-icon :icon="lockClosedOutline" aria-hidden="true" />
+            </div>
+            <p class="field-hint">L'adresse e-mail vérifiée ne peut pas être modifiée.</p>
+          </div>
+
+          <button type="submit" class="save-button" :disabled="chargement">
+            <ion-spinner v-if="chargement" name="crescent" />
+            <span v-else>Enregistrer les modifications</span>
+          </button>
+        </form>
+
+        <button type="button" class="cancel-link" @click="annuler">Annuler</button>
       </main>
     </ion-content>
   </ion-page>
@@ -73,12 +105,17 @@ import { computed, onMounted, ref, watch } from 'vue'
 import type { CountryCode } from 'libphonenumber-js/max'
 import { useRouter } from 'vue-router'
 import { Capacitor } from '@capacitor/core'
-import { IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonContent, IonIcon, IonActionSheet } from '@ionic/vue'
+import {
+  IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle,
+  IonContent, IonIcon, IonSpinner,
+} from '@ionic/vue'
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera'
-import { cameraOutline, imageOutline } from 'ionicons/icons'
+import {
+  cameraOutline, checkmarkCircle, imagesOutline, informationCircleOutline,
+  lockClosedOutline, personOutline,
+} from 'ionicons/icons'
 import FormField from '@/components/FormField.vue'
 import TelephoneInput from '@/components/TelephoneInput.vue'
-import PrimaryButton from '@/components/PrimaryButton.vue'
 import ErrorAlert from '@/components/ErrorAlert.vue'
 import { useAuthStore } from '@/stores/auth'
 import { mettreAJourProfil } from '@/services/utilisateurs'
@@ -97,13 +134,15 @@ const nomErreur = ref('')
 const telephoneErreur = ref('')
 const chargement = ref(false)
 const photoProfil = ref('')
-const photoSheetOuvert = ref(false)
+const emailProfil = computed(() => auth.utilisateur?.email || auth.profil?.email || '')
 
 watch([telephone, codePays], () => {
   telephoneErreur.value = ''
 })
 
-const initiale = computed(() => (nom.value || auth.profil?.nom || auth.utilisateur?.email || 'U').charAt(0).toUpperCase())
+const initiale = computed(
+  () => (nom.value || auth.profil?.nom || auth.utilisateur?.email || 'U').charAt(0).toUpperCase(),
+)
 
 onMounted(() => {
   nom.value = auth.profil?.nom || auth.utilisateur?.displayName || ''
@@ -119,8 +158,7 @@ function numeroComplet(): string {
   return normaliserTelephone(telephone.value, codePays.value as CountryCode) ?? ''
 }
 
-async function selectionnerPhoto(source: CameraSource) {
-  photoSheetOuvert.value = false
+async function choisir(source: CameraSource) {
   erreur.value = ''
   try {
     if (Capacitor.isNativePlatform()) {
@@ -135,17 +173,14 @@ async function selectionnerPhoto(source: CameraSource) {
     if (!resultat.dataUrl) return
 
     const photo = await compresserImage(resultat.dataUrl, 640)
-    if (photo.length >= 400000) throw new Error('La photo est trop volumineuse. Choisissez une image plus légère.')
+    if (photo.length >= 400000) {
+      throw new Error('La photo est trop volumineuse. Choisissez une image plus légère.')
+    }
     photoProfil.value = photo
   } catch (e) {
     if (!estAnnulation(e)) erreur.value = messageErreurClient(e, 'Impossible de charger la photo.')
   }
 }
-
-const photoSheetButtons = [
-  { text: 'Choisir dans la galerie', icon: imageOutline, handler: () => { void selectionnerPhoto(CameraSource.Photos) } },
-  { text: 'Prendre une photo', icon: cameraOutline, handler: () => { void selectionnerPhoto(CameraSource.Camera) } },
-]
 
 async function enregistrer() {
   nomErreur.value = ''
@@ -189,94 +224,250 @@ function validerTelephone(): void {
   const resultat = analyserTelephone(telephone.value, codePays.value as CountryCode)
   telephoneErreur.value = resultat.valide ? '' : resultat.erreur
 }
+
+function annuler(): void {
+  if (window.history.length > 1) router.back()
+  else void router.replace('/profil')
+}
 </script>
 
 <style scoped>
-.edit-profile-content {
-  --background: #f5f7fb;
+.center-title {
+  padding: 0 44px;
+  color: var(--app-text);
+  font-size: 18px;
+  font-weight: 800;
+  text-align: center;
 }
-.edit-profile-main {
-  width: min(680px, 100%);
-  margin: auto;
-  padding: 16px 14px 32px;
-}
-.general-error { display: block; margin-bottom: 12px; }
 
-.profile-card {
-  display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
-  align-items: start;
-  gap: 18px;
-  background: var(--app-surface);
-  border: 1px solid var(--app-border);
-  border-radius: 18px;
-  padding: 18px;
-  margin-bottom: 16px;
+.edit-page {
+  --background: var(--app-bg);
 }
+
+.edit-shell {
+  display: flex;
+  flex-direction: column;
+  width: min(560px, 100%);
+  margin: 0 auto;
+  padding: 20px 16px calc(32px + env(safe-area-inset-bottom));
+}
+
+/* Avatar */
+.avatar-section {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+  text-align: center;
+}
+
 .avatar-wrap {
   position: relative;
-  width: 68px;
-  height: 68px;
-  flex: 0 0 68px;
-  margin-top: 5px;
+  width: 108px;
+  height: 108px;
 }
+
 .avatar-preview {
-  position: relative;
   display: grid;
   place-items: center;
-  box-sizing: border-box;
-  aspect-ratio: 1;
   width: 100%;
   height: 100%;
   overflow: hidden;
-  padding: 0;
-  border: 0;
-  cursor: pointer;
-  appearance: none;
   border-radius: 50%;
-  background: linear-gradient(135deg, #2563eb, #60a5fa);
-  color: white;
-  font-size: 24px;
+  background: var(--app-primary-soft-strong);
+  color: var(--app-primary);
+  font-size: 38px;
   font-weight: 800;
-  box-shadow: 0 8px 18px rgba(37,99,235,.18);
 }
-.avatar-preview img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; min-width: 100%; min-height: 100%; object-fit: cover; object-position: center; }
-.avatar-preview:focus-visible { outline: 3px solid var(--ion-color-primary); outline-offset: 3px; }
-.avatar-edit-icon {
+
+.avatar-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-check {
   position: absolute;
-  right: -2px;
-  bottom: -2px;
+  right: 2px;
+  bottom: 2px;
   display: grid;
   place-items: center;
-  width: 25px;
-  height: 25px;
-  border: 2px solid var(--app-surface);
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--app-bg);
   border-radius: 50%;
-  background: var(--ion-color-primary);
-  color: white;
-  pointer-events: none;
-}
-.avatar-edit-icon ion-icon { font-size: 13px; }
-.form-card {
-  min-width: 0;
-  padding: 0;
-}
-.form-card :deep(.telephone-field) { margin-bottom: 0; }
-
-@media (max-width: 440px) {
-  .profile-card { grid-template-columns: 1fr; gap: 16px; }
-  .avatar-wrap { justify-self: center; margin: 0; }
-  .form-card { width: 100%; }
+  background: #006c49;
+  color: #ffffff;
+  font-size: 19px;
 }
 
-/* Bloc du bouton Enregistrer, juste au-dessus de "Supprimer mon compte" */
-.save-block {
-  margin-top: 16px;
+.photo-actions {
+  display: flex;
+  gap: 10px;
 }
-.save-block :deep(ion-button) {
-  margin: 0;
-  height: 48px;
+
+.photo-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 22px;
+  border: 1px solid var(--app-border-strong);
+  border-radius: var(--app-radius-pill);
+  background: var(--app-surface);
+  color: var(--app-primary);
+  font-family: inherit;
+  font-size: 14px;
   font-weight: 700;
-  --border-radius: 12px;
+  cursor: pointer;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.photo-pill:active {
+  transform: scale(0.97);
+  background: var(--app-surface-muted);
+}
+
+.photo-pill:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.photo-pill ion-icon {
+  font-size: 19px;
+}
+
+.photo-note {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: var(--app-text-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.photo-note ion-icon {
+  font-size: 16px;
+}
+
+/* Formulaire */
+.edit-card {
+  padding: 18px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-lg);
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-card);
+}
+
+.email-field {
+  margin-bottom: 18px;
+}
+
+.verified-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 0 10px;
+  border-radius: var(--app-radius-pill);
+  background: var(--app-accent-soft);
+  color: var(--app-accent-strong);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.verified-pill ion-icon {
+  font-size: 14px;
+}
+
+.email-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--app-field-border);
+  border-radius: var(--app-radius);
+  background: var(--app-surface-muted);
+}
+
+.email-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--app-text-secondary);
+  font-size: 15px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.email-input ion-icon {
+  flex: 0 0 auto;
+  color: var(--app-text-muted);
+  font-size: 19px;
+}
+
+.save-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 54px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: var(--app-radius-md);
+  background: var(--app-primary);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  box-shadow: 0 10px 24px rgba(30, 58, 138, 0.2);
+  cursor: pointer;
+  transition: transform 150ms ease, background 160ms ease;
+}
+
+.save-button:active {
+  transform: scale(0.985);
+}
+
+.save-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.save-button ion-spinner {
+  width: 22px;
+  height: 22px;
+}
+
+.ion-palette-dark .save-button {
+  color: #0b1c30;
+  box-shadow: none;
+}
+
+.cancel-link {
+  align-self: center;
+  margin-top: 18px;
+  padding: 8px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--app-primary);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+@media (max-width: 360px) {
+  .avatar-wrap {
+    width: 92px;
+    height: 92px;
+  }
 }
 </style>

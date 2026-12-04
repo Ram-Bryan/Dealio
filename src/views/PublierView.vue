@@ -1,124 +1,67 @@
 <template>
   <ion-page>
-    <ion-header class="publish-header">
+    <ion-header class="app-header">
       <ion-toolbar>
         <ion-buttons slot="start">
-          <ion-back-button default-href="/accueil" text="" />
+          <ion-back-button :default-href="retourHref" text="" aria-label="Retour" />
         </ion-buttons>
-        <ion-title>{{ mode ? 'Modifier' : 'Nouvelle annonce' }}</ion-title>
+        <ion-title class="center-title">{{ mode ? "Modifier l'annonce" : "Publier une annonce" }}</ion-title>
+        <ion-buttons v-if="!mode" slot="end">
+          <ion-button class="clear-button" @click="effacer">Effacer</ion-button>
+        </ion-buttons>
       </ion-toolbar>
     </ion-header>
 
-    <ion-content class="publish-content">
-      <main class="publish-form">
-        <!-- DÉTAILS + LOCALISATION -->
-        <section class="form-section">
-          <header class="section-header"><h2>Détails & localisation</h2></header>
+    <ion-content class="publish-page">
+      <main class="publish-main">
+        <ErrorAlert :message="erreur" />
 
-          <ErrorAlert :message="erreur" />
-
-          <FormField
-            id="titre"
-            v-model="titre"
-            label="Titre"
-            placeholder="Ex. Appartement 2 pièces au centre-ville"
-            :error="titreErreur"
-            @blur="validerTitre"
-          />
-
-          <div class="field">
-            <label for="description">Description</label>
-            <ion-textarea
-              id="description"
-              v-model="description"
-              :rows="4"
-              placeholder="Décrivez l'état, les équipements, les avantages..."
-              :counter="true"
-              :maxlength="1000"
-              :class="{ 'has-error': Boolean(descriptionErreur) }"
-              @ion-blur="validerDescription"
-            />
-            <p v-if="descriptionErreur" class="field-error">{{ descriptionErreur }}</p>
-          </div>
-
-          <CategorieSelect v-model="categorieId" :error="categorieErreur" @blur="validerCategorie" />
-          <VilleSelect v-model="ville" :error="villeErreur" @blur="validerVille" />
-        </section>
-
-        <hr class="divider">
-
-        <!-- TYPE & PRIX -->
-        <section class="form-section">
-          <header class="section-header"><h2>Type & prix</h2></header>
-
-          <ion-segment v-model="type" class="type-segment">
-            <ion-segment-button value="vente"><ion-label>Vente</ion-label></ion-segment-button>
-            <ion-segment-button value="location"><ion-label>Location</ion-label></ion-segment-button>
-          </ion-segment>
-
-          <div class="field">
-            <div v-if="type === 'location'" class="location-price-row">
-              <div class="price-field">
-                <label for="prix">Prix</label>
-                <div class="price-input" :class="{ 'has-error': Boolean(prixErreur) }">
-                  <input id="prix" v-model="prix" type="number" inputmode="numeric" min="0" step="1" placeholder="0" @input="sanitiserPrix" @blur="validerPrix">
-                  <span class="suffix">Ar</span>
-                </div>
-              </div>
-
-              <div class="frequency-field">
-                <label for="periodicite">Fréquence</label>
-                <div class="select-wrap" :class="{ 'has-error': Boolean(periodiciteErreur) }">
-                  <ion-select
-                    id="periodicite"
-                    :value="periodicite"
-                    interface="action-sheet"
-                    placeholder="Choisir"
-                    class="frequency-select"
-                    @ion-change="changerPeriodicite($event.detail.value)"
-                    @ion-blur="validerPeriodicite"
-                  >
-                    <ion-select-option v-for="p in PERIODICITES_IDS" :key="p" :value="p">
-                      {{ PERIODICITES[p].libelle }}
-                    </ion-select-option>
-                  </ion-select>
-                  <ion-icon :icon="chevronDownOutline" class="select-chevron" />
-                </div>
-              </div>
+        <!-- Photos -->
+        <section class="publish-card">
+          <header class="card-heading">
+            <div>
+              <h2>Photos du bien</h2>
+              <p>Ajoutez jusqu'à 4 photos claires</p>
             </div>
-
-            <div v-else>
-              <label for="prix">Prix</label>
-              <div class="price-input" :class="{ 'has-error': Boolean(prixErreur) }">
-                <input id="prix" v-model="prix" type="number" inputmode="numeric" min="0" step="1" placeholder="0" @input="sanitiserPrix" @blur="validerPrix">
-                <span class="suffix">Ar</span>
-              </div>
-            </div>
-
-            <p v-if="prixErreur" class="field-error">{{ prixErreur }}</p>
-            <p v-if="periodiciteErreur" class="field-error">{{ periodiciteErreur }}</p>
-          </div>
-        </section>
-
-        <hr class="divider">
-
-        <!-- PHOTOS + BOUTON -->
-        <section class="form-section">
-          <header class="section-header">
-            <h2>Photos</h2>
-            <span class="count">{{ photos.length }}/4</span>
+            <span class="photo-count">{{ photos.length }}/4</span>
           </header>
+
           <div class="photo-grid">
             <div v-for="photo in photos" :key="photo.ordre" class="photo-card">
               <img :src="photo.donnees" alt="Photo de l'annonce">
-              <button type="button" class="remove-photo" aria-label="Retirer la photo" @click="retirer(photo.ordre)">
+              <button
+                type="button"
+                class="remove-photo"
+                aria-label="Retirer la photo"
+                @click="retirer(photo.ordre)"
+              >
                 <ion-icon :icon="closeOutline" />
               </button>
-              <span v-if="photo.ordre === 0" class="cover-dot" aria-label="Photo principale" />
+              <span v-if="photo.ordre === 0" class="cover-badge">Couverture</span>
             </div>
-            <button v-if="photos.length < 4" type="button" class="add-photo" @click="ouvrirChoixPhoto">
-              <ion-icon :icon="cameraOutline" />
+
+            <button
+              v-if="photos.length < 4"
+              type="button"
+              class="add-photo"
+              aria-label="Ajouter une photo"
+              @click="ouvrirChoixPhoto"
+            >
+              <span class="add-photo-icon">
+                <ion-icon :icon="cameraOutline" />
+                <ion-icon :icon="add" class="add-plus" />
+              </span>
+              <span>Ajouter</span>
             </button>
+
+            <div
+              v-for="slot in placeholders"
+              :key="`slot-${slot}`"
+              class="photo-placeholder"
+              aria-hidden="true"
+            >
+              <ion-icon :icon="imageOutline" />
+            </div>
           </div>
 
           <ion-action-sheet
@@ -127,18 +70,128 @@
             :buttons="photoSheetButtons"
             @did-dismiss="photoSheetOuvert = false"
           />
+        </section>
 
-          <!-- ✅ BOUTON PLEINE LARGEUR EN BAS DE LA SECTION PHOTOS -->
-          <div class="submit-zone">
-            <PrimaryButton
-              class="submit-button"
-              :label="mode ? 'Enregistrer' : 'Publier'"
-              :loading="envoi"
-              :disabled="envoi || !contactDisponible"
-              @click="publier"
-            />
+        <!-- Type -->
+        <section class="publish-card">
+          <h2 class="block-label">Type d'annonce</h2>
+          <div class="type-toggle" role="radiogroup" aria-label="Type d'annonce">
+            <button
+              type="button"
+              role="radio"
+              class="type-option"
+              :class="{ 'type-option--active': type === 'vente' }"
+              :aria-checked="type === 'vente'"
+              @click="changerType('vente')"
+            >
+              <ion-icon :icon="pricetagOutline" aria-hidden="true" />
+              Vente
+            </button>
+            <button
+              type="button"
+              role="radio"
+              class="type-option"
+              :class="{ 'type-option--active': type === 'location' }"
+              :aria-checked="type === 'location'"
+              @click="changerType('location')"
+            >
+              <ion-icon :icon="linkOutline" aria-hidden="true" />
+              Location
+            </button>
           </div>
         </section>
+
+        <!-- Détails -->
+        <section class="publish-card details-card">
+          <CategorieSelect
+            v-model="categorieId"
+            :error="categorieErreur"
+            @blur="validerCategorie"
+          />
+
+          <FormField
+            id="titre"
+            v-model="titre"
+            label="Titre de l'annonce"
+            placeholder="Ex : Villa F4 avec jardin à Ivandry"
+            :error="titreErreur"
+            @blur="validerTitre"
+          />
+
+          <div class="field">
+            <label for="prix">Prix</label>
+            <div class="price-input" :class="{ 'has-error': Boolean(prixErreur) }">
+              <input
+                id="prix"
+                v-model="prix"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                step="1"
+                placeholder="Ex : 450 000 000"
+                :aria-invalid="Boolean(prixErreur)"
+                @input="sanitiserPrix"
+                @blur="validerPrix"
+              >
+              <span class="price-suffix">Ar</span>
+            </div>
+            <p v-if="prixErreur" class="field-error">{{ prixErreur }}</p>
+          </div>
+
+          <div v-if="type === 'location'" class="field">
+            <label for="periodicite">Fréquence</label>
+            <div class="native-select-wrap" :class="{ 'has-error': Boolean(periodiciteErreur) }">
+              <select
+                id="periodicite"
+                :value="periodicite ?? ''"
+                :aria-invalid="Boolean(periodiciteErreur)"
+                @change="changerPeriodicite(($event.target as HTMLSelectElement).value)"
+                @blur="validerPeriodicite"
+              >
+                <option value="" disabled>Choisir une fréquence</option>
+                <option v-for="p in PERIODICITES_IDS" :key="p" :value="p">
+                  {{ PERIODICITES[p].libelle }}
+                </option>
+              </select>
+              <ion-icon :icon="chevronDownOutline" aria-hidden="true" />
+            </div>
+            <p v-if="periodiciteErreur" class="field-error">{{ periodiciteErreur }}</p>
+          </div>
+
+          <div class="ville-wrap">
+            <VilleSelect v-model="ville" :error="villeErreur" @blur="validerVille" />
+          </div>
+
+          <div class="field description-field">
+            <div class="field-label">
+              <label for="description">Description</label>
+              <span class="description-count">{{ description.length }} / 500</span>
+            </div>
+            <textarea
+              id="description"
+              v-model="description"
+              rows="5"
+              maxlength="500"
+              placeholder="Décrivez votre bien en détail (état, équipements, accès, disponibilité…)"
+              :aria-invalid="Boolean(descriptionErreur)"
+              @blur="validerDescription"
+            />
+            <p v-if="descriptionErreur" class="field-error">{{ descriptionErreur }}</p>
+          </div>
+        </section>
+
+        <button
+          type="button"
+          class="publish-button"
+          :disabled="envoi || !contactDisponible"
+          @click="publier"
+        >
+          <ion-spinner v-if="envoi" name="crescent" />
+          <template v-else>
+            <ion-icon :icon="cloudUploadOutline" aria-hidden="true" />
+            <span>{{ mode ? 'Enregistrer les modifications' : "Publier l'annonce" }}</span>
+          </template>
+        </button>
       </main>
     </ion-content>
   </ion-page>
@@ -149,12 +202,13 @@ import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton,
-  IonContent, IonIcon, IonTextarea, IonActionSheet,
-  IonSegment, IonSegmentButton, IonLabel, IonSelect, IonSelectOption, toastController,
+  IonContent, IonIcon, IonActionSheet, IonSpinner, toastController,
 } from '@ionic/vue'
-import { cameraOutline, closeOutline, chevronDownOutline, imageOutline } from 'ionicons/icons'
+import {
+  add, cameraOutline, chevronDownOutline, closeOutline, cloudUploadOutline,
+  imageOutline, linkOutline, pricetagOutline,
+} from 'ionicons/icons'
 import FormField from '@/components/FormField.vue'
-import PrimaryButton from '@/components/PrimaryButton.vue'
 import ErrorAlert from '@/components/ErrorAlert.vue'
 import CategorieSelect from '@/components/CategorieSelect.vue'
 import VilleSelect, { type VilleSelection } from '@/components/VilleSelect.vue'
@@ -163,6 +217,7 @@ import { PERIODICITES, PERIODICITES_IDS, type Periodicite } from '@/constants/pe
 import { creerAnnonce, modifierAnnonce, lireAnnonce, lireAnnonceCache } from '@/services/annonces'
 import { estAnnulation, messageErreurClient } from '@/utils/errors'
 import { useAuthStore } from '@/stores/auth'
+import type { Annonce, PhotoAnnonce } from '@/types/annonce'
 
 const route = useRoute()
 const router = useRouter()
@@ -194,6 +249,14 @@ const contactDisponible = computed(() => {
 })
 const { ajouterDepuisCamera, ajouterDepuisGalerie, retirer } = picker
 
+const retourHref = computed(() =>
+  mode ? `/annonces/${String(route.params.id)}` : '/accueil',
+)
+
+const placeholders = computed(() =>
+  Math.max(0, 3 - photos.value.length - (photos.value.length < 4 ? 1 : 0)),
+)
+
 onMounted(async () => {
   await auth.attendreSession()
   if (!contactDisponible.value) {
@@ -203,31 +266,26 @@ onMounted(async () => {
 
   const id = String(route.params.id)
   const cache = lireAnnonceCache(id)
-  if (cache) {
-    titre.value = cache.annonce.titre
-    description.value = cache.annonce.description
-    categorieId.value = cache.annonce.categorieId
-    ville.value = { villeId: cache.annonce.localisation.villeId, villeNom: cache.annonce.localisation.villeNom }
-    type.value = cache.annonce.typeTransaction
-    prix.value = String(cache.annonce.prix)
-    periodicite.value = cache.annonce.periodicite
-    picker.reinitialiser(cache.photos)
-  }
+  if (cache) remplir(cache.annonce, cache.photos)
 
   try {
     const r = await lireAnnonce(id)
-    titre.value = r.annonce.titre
-    description.value = r.annonce.description
-    categorieId.value = r.annonce.categorieId
-    ville.value = { villeId: r.annonce.localisation.villeId, villeNom: r.annonce.localisation.villeNom }
-    type.value = r.annonce.typeTransaction
-    prix.value = String(r.annonce.prix)
-    periodicite.value = r.annonce.periodicite
-    picker.reinitialiser(r.photos)
+    remplir(r.annonce, r.photos)
   } catch (e) {
     erreur.value = messageErreurClient(e, 'Impossible de charger l’annonce')
   }
 })
+
+function remplir(annonce: Annonce, photosExistantes: PhotoAnnonce[]): void {
+  titre.value = annonce.titre
+  description.value = annonce.description
+  categorieId.value = annonce.categorieId
+  ville.value = { villeId: annonce.localisation.villeId, villeNom: annonce.localisation.villeNom }
+  type.value = annonce.typeTransaction
+  prix.value = String(annonce.prix)
+  periodicite.value = annonce.periodicite
+  picker.reinitialiser(photosExistantes)
+}
 
 function sanitiserPrix(event: Event): void {
   const cible = event.target as HTMLInputElement
@@ -267,9 +325,18 @@ function ouvrirChoixPhoto(): void {
   photoSheetOuvert.value = true
 }
 
-function changerPeriodicite(valeur: unknown): void {
-  if (typeof valeur === 'string' && PERIODICITES_IDS.includes(valeur as Periodicite)) {
+function changerType(valeur: 'vente' | 'location'): void {
+  type.value = valeur
+  if (valeur === 'vente') {
+    periodicite.value = undefined
+    periodiciteErreur.value = ''
+  }
+}
+
+function changerPeriodicite(valeur: string): void {
+  if (PERIODICITES_IDS.includes(valeur as Periodicite)) {
     periodicite.value = valeur as Periodicite
+    periodiciteErreur.value = ''
   }
 }
 
@@ -278,7 +345,9 @@ function validerTitre(): void {
 }
 
 function validerDescription(): void {
-  descriptionErreur.value = description.value.trim().length < 10 ? 'Décrivez davantage l’annonce (10 caractères minimum).' : ''
+  descriptionErreur.value = description.value.trim().length < 10
+    ? 'Décrivez davantage l’annonce (10 caractères minimum).'
+    : ''
 }
 
 function validerPrix(): void {
@@ -301,6 +370,24 @@ function validerVille(): void {
   villeErreur.value = ville.value ? '' : 'Sélectionnez une ville.'
 }
 
+function effacer(): void {
+  titre.value = ''
+  description.value = ''
+  categorieId.value = null
+  ville.value = null
+  type.value = 'vente'
+  prix.value = ''
+  periodicite.value = undefined
+  erreur.value = ''
+  titreErreur.value = ''
+  descriptionErreur.value = ''
+  prixErreur.value = ''
+  periodiciteErreur.value = ''
+  villeErreur.value = ''
+  categorieErreur.value = ''
+  picker.reinitialiser([])
+}
+
 async function defilerPremiereErreur(): Promise<void> {
   await nextTick()
   const cible = titreErreur.value ? '#titre'
@@ -308,7 +395,7 @@ async function defilerPremiereErreur(): Promise<void> {
       : villeErreur.value ? '.ville-control'
         : prixErreur.value ? '#prix'
           : periodiciteErreur.value ? '#periodicite'
-            : !categorieId.value ? '.categorie-select-wrap'
+            : !categorieId.value ? '.categorie-chips'
               : null
 
   if (!cible) return
@@ -368,11 +455,6 @@ async function publier() {
 
   envoi.value = true
   try {
-    if (!contactDisponible.value) {
-      erreur.value = 'Veuillez ajouter un email ou un numéro de téléphone dans votre profil avant de publier.'
-      return
-    }
-
     const formulaire = {
       titre: titre.value.trim(),
       description: description.value.trim(),
@@ -408,304 +490,453 @@ async function publier() {
 </script>
 
 <style scoped>
-/* ---------- Header ---------- */
-.publish-header ion-toolbar {
-  --background: #fff;
-  --border-width: 0 0 1px 0;
-  --border-color: #eef0f4;
+.center-title {
+  padding: 0 40px;
+  color: var(--app-text);
+  font-size: 18px;
+  font-weight: 800;
+  text-align: center;
 }
 
-/* ---------- Layout ---------- */
-.publish-content {
-  --background: #fff;
+.clear-button {
+  --color: var(--app-primary);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: none;
 }
-.publish-form {
+
+.publish-page {
+  --background: var(--app-bg);
+}
+
+.publish-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
   width: min(640px, 100%);
   margin: 0 auto;
-  padding: 8px 20px calc(96px + env(safe-area-inset-bottom));
+  padding: 14px 16px calc(104px + env(safe-area-inset-bottom));
 }
 
-/* ---------- Sections ---------- */
-.form-section {
-  padding: 20px 0;
+.publish-card {
+  padding: 16px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-lg);
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-card);
 }
-.section-header {
+
+/* Photos */
+.card-heading {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: 16px;
+  gap: 12px;
+  margin-bottom: 14px;
 }
-.section-header h2 {
+
+.card-heading h2 {
+  margin: 0 0 3px;
+  color: var(--app-text);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.card-heading p {
   margin: 0;
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: -0.2px;
-  color: #111827;
-}
-.count {
-  font-size: 13px;
-  color: #9ca3af;
+  color: var(--app-text-secondary);
+  font-size: 12px;
   font-weight: 500;
 }
-.divider {
-  border: 0;
-  border-top: 1px solid #f0f1f4;
-  margin: 0;
+
+.photo-count {
+  flex: 0 0 auto;
+  min-height: 28px;
+  padding: 0 11px;
+  border-radius: var(--app-radius-pill);
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 28px;
 }
 
-/* ---------- Photos ---------- */
 .photo-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
 }
+
 .photo-card,
+.photo-placeholder,
 .add-photo {
   position: relative;
   aspect-ratio: 1;
-  border-radius: 12px;
   overflow: hidden;
-  background: #f7f8fa;
+  border-radius: var(--app-radius-md);
 }
+
+.photo-card {
+  background: var(--app-field-background);
+}
+
 .photo-card img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
+
 .remove-photo {
   position: absolute;
   top: 6px;
   right: 6px;
-  width: 26px;
-  height: 26px;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.55);
-  color: #fff;
   display: grid;
   place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(11, 28, 48, 0.62);
+  color: #ffffff;
+  cursor: pointer;
   backdrop-filter: blur(6px);
 }
+
 .remove-photo ion-icon {
   font-size: 16px;
 }
-.cover-dot {
+
+.cover-badge {
   position: absolute;
-  left: 8px;
-  bottom: 8px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #2563eb;
-  box-shadow: 0 0 0 2px #fff;
+  left: 6px;
+  bottom: 6px;
+  padding: 3px 7px;
+  border-radius: var(--app-radius-pill);
+  background: rgba(11, 28, 48, 0.62);
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 700;
+  backdrop-filter: blur(6px);
 }
-.add-photo {
-  border: 0;
-  color: #9ca3af;
+
+.photo-placeholder {
   display: grid;
   place-items: center;
-  transition: background 0.15s;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface-muted);
+  color: var(--app-text-muted);
+  font-size: 25px;
 }
-.add-photo ion-icon {
-  font-size: 28px;
+
+.add-photo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1.5px dashed var(--app-border-strong);
+  background: var(--app-surface-muted);
+  color: var(--app-text-secondary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease, transform 150ms ease;
 }
+
 .add-photo:active {
-  background: #eef0f4;
+  transform: scale(0.98);
+  background: var(--app-primary-soft);
 }
 
-/* ---------- Zone bouton (pleine largeur sous les photos) ---------- */
-.submit-zone {
-  margin-top: 24px;
-  padding-top: 20px;
-  border-top: 1px solid #f0f1f4;
-  padding-bottom: calc(8px + env(safe-area-inset-bottom));
-}
-.submit-button {
-  display: block;
-  width: 100%;
+.add-photo:focus-visible {
+  outline: 3px solid var(--app-primary);
+  outline-offset: 2px;
 }
 
-::placeholder { color: #9ca3af; opacity: 0.8; }
+.add-photo-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: var(--app-primary);
+  font-size: 27px;
+}
 
-/* ---------- Champs ---------- */
+.add-plus {
+  position: absolute;
+  top: -3px;
+  right: -7px;
+  font-size: 14px;
+}
+
+/* Type */
+.block-label {
+  margin: 0 0 10px;
+  color: var(--app-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.type-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--app-radius-md);
+  background: var(--app-surface-muted);
+}
+
+.type-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--app-text-secondary);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+.type-option ion-icon {
+  font-size: 18px;
+}
+
+.type-option--active {
+  background: var(--app-primary);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(30, 58, 138, 0.22);
+}
+
+.ion-palette-dark .type-option--active {
+  color: #0b1c30;
+  box-shadow: none;
+}
+
+/* Détails */
+.details-card :deep(.categorie-field) {
+  margin-bottom: 18px;
+}
+
+.details-card :deep(.categorie-chips .chip) {
+  min-height: 38px;
+}
+
 .field {
   margin-bottom: 16px;
 }
-.field label {
+
+.field > label {
   display: block;
+  margin-bottom: 7px;
+  color: var(--app-text);
   font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.description-count {
+  color: var(--app-text-muted);
+  font-size: 11px;
   font-weight: 600;
-  color: #4b5563;
-  margin-bottom: 6px;
-}
-.field-error {
-  margin: 6px 0 0;
-  font-size: 12px;
-  color: var(--ion-color-danger);
-}
-.general-error {
-  display: block;
-  margin-bottom: 12px;
 }
 
-/* Textarea Ionic */
-ion-textarea {
-  --background: var(--app-field-background);
-  --padding-start: 14px;
-  --padding-end: 14px;
-  --padding-top: 12px;
-  --padding-bottom: 12px;
-  --border-radius: 12px;
-  --border-width: 0;
-  --highlight-height: 0;
-  border-radius: 12px;
-  border: 1.5px solid var(--app-field-border);
-  box-sizing: border-box;
-}
-@media (hover: hover) {
-  ion-textarea:not(.has-error):hover,
-  .select-wrap:not(.has-error):hover,
-  .price-input:not(.has-error):hover { background: var(--app-field-background-hover); border-color: var(--app-field-border-hover); }
-  ion-textarea:not(.has-error):hover { --background: var(--app-field-background-hover); }
-}
-ion-textarea:focus-within,
-.select-wrap:focus-within,
-.price-input:focus-within { background: var(--app-field-background-hover); border-color: var(--ion-color-primary); box-shadow: var(--app-field-focus-shadow); }
-ion-textarea:focus-within { --background: var(--app-field-background-hover); }
-ion-textarea.has-error {
-  --background: #fef2f2;
-  border-color: var(--ion-color-danger);
-}
-
-/* ---------- Segments ---------- */
-.type-segment {
-  --background: #f2f3f6;
-  border-radius: 10px;
-  padding: 3px;
-  height: 52px;
-  margin-bottom: 16px;
-}
-.type-segment ion-segment-button {
-  --background-checked: #fff;
-  --color: #6b7280;
-  --color-checked: #111827;
-  --indicator-color: transparent;
-  --border-radius: 8px;
-  font-size: 15px;
-  font-weight: 600;
-  min-height: 46px;
-  margin: 0;
-}
-.type-segment ion-segment-button::part(indicator-background) {
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-  border-radius: 8px;
-}
-
-/* ---------- Prix & Fréquence ---------- */
-.location-price-row {
-  display: grid;
-  grid-template-columns: minmax(140px, 1.15fr) minmax(150px, .85fr);
-  gap: 10px;
-}
-.frequency-field,
-.price-field {
-  min-width: 0;
-}
-.frequency-field label,
-.price-field label {
-  display: block;
-}
-
-/* ---------- Wrapper de dropdown avec chevron custom ---------- */
-.select-wrap {
-  position: relative;
-  height: 48px;
-  border-radius: 12px;
-  background: var(--app-field-background);
-  border: 1.5px solid var(--app-field-border);
-  box-sizing: border-box;
-  transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
-  display: flex;
-  align-items: center;
-}
-.select-wrap.has-error {
-  background: #fef2f2;
-  border-color: var(--ion-color-danger);
-}
-
-.select-wrap ion-select {
-  width: 100%;
-  height: 100%;
-  --padding-start: 14px;
-  --padding-end: 38px;
-  --border-width: 0;
-  --highlight-height: 0;
-  cursor: pointer;
-  --placeholder-color: #9ca3af;
-  --placeholder-opacity: .72;
-  font-size: 15px;
-  font-weight: 600;
-  color: #111827;
-  min-height: 100%;
-  margin: 0;
-}
-.select-wrap ion-select::part(icon) {
-  display: none;
-}
-.select-wrap ion-select::part(text) {
-  font-weight: 600;
-  color: #111827;
-}
-.select-wrap ion-select.select-placeholder::part(text) {
-  color: #9ca3af;
-  font-weight: 500;
-}
-
-.select-chevron {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 16px;
-  color: #9ca3af;
-  pointer-events: none;
-}
-
-/* ---------- Prix ---------- */
 .price-input {
   display: flex;
   align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 10px 0 14px;
+  border: 1px solid var(--app-field-border);
+  border-radius: var(--app-radius);
   background: var(--app-field-background);
-  border: 1.5px solid var(--app-field-border);
   box-sizing: border-box;
-  border-radius: 12px;
-  padding: 0 14px;
-  height: 48px;
-  transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
-}
-.price-input input {
-  flex: 1;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  font-size: 16px;
-  font-weight: 600;
-  color: #111827;
-  min-width: 0;
-}
-.price-input .suffix {
-  color: #9ca3af;
-  font-size: 14px;
-  font-weight: 600;
-}
-.price-input.has-error {
-  background: #fef2f2;
-  border-color: var(--ion-color-danger);
 }
 
-/* ---------- Responsive ---------- */
-@media (min-width: 700px) {
-  .publish-form { padding-top: 20px; }
-  .photo-grid { grid-template-columns: repeat(4, 1fr); }
+.price-input:focus-within {
+  border-color: var(--app-primary);
+  background: var(--app-surface);
+  box-shadow: var(--app-field-focus-shadow);
+}
+
+.price-input.has-error {
+  border-color: var(--app-danger);
+  background: var(--app-danger-surface);
+}
+
+.price-input input {
+  flex: 1;
+  min-width: 0;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--app-text);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.price-input input::placeholder {
+  color: var(--app-text-muted);
+  font-weight: 500;
+}
+
+.price-input input::-webkit-outer-spin-button,
+.price-input input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.price-suffix {
+  flex: 0 0 auto;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: var(--app-radius-pill);
+  background: var(--app-accent-soft);
+  color: var(--app-accent-strong);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 30px;
+}
+
+.native-select-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  border: 1px solid var(--app-field-border);
+  border-radius: var(--app-radius);
+  background: var(--app-field-background);
+}
+
+.native-select-wrap:focus-within {
+  border-color: var(--app-primary);
+  background: var(--app-surface);
+  box-shadow: var(--app-field-focus-shadow);
+}
+
+.native-select-wrap.has-error {
+  border-color: var(--app-danger);
+  background: var(--app-danger-surface);
+}
+
+.native-select-wrap select {
+  flex: 1;
+  min-width: 0;
+  height: 50px;
+  padding: 0 40px 0 14px;
+  border: 0;
+  outline: none;
+  appearance: none;
+  background: transparent;
+  color: var(--app-text);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.native-select-wrap ion-icon {
+  position: absolute;
+  right: 14px;
+  color: var(--app-text-muted);
+  font-size: 16px;
+  pointer-events: none;
+}
+
+.ville-wrap {
+  margin-bottom: 16px;
+}
+
+.description-field textarea {
+  display: block;
+  width: 100%;
+  min-height: 128px;
+  padding: 14px;
+  border: 1px solid var(--app-field-border);
+  border-radius: var(--app-radius);
+  background: var(--app-field-background);
+  color: var(--app-text);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.description-field textarea::placeholder {
+  color: var(--app-text-muted);
+}
+
+.description-field textarea:focus {
+  outline: none;
+  border-color: var(--app-primary);
+  background: var(--app-surface);
+  box-shadow: var(--app-field-focus-shadow);
+}
+
+.description-field textarea[aria-invalid='true'] {
+  border-color: var(--app-danger);
+  background: var(--app-danger-surface);
+}
+
+/* Bouton publier */
+.publish-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 56px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: var(--app-radius-md);
+  background: var(--app-primary);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  box-shadow: 0 10px 24px rgba(30, 58, 138, 0.22);
+  cursor: pointer;
+  transition: transform 150ms ease, background 160ms ease;
+}
+
+.publish-button:active {
+  transform: scale(0.985);
+}
+
+.publish-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.publish-button ion-icon {
+  font-size: 22px;
+}
+
+.publish-button ion-spinner {
+  width: 23px;
+  height: 23px;
+}
+
+.ion-palette-dark .publish-button {
+  color: #0b1c30;
+  box-shadow: none;
+}
+
+@media (min-width: 620px) {
+  .photo-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 </style>

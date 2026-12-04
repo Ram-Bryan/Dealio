@@ -1,29 +1,44 @@
 <template>
   <ion-page>
+    <ion-header class="app-header">
+      <ion-toolbar>
+        <ion-buttons slot="start">
+          <ion-back-button default-href="/connexion" text="" aria-label="Retour" />
+        </ion-buttons>
+        <ion-title class="center-title">Vérification de l'e-mail</ion-title>
+      </ion-toolbar>
+    </ion-header>
+
     <ion-content class="verify-page">
       <main class="verify-shell">
-        <header class="brand">
-          <img src="/icon-app.png" alt="" class="brand-logo" />
-          <span class="brand-name">Dealio</span>
-        </header>
-
         <section class="verify-card">
-          <div class="icon-circle">
-            <ion-icon :icon="mailOutline" aria-hidden="true" />
+          <div class="icon-wrap" aria-hidden="true">
+            <div class="icon-circle">
+              <ion-icon :icon="mailOutline" />
+            </div>
+            <span class="icon-check">
+              <ion-icon :icon="checkmarkOutline" />
+            </span>
           </div>
 
           <div class="heading">
             <h1>Vérifiez votre adresse e-mail</h1>
             <p>
-              Nous avons envoyé un lien de vérification à
-              <strong>{{ adresse }}</strong>.
+              Nous avons envoyé un lien de confirmation sécurisé à votre adresse e-mail. Cliquez
+              dessus pour activer votre compte Dealio.
             </p>
+          </div>
+
+          <div v-if="adresse" class="email-pill">
+            <ion-icon :icon="mailOutline" aria-hidden="true" />
+            <span>{{ adresse }}</span>
           </div>
 
           <ErrorAlert :message="erreurGenerale" />
 
           <PrimaryButton
-            label="J’ai vérifié mon adresse"
+            label="J'ai vérifié mon e-mail"
+            icon="checkmark-circle-outline"
             :loading="chargementVerification"
             :disabled="chargementVerification || chargementRenvoi"
             @click="verifierMaintenant"
@@ -37,12 +52,15 @@
           >
             <ion-icon :icon="refreshOutline" aria-hidden="true" />
             <span v-if="chargementRenvoi">Envoi…</span>
-            <span v-else-if="attenteRenvoi > 0">Renvoyer dans {{ attenteRenvoi }} s</span>
+            <span v-else-if="attenteRenvoi > 0">Renvoyer le lien ({{ attenteRenvoi }}s)</span>
             <span v-else>Renvoyer le lien</span>
           </button>
-
-          <p class="spam-note">Pensez à vérifier votre dossier de courriers indésirables.</p>
         </section>
+
+        <button type="button" class="logout-link" @click="seDeconnecter">
+          <ion-icon :icon="logOutOutline" aria-hidden="true" />
+          Se déconnecter
+        </button>
       </main>
     </ion-content>
   </ion-page>
@@ -50,14 +68,17 @@
 
 <script setup lang="ts">
 import { App } from '@capacitor/app'
-import { IonContent, IonIcon, IonPage } from '@ionic/vue'
-import { mailOutline, refreshOutline } from 'ionicons/icons'
+import {
+  IonContent, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonIcon, IonPage,
+} from '@ionic/vue'
+import { checkmarkOutline, logOutOutline, mailOutline, refreshOutline } from 'ionicons/icons'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import ErrorAlert from '@/components/ErrorAlert.vue'
 import PrimaryButton from '@/components/PrimaryButton.vue'
 import {
+  deconnecter,
   envoyerLienVerification,
   rechargerVerification,
 } from '@/services/auth'
@@ -133,95 +154,170 @@ async function renvoyerLien(): Promise<void> {
     chargementRenvoi.value = false
   }
 }
+
+async function seDeconnecter(): Promise<void> {
+  try {
+    await deconnecter()
+  } finally {
+    await router.replace('/connexion')
+  }
+}
 </script>
 
 <style scoped>
-.verify-page {
-  --background: #f8fafc;
+.center-title {
+  padding: 0 44px;
+  color: var(--app-text);
+  font-size: 17px;
+  font-weight: 800;
+  text-align: center;
 }
+
+.verify-page {
+  --background: var(--app-bg);
+}
+
 .verify-shell {
-  width: min(100% - 32px, 440px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: min(100% - 32px, 620px);
   min-height: 100%;
   margin: 0 auto;
-  padding: 40px 0 32px;
+  padding: 24px 0 calc(28px + env(safe-area-inset-bottom));
 }
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 28px;
-}
-.brand-logo {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  object-fit: cover;
-}
-.brand-name {
-  color: #111827;
-  font-size: 19px;
-  font-weight: 800;
-}
+
 .verify-card {
   display: grid;
+  width: 100%;
   gap: 18px;
-  padding: 22px;
-  background: #fff;
-  border: 1px solid #eef0f3;
-  border-radius: 18px;
-  box-shadow: 0 12px 34px rgba(15, 23, 42, 0.06);
+  padding: 28px 20px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-xl);
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-card);
+  text-align: center;
 }
+
+.icon-wrap {
+  position: relative;
+  width: fit-content;
+  margin: 0 auto;
+}
+
 .icon-circle {
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
-  color: #2563eb;
-  background: #eff6ff;
-  border-radius: 16px;
-  font-size: 24px;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+  font-size: 35px;
 }
+
+.icon-check {
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border: 3px solid var(--app-surface);
+  border-radius: 50%;
+  background: var(--app-accent-strong);
+  color: #ffffff;
+  font-size: 13px;
+}
+
 .heading h1 {
   margin: 0 0 8px;
-  color: #111827;
-  font-size: 24px;
+  color: var(--app-text);
+  font-size: 25px;
   font-weight: 800;
-  letter-spacing: -0.5px;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
 }
-.heading p,
-.spam-note {
+
+.heading p {
   margin: 0;
-  color: #6b7280;
+  color: var(--app-text-secondary);
   font-size: 14px;
-  line-height: 1.55;
+  line-height: 1.6;
 }
-.heading strong {
-  color: #111827;
-  overflow-wrap: anywhere;
+
+.email-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  justify-self: center;
+  max-width: 100%;
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: var(--app-radius-pill);
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+  font-size: 12px;
+  font-weight: 700;
 }
+
+.email-pill ion-icon {
+  flex: 0 0 auto;
+  font-size: 17px;
+}
+
+.email-pill span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .secondary-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   width: 100%;
-  min-height: 48px;
-  color: #2563eb;
-  background: #fff;
-  border: 1.5px solid #dbe3ef;
-  border-radius: 12px;
+  min-height: 50px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
+  background: var(--app-surface);
+  color: var(--app-primary);
+  font-family: inherit;
   font-size: 14px;
   font-weight: 700;
+  cursor: pointer;
 }
+
 .secondary-button:disabled {
-  color: #9ca3af;
-  background: #f9fafb;
+  color: var(--app-text-muted);
+  background: var(--app-surface-muted);
+  cursor: not-allowed;
 }
+
 .secondary-button ion-icon {
-  font-size: 18px;
+  font-size: 19px;
 }
-.spam-note {
-  text-align: center;
-  font-size: 12px;
+
+.logout-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 22px;
+  padding: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--app-text-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.logout-link ion-icon {
+  font-size: 18px;
 }
 </style>

@@ -4,18 +4,36 @@ import { auth } from '@/firebase/config'
 import type { AvecId } from '@/types/common'
 import type { Favori } from '@/types/favori'
 import type { Periodicite } from '@/constants/periodicites'
+import type { TypeTransaction } from '@/constants/typesTransaction'
 
 function utilisateur() {
   if (!auth.currentUser) throw new Error('Vous devez être connecté')
   return auth.currentUser
 }
 
-export async function ajouterFavori(donnees: { annonceId: string; titre: string; prix: number; periodicite?: Periodicite; villeNom: string; miniature?: string }): Promise<void> {
+export interface DonneesAjoutFavori {
+  annonceId: string
+  titre: string
+  prix: number
+  periodicite?: Periodicite
+  villeNom: string
+  miniature?: string
+  typeTransaction?: TypeTransaction
+  categorieId?: string
+}
+
+export async function ajouterFavori(donnees: DonneesAjoutFavori): Promise<void> {
   const uid = utilisateur().uid
   try {
     await setDoc(doc(db, 'utilisateurs', uid, 'favoris', donnees.annonceId), {
-      titre: donnees.titre, prix: donnees.prix, periodicite: donnees.periodicite ?? null,
-      villeNom: donnees.villeNom, miniature: donnees.miniature ?? null, creeLe: serverTimestamp(),
+      titre: donnees.titre,
+      prix: donnees.prix,
+      periodicite: donnees.periodicite ?? null,
+      villeNom: donnees.villeNom,
+      miniature: donnees.miniature ?? null,
+      typeTransaction: donnees.typeTransaction ?? null,
+      categorieId: donnees.categorieId ?? null,
+      creeLe: serverTimestamp(),
     })
   } catch { throw new Error('Impossible d’ajouter cette annonce aux favoris') }
 }

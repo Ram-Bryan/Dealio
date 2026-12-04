@@ -3,9 +3,10 @@
     <label :for="inputId">{{ label }}</label>
     <div class="phone-row" :class="{ 'has-error': Boolean(error) }">
       <button type="button" class="country-trigger" :aria-label="`Pays : ${paysSelectionne.nom} ${paysSelectionne.indicatif}. Choisir le pays`" @click="ouvrirPays">
+        <ion-icon :icon="callOutline" class="phone-icon" />
         <span class="flag">{{ paysSelectionne.drapeau }}</span>
         <span class="country-code">{{ paysSelectionne.indicatif }}</span>
-        <ion-icon :icon="chevronDownOutline" />
+        <ion-icon :icon="chevronDownOutline" class="chevron" />
       </button>
       <ion-input
         :id="inputId"
@@ -63,7 +64,7 @@ import {
 import examples from 'libphonenumber-js/mobile/examples'
 import { formaterSaisieTelephone } from '@/utils/telephone'
 import { IonModal, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonSearchbar, IonList, IonItem, IonLabel, IonIcon, IonInput } from '@ionic/vue'
-import { chevronDownOutline } from 'ionicons/icons'
+import { callOutline, chevronDownOutline } from 'ionicons/icons'
 
 interface Pays { code: CountryCode; nom: string; indicatif: string; drapeau: string; exemple: string }
 
@@ -179,17 +180,76 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.telephone-field { display: grid; gap: 7px; margin-bottom: 16px; }
-label { font-size: 14px; font-weight: 700; color: #1f2937; }
-.phone-row { display: grid; grid-template-columns: auto 1fr; align-items: center; min-height: 52px; border: 1.5px solid var(--app-field-border); border-radius: var(--app-radius); background: var(--app-field-background); box-sizing: border-box; }
-@media (hover: hover) { .phone-row:not(.has-error):hover { background: var(--app-field-background-hover); border-color: var(--app-field-border-hover); } }
-.phone-row:focus-within { background: var(--app-field-background-hover); border-color: var(--ion-color-primary); box-shadow: var(--app-field-focus-shadow); }
-.phone-row.has-error { border-color: var(--ion-color-danger); background: #fef2f2; }
-.country-trigger { height: 52px; max-width: 190px; display: flex; align-items: center; gap: 6px; border: 0; border-right: 1px solid #eef0f3; background: transparent; padding: 0 10px; color: #111827; font-weight: 700; cursor: pointer; }
+.telephone-field { display: grid; gap: 0; margin-bottom: 16px; }
+
+label {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--app-text);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.phone-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  min-height: 52px;
+  border: 1px solid var(--app-field-border);
+  border-radius: var(--app-radius);
+  background: var(--app-field-background);
+  box-sizing: border-box;
+}
+
+.phone-row:focus-within {
+  background: var(--app-surface);
+  border-color: var(--app-primary);
+  box-shadow: var(--app-field-focus-shadow);
+}
+
+.phone-row.has-error {
+  border-color: var(--app-danger);
+  background: var(--app-danger-surface);
+}
+
+.country-trigger {
+  height: 50px;
+  max-width: 180px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-right: 1px solid var(--app-field-border);
+  background: transparent;
+  padding: 0 10px 0 13px;
+  color: var(--app-text);
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.phone-icon {
+  font-size: 17px;
+  color: var(--app-text-secondary);
+}
+
 .country-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 600; }
 .country-code { font-size: 13px; white-space: nowrap; }
-.country-trigger ion-icon { font-size: 16px; color: #9ca3af; }
-.flag { font-size: 21px; line-height: 1; }.flag.large { margin-right: 12px; font-size: 25px; }
-ion-input { --padding-start: 12px; --padding-end: 12px; --background: transparent; --border-width: 0; --highlight-height: 0; }
-.field-error { color: var(--ion-color-danger); font-size: 12px; margin: 0; }
+.country-trigger .chevron { font-size: 15px; color: var(--app-text-muted); }
+.flag { font-size: 19px; line-height: 1; }
+.flag.large { margin-right: 12px; font-size: 25px; }
+
+ion-input {
+  --padding-start: 12px;
+  --padding-end: 12px;
+  --background: transparent;
+  --border-width: 0;
+  --highlight-height: 0;
+  --color: var(--app-text);
+  --placeholder-color: var(--app-text-muted);
+  min-height: 50px;
+  font-size: 15px;
+  font-weight: 500;
+}
 </style>

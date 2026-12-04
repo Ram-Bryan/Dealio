@@ -1,31 +1,39 @@
 <template>
   <div class="ville-field">
-    <label>Ville</label>
+    <label>Ville / Quartier (Madagascar)</label>
     <div class="ville-control" :class="{ 'has-error': Boolean(props.error) }">
+      <ion-icon :icon="locationOutline" class="ville-icon" aria-hidden="true" />
       <ion-input
         :value="recherche"
-        placeholder="Rechercher une commune"
+        placeholder="Sélectionner une localité"
         @ion-input="rechercher"
         @ion-blur="$emit('blur')"
       />
+      <ion-icon :icon="chevronDownOutline" class="ville-chevron" aria-hidden="true" />
     </div>
-    <p v-if="props.error" class="ville-error">{{ props.error }}</p>
+    <p v-if="props.error" class="field-error">{{ props.error }}</p>
   </div>
   <ion-list v-if="resultats.length" class="ville-results">
     <ion-item
       v-for="ville in resultats"
       :key="ville.id"
       button
+      lines="none"
       @click="choisir(ville)"
     >
-      {{ ville.nom }} ({{ ville.district }})
+      <ion-icon :icon="locationOutline" slot="start" class="result-icon" />
+      <ion-label>
+        <h3>{{ ville.nom }}</h3>
+        <p>{{ ville.district }}</p>
+      </ion-label>
     </ion-item>
   </ion-list>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { IonInput, IonItem, IonList } from '@ionic/vue'
+import { IonInput, IonItem, IonLabel, IonList, IonIcon } from '@ionic/vue'
+import { chevronDownOutline, locationOutline } from 'ionicons/icons'
 import { rechercherVilles } from '@/services/villes'
 import type { Ville } from '@/types/ville'
 
@@ -40,6 +48,7 @@ async function rechercher(event: CustomEvent) {
   if (recherche.value.length < 2) { resultats.value = []; return }
   resultats.value = await rechercherVilles(recherche.value).catch(() => [])
 }
+
 function choisir(ville: Ville) {
   emit('update:modelValue', { villeId: ville.id, villeNom: `${ville.nom} (${ville.district})` })
   recherche.value = ville.nom
@@ -49,20 +58,90 @@ function choisir(ville: Ville) {
 </script>
 
 <style scoped>
-.ville-field { display:grid; gap:7px; }
-.ville-field label { font-size:13px; font-weight:600; color:#4b5563; }
-.ville-control { min-height:48px; border:1.5px solid var(--app-field-border); border-radius:var(--app-radius); background:var(--app-field-background); box-sizing:border-box; }
-.ville-control.has-error {
-  border-color: var(--ion-color-danger);
-  background: #fef2f2;
+.ville-field { display: grid; gap: 0; }
+
+.ville-field label {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--app-text);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
-.ville-error {
+
+.ville-control {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  border: 1px solid var(--app-field-border);
+  border-radius: var(--app-radius);
+  background: var(--app-field-background);
+  box-sizing: border-box;
+}
+
+.ville-control.has-error { border-color: var(--app-danger); background: var(--app-danger-surface); }
+.ville-control:focus-within { background: var(--app-surface); border-color: var(--app-primary); box-shadow: var(--app-field-focus-shadow); }
+
+.ville-icon {
+  flex: 0 0 auto;
+  margin-left: 14px;
+  color: var(--app-text-secondary);
+  font-size: 19px;
+  pointer-events: none;
+}
+
+.ville-chevron {
+  flex: 0 0 auto;
+  margin-right: 14px;
+  color: var(--app-text-muted);
+  font-size: 16px;
+  pointer-events: none;
+}
+
+.ville-control ion-input {
+  --background: transparent;
+  --border-width: 0;
+  --highlight-height: 0;
+  --padding-start: 10px;
+  --padding-end: 8px;
+  --color: var(--app-text);
+  --placeholder-color: var(--app-text-muted);
+  min-height: 50px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.ville-results {
+  margin: 8px 0 0;
+  padding: 4px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-floating);
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.ville-results ion-item {
+  --background: transparent;
+  --color: var(--app-text);
+  --padding-start: 10px;
+  --inner-padding-end: 10px;
+  --min-height: 52px;
+  border-radius: var(--app-radius-sm);
+}
+
+.result-icon { color: var(--app-primary); font-size: 18px; }
+
+.ville-results h3 {
   margin: 0;
-  color: var(--ion-color-danger);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ville-results p {
+  margin: 2px 0 0;
+  color: var(--app-text-secondary);
   font-size: 12px;
 }
-@media (hover:hover) { .ville-control:hover { background:var(--app-field-background-hover); border-color:var(--app-field-border-hover); } }
-.ville-control:focus-within { background:var(--app-field-background-hover); border-color:var(--ion-color-primary); box-shadow:var(--app-field-focus-shadow); }
-.ville-control ion-input { --background:transparent; --border-width:0; --highlight-height:0; --padding-start:14px; --padding-end:14px; --placeholder-color:#9ca3af; --placeholder-opacity:0.72; min-height:46px; }
-.ville-results { margin:6px 0 0; border:1px solid #edf0f4; border-radius:12px; box-shadow:0 8px 20px rgba(15,23,42,.08); }
 </style>

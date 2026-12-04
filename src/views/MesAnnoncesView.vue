@@ -1,89 +1,118 @@
 <template>
   <ion-page>
-    <ion-header>
+    <ion-header class="app-header">
       <ion-toolbar>
-        <ion-title>Mes annonces</ion-title>
+        <div class="list-topbar">
+          <button type="button" class="icon-button back-button" aria-label="Retour" @click="retour">
+            <ion-icon :icon="arrowBackOutline" />
+          </button>
+          <h1>Mes annonces</h1>
+          <span class="pro-pill">
+            <ion-icon :icon="sparklesOutline" aria-hidden="true" />
+            Dealio Pro
+          </span>
+        </div>
       </ion-toolbar>
     </ion-header>
 
-    <ion-content class="mes-annonces-content">
-      <main class="mes-annonces-main">
-        <SkeletonLoading v-if="chargement" />
+    <ion-content class="list-page">
+      <main class="page-main page-main--tab list-main">
+        <div class="segmented" role="tablist" aria-label="Filtrer mes annonces">
+          <button
+            type="button"
+            role="tab"
+            class="segment"
+            :class="{ 'segment--active': onglet === 'actives' }"
+            :aria-selected="onglet === 'actives'"
+            @click="onglet = 'actives'"
+          >
+            Actives
+            <span class="segment-count">{{ actives.length }}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="segment"
+            :class="{ 'segment--active': onglet === 'conclues' }"
+            :aria-selected="onglet === 'conclues'"
+            @click="onglet = 'conclues'"
+          >
+            Vendues ou Louées
+            <span class="segment-count">{{ conclues.length }}</span>
+          </button>
+        </div>
+
+        <SkeletonLoading v-if="chargement" variant="cards" :lignes="3" />
 
         <EmptyState
-          v-else-if="!annonces.length"
-          titre="Aucune annonce"
-          message="Publiez votre première annonce."
-          action-label="Créer une annonce"
+          v-else-if="!annoncesAffichees.length"
+          :titre="onglet === 'actives' ? 'Aucune annonce active' : 'Aucune annonce conclue'"
+          :message="onglet === 'actives'
+            ? 'Publiez votre première annonce pour la voir apparaître ici.'
+            : 'Les annonces vendues ou louées apparaîtront ici.'"
+          :action-label="onglet === 'actives' ? 'Créer une annonce' : ''"
+          :icon-name="onglet === 'actives' ? fileTrayFullOutline : checkmarkDoneOutline"
           @action="router.push('/publier')"
         />
 
-        <div v-else class="list">
+        <div v-else class="annonce-list">
           <article
-            v-for="a in annonces"
-            :key="a.id"
-            class="card"
-            @click="router.push(`/annonces/${a.id}`)"
+            v-for="annonce in annoncesAffichees"
+            :key="annonce.id"
+            class="annonce-card"
+            @click="ouvrir(annonce.id)"
           >
-            <!-- Badge statut en haut à droite -->
-            <span class="badge app-badge app-badge--status" :class="[`badge--${a.statut}`, `app-badge--${a.statut}`]">
-              {{ STATUTS[a.statut].libelle }}
-            </span>
+            <div class="card-head">
+              <div class="card-media">
+                <img :src="annonce.miniature || placeholder" :alt="annonce.titre" loading="lazy">
+                <span class="status-pill" :class="annonce.statut === 'publie' ? 'status-pill--active' : 'status-pill--done'">
+                  {{ annonce.statut === 'publie' ? 'Active' : (annonce.typeTransaction === 'vente' ? 'Vendue' : 'Louée') }}
+                </span>
+              </div>
 
-            <!-- Miniature -->
-            <div class="card-media">
-              <img :src="a.miniature || placeholder" :alt="a.titre" loading="lazy">
+              <div class="card-info">
+                <span class="card-category">{{ categorie(annonce) }}</span>
+                <h2 class="card-title">{{ annonce.titre }}</h2>
+                <p class="card-price">
+                  {{ formaterPrix(annonce.prix) }}<small v-if="annonce.periodicite">/{{ annonce.periodicite }}</small>
+                </p>
+                <p class="card-location">
+                  <ion-icon :icon="locationOutline" aria-hidden="true" />
+                  <span>{{ annonce.localisation.villeNom }}</span>
+                </p>
+              </div>
             </div>
 
-            <!-- Infos + actions -->
-            <div class="card-body">
-              <div class="card-info">
-                <h3 class="card-title">{{ a.titre }}</h3>
+            <div class="card-actions" @click.stop>
+              <RouterLink :to="`/annonces/${annonce.id}/modifier`" class="action action--soft">
+                <ion-icon :icon="pencilOutline" aria-hidden="true" />
+                Modifier
+              </RouterLink>
 
-                <div class="card-price">
-                  <span class="price-value">{{ formaterPrix(a.prix) }}</span>
-                  <span v-if="a.periodicite" class="price-period">/{{ a.periodicite }}</span>
-                </div>
-              </div>
+              <button
+                v-if="annonce.statut === 'publie'"
+                type="button"
+                class="action action--confirm"
+                @click="changer(annonce, 'conclu')"
+              >
+                <ion-icon :icon="checkmarkCircleOutline" aria-hidden="true" />
+                {{ annonce.typeTransaction === 'vente' ? 'Vendu' : 'Loué' }}
+              </button>
 
-              <div class="card-actions" @click.stop>
-                <ion-button
-                  size="small"
-                  fill="outline"
-                  class="action-btn app-button-outline"
-                  :router-link="`/annonces/${a.id}/modifier`"
-                >
-                  Modifier
-                </ion-button>
+              <button
+                v-else
+                type="button"
+                class="action action--soft"
+                @click="changer(annonce, 'publie')"
+              >
+                <ion-icon :icon="refreshOutline" aria-hidden="true" />
+                Republier
+              </button>
 
-                <ion-button
-                  v-if="a.statut === 'publie'"
-                  size="small"
-                  class="action-btn action-btn--primary app-button-primary"
-                  @click="changer(a, 'conclu')"
-                >
-                  {{ a.typeTransaction === 'vente' ? 'Vendue' : 'Louée' }}
-                </ion-button>
-
-                <ion-button
-                  v-if="a.statut === 'conclu'"
-                  size="small"
-                  fill="outline"
-                  class="action-btn action-btn--outline-primary app-button-outline"
-                  @click="changer(a, 'publie')"
-                >
-                  Republier
-                </ion-button>
-
-                <button
-                  type="button"
-                  class="action-delete"
-                  aria-label="Supprimer"
-                  @click="supprimer(a)"
-                >
-                  <ion-icon :icon="trashOutline" />
-                </button>
-              </div>
+              <button type="button" class="action action--danger" @click="supprimer(annonce)">
+                <ion-icon :icon="trashOutline" aria-hidden="true" />
+                Supprimer
+              </button>
             </div>
           </article>
         </div>
@@ -93,206 +122,452 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import {
-  IonPage, IonHeader, IonToolbar, IonTitle, IonContent,
-  IonButton, IonIcon, alertController, onIonViewWillEnter,
+  IonPage, IonHeader, IonToolbar, IonContent, IonIcon,
+  alertController, toastController, onIonViewWillEnter,
 } from '@ionic/vue'
-import { trashOutline } from 'ionicons/icons'
+import {
+  arrowBackOutline, checkmarkCircleOutline, checkmarkDoneOutline,
+  fileTrayFullOutline, locationOutline, pencilOutline, refreshOutline,
+  sparklesOutline, trashOutline,
+} from 'ionicons/icons'
 import SkeletonLoading from '@/components/SkeletonLoading.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import { listerMesAnnonces, changerStatut, formaterPrix } from '@/services/annonces'
-import { STATUTS } from '@/constants/statuts'
+import { TYPES_TRANSACTION } from '@/constants/typesTransaction'
+import { useCategories } from '@/composables/useCategories'
 import placeholder from '@/assets/images/placeholder-annonce.svg'
 import type { Annonce } from '@/types/annonce'
 import type { AvecId } from '@/types/common'
 
 const router = useRouter()
+const { nomCategorie, charger: chargerCategories } = useCategories()
+
 const annonces = ref<AvecId<Annonce>[]>([])
 const chargement = ref(true)
+const onglet = ref<'actives' | 'conclues'>('actives')
+
+const actives = computed(() => annonces.value.filter((annonce) => annonce.statut === 'publie'))
+const conclues = computed(() => annonces.value.filter((annonce) => annonce.statut === 'conclu'))
+const annoncesAffichees = computed(() =>
+  onglet.value === 'actives' ? actives.value : conclues.value,
+)
+
+function categorie(annonce: AvecId<Annonce>): string {
+  const nom = nomCategorie(annonce.categorieId)
+  const type = TYPES_TRANSACTION[annonce.typeTransaction].libelle
+  return nom ? `${nom} • ${type}` : type
+}
 
 async function charger() {
-  annonces.value = await listerMesAnnonces().catch(() => [])
-  chargement.value = false
+  chargement.value = true
+  try {
+    annonces.value = await listerMesAnnonces()
+  } catch {
+    annonces.value = []
+  } finally {
+    chargement.value = false
+  }
 }
 
-async function changer(a: AvecId<Annonce>, vers: 'publie' | 'conclu' | 'supprime') {
-  await changerStatut(a.id, a.statut, vers)
-  await charger()
+onIonViewWillEnter(async () => {
+  await Promise.all([charger(), chargerCategories()])
+})
+
+function ouvrir(id: string): void {
+  void router.push(`/annonces/${id}`)
 }
 
-async function supprimer(a: any) {
+function retour(): void {
+  if (window.history.length > 1) router.back()
+  else void router.replace('/accueil')
+}
+
+async function changer(annonce: AvecId<Annonce>, vers: 'publie' | 'conclu') {
+  try {
+    await changerStatut(annonce.id, annonce.statut, vers)
+    annonce.statut = vers
+    const toast = await toastController.create({
+      message: vers === 'conclu' ? 'Annonce marquée comme conclue' : 'Annonce republiée',
+      duration: 2000,
+      position: 'top',
+      cssClass: 'success-toast',
+    })
+    await toast.present()
+    if (vers === 'conclu') onglet.value = 'conclues'
+    else onglet.value = 'actives'
+  } catch (e) {
+    const toast = await toastController.create({
+      message: e instanceof Error ? e.message : 'Impossible de changer le statut',
+      duration: 2500,
+      position: 'top',
+      cssClass: 'error-toast',
+    })
+    await toast.present()
+  }
+}
+
+async function supprimer(annonce: AvecId<Annonce>) {
   const alerte = await alertController.create({
-    header: 'Supprimer ?',
-    message: 'Cette annonce sera supprimée.',
+    header: 'Supprimer cette annonce ?',
+    message: 'Cette action est définitive et l’annonce ne sera plus visible.',
     buttons: [
       { text: 'Annuler', role: 'cancel' },
-      { text: 'Supprimer', role: 'destructive', handler: () => changer(a, 'supprime') },
+      {
+        text: 'Supprimer',
+        role: 'destructive',
+        handler: () => { void confirmerSuppression(annonce) },
+      },
     ],
   })
   await alerte.present()
 }
 
-onIonViewWillEnter(charger)
+async function confirmerSuppression(annonce: AvecId<Annonce>) {
+  try {
+    await changerStatut(annonce.id, annonce.statut, 'supprime')
+    annonces.value = annonces.value.filter((item) => item.id !== annonce.id)
+    const toast = await toastController.create({
+      message: 'Annonce supprimée',
+      duration: 2000,
+      position: 'top',
+      cssClass: 'success-toast',
+    })
+    await toast.present()
+  } catch (e) {
+    const toast = await toastController.create({
+      message: e instanceof Error ? e.message : 'Impossible de supprimer l’annonce',
+      duration: 2500,
+      position: 'top',
+      cssClass: 'error-toast',
+    })
+    await toast.present()
+  }
+}
 </script>
 
 <style scoped>
-/* ---------- Page ---------- */
-.mes-annonces-content {
-  --background: #f7f8fa;
-}
-.mes-annonces-main {
-  padding: 16px 16px 100px;
-  max-width: 720px;
-  margin: 0 auto;
-}
-
-/* ---------- Liste ---------- */
-.list {
+.list-topbar {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 0 16px;
 }
 
-/* ---------- Carte cliquable ---------- */
-.card {
-  position: relative; /* nécessaire pour positionner le badge en absolu */
+.list-topbar h1 {
+  flex: 1;
+  margin: 0;
+  color: var(--app-text);
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.back-button {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border: 0;
+  background: transparent;
+  color: var(--app-text);
+  justify-self: start;
+}
+
+.back-button ion-icon {
+  font-size: 24px;
+}
+
+.pro-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: var(--app-radius-pill);
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.pro-pill ion-icon {
+  font-size: 15px;
+}
+
+.list-page {
+  --background: var(--app-bg);
+}
+
+.list-main {
+  padding-top: 14px;
+}
+
+/* Segments */
+.segmented {
   display: grid;
-  grid-template-columns: 100px 1fr;
-  gap: 14px;
-  background: #ffffff;
-  border: 1px solid #eef0f3;
-  border-radius: 18px;
-  padding: 14px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 16px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
+  background: var(--app-surface-muted);
+}
+
+.segment {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--app-text-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.15s;
+  transition: background 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+.segment--active {
+  background: var(--app-surface);
+  color: var(--app-primary);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.segment-count {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--app-radius-pill);
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.segment--active .segment-count {
+  background: var(--app-primary-soft-strong);
+}
+
+/* Cartes */
+.annonce-list {
+  display: grid;
+  gap: 14px;
+}
+
+.annonce-card {
+  padding: 12px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-lg);
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-card);
+  cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  transition: transform 160ms ease, box-shadow 160ms ease;
 }
-.card:active {
+
+.annonce-card:active {
   transform: scale(0.99);
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-  border-color: #e0e3e8;
 }
 
-/* ---------- Badge statut (coin supérieur droit) ---------- */
-.badge {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 1;
-  text-transform: uppercase;
-  padding: 3px 8px;
-  border-radius: 6px;
+.card-head {
+  display: flex;
+  gap: 12px;
+  min-width: 0;
 }
 
-/* ---------- Média ---------- */
 .card-media {
-  width: 100px;
-  height: 100px;
-  border-radius: 12px;
+  position: relative;
+  width: 108px;
+  height: 108px;
+  flex: 0 0 108px;
   overflow: hidden;
-  background: #f2f3f6;
-  flex-shrink: 0;
+  border-radius: var(--app-radius-md);
+  background: var(--app-field-background);
 }
+
 .card-media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  display: block;
 }
 
-/* ---------- Body ---------- */
-.card-body {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  min-width: 0;
-  gap: 10px;
+.status-pill {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  padding: 4px 8px;
+  border-radius: var(--app-radius-pill);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
 }
+
+.status-pill--active {
+  background: var(--app-accent-soft);
+  color: var(--app-accent-strong);
+}
+
+.status-pill--done {
+  background: var(--app-amber-soft);
+  color: var(--app-amber);
+}
+
 .card-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
   min-width: 0;
+  padding-top: 2px;
 }
 
-/* Titre (avec padding-right pour éviter le badge) */
-.card-title {
-  margin: 0 0 8px;
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: -0.3px;
-  line-height: 1.3;
-  color: #0f172a;
-  padding-right: 70px; /* laisse la place au badge */
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+.card-category {
   overflow: hidden;
+  color: var(--app-text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* Prix */
+.card-title {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--app-text);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
 .card-price {
   display: flex;
   align-items: baseline;
-  gap: 4px;
-}
-.price-value {
-  font-size: 16px;
-  font-weight: 700;
-  color: #0f172a;
-  letter-spacing: -0.2px;
-}
-.price-period {
-  font-size: 11px;
-  font-weight: 500;
-  color: #9ca3af;
+  gap: 2px;
+  margin: 1px 0 0;
+  color: var(--app-primary);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  white-space: nowrap;
 }
 
-/* ---------- Actions ---------- */
-.card-actions {
+.card-price small {
+  color: var(--app-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.card-location {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
+  min-width: 0;
+  margin: 2px 0 0;
+  color: var(--app-text-secondary);
+  font-size: 11px;
+  font-weight: 500;
 }
 
-/* Largeur identique pour TOUS les boutons */
-.action-btn {
-  --border-radius: 8px;
-  --padding-start: 0;
-  --padding-end: 0;
-  height: 32px;
-  width: 80px;
-  min-width: 80px;
-  flex-shrink: 0;
-  margin: 0;
+.card-location ion-icon {
+  flex: 0 0 auto;
+  color: var(--app-text-muted);
   font-size: 13px;
-  font-weight: 600;
-  text-transform: none;
-}
-.action-btn--primary {
-  --border-color: transparent;
-}
-/* Republier : fond blanc, contour bleu, texte bleu */
-.action-btn--outline-primary {
-  --border-color: var(--app-button-primary-outline-border);
-  --color: var(--ion-color-primary);
 }
 
-/* Bouton supprimer en icône seule */
-.action-delete {
-  margin-left: auto;
-  width: 32px;
-  height: 32px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: #dc2626;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: background 0.15s;
-  flex-shrink: 0;
+.card-location span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.action-delete ion-icon { font-size: 18px; }
-.action-delete:active { background: #fef2f2; }
+
+.ion-palette-dark .card-price {
+  color: #b6c4ff;
+}
+
+/* Actions */
+.card-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--app-border);
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--app-radius-sm);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 150ms ease, background 160ms ease;
+}
+
+.action:active {
+  transform: scale(0.97);
+}
+
+.action ion-icon {
+  font-size: 16px;
+}
+
+.action--soft {
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+}
+
+.action--confirm {
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+}
+
+.action--danger {
+  background: var(--app-danger-surface);
+  color: #c1121f;
+}
+
+.ion-palette-dark .action--danger {
+  color: var(--app-danger);
+}
+
+@media (max-width: 360px) {
+  .card-media {
+    width: 88px;
+    height: 88px;
+    flex-basis: 88px;
+  }
+
+  .card-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .action--danger {
+    grid-column: 1 / -1;
+  }
+}
 </style>

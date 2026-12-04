@@ -1,13 +1,18 @@
 <template>
   <ion-page>
-    <ion-header>
+    <ion-header class="app-header home-header">
       <ion-toolbar>
-        <ion-title>Annonces</ion-title>
-        <ion-buttons slot="end">
-          <ion-button aria-label="Filtres" @click="ouvrirFiltres = true">
-            <ion-icon :icon="optionsOutline" slot="icon-only" />
-          </ion-button>
-        </ion-buttons>
+        <div class="home-topbar">
+          <div class="brand">
+            <img src="/icon-app.png" alt="" class="brand-logo">
+            <span class="brand-name">Dealio</span>
+          </div>
+
+          <button type="button" class="notif-button" aria-label="Voir les notifications" @click="router.push('/notifications')">
+            <ion-icon :icon="notificationsOutline" />
+            <span v-if="notifications.nombre > 0" class="notif-dot" />
+          </button>
+        </div>
       </ion-toolbar>
     </ion-header>
 
@@ -16,70 +21,86 @@
         <ion-refresher-content />
       </ion-refresher>
 
-      <main class="accueil-main">
-        <SkeletonLoading v-if="chargement" :lignes="5" />
+      <main class="page-main page-main--tab home-main">
+        <div class="search-shell">
+          <ion-icon :icon="searchOutline" class="search-icon" aria-hidden="true" />
+          <input
+            v-model="recherche"
+            type="search"
+            class="search-input"
+            placeholder="Rechercher à Madagascar (villa, 4x4, iPhone…)"
+            aria-label="Rechercher une annonce"
+          >
+          <button
+            v-if="recherche"
+            type="button"
+            class="clear-search"
+            aria-label="Effacer la recherche"
+            @click="recherche = ''"
+          >
+            <ion-icon :icon="closeCircleOutline" />
+          </button>
+          <button
+            type="button"
+            class="filter-button"
+            :class="{ 'filter-button--active': filtresActifs }"
+            aria-label="Ouvrir les filtres"
+            @click="ouvrirFiltres = true"
+          >
+            <ion-icon :icon="optionsOutline" />
+          </button>
+        </div>
 
-        <ErrorMessage v-else-if="erreur" :message="erreur" />
+        <div class="chip-row category-row" aria-label="Filtrer par catégorie">
+          <button type="button" class="chip" :class="{ 'chip--active': !filtres.categorieId }" @click="filtrerCategorie(null)">
+            Tout
+          </button>
+          <button
+            v-for="categorie in categories"
+            :key="categorie.id"
+            type="button"
+            class="chip"
+            :class="{ 'chip--active': filtres.categorieId === categorie.id }"
+            @click="filtrerCategorie(categorie.id)"
+          >
+            {{ categorie.libelle }}
+          </button>
+        </div>
+
+        <header class="feed-heading">
+          <h1>À la une</h1>
+          <span class="pill pill--primary">
+            <ion-icon :icon="locationOutline" />
+            {{ filtres.villeNom || 'Madagascar' }}
+          </span>
+        </header>
+
+        <SkeletonLoading v-if="chargement" variant="cards" :lignes="3" />
+
+        <ErrorMessage v-else-if="erreur" :message="erreur" retry-label="Réessayer" @retry="charger(true)" />
 
         <EmptyState
-          v-else-if="!annonces.length"
+          v-else-if="!annoncesAffichees.length"
           titre="Aucune annonce"
-          message="Il n'y a encore aucune annonce à découvrir."
+          :message="recherche ? 'Aucun résultat pour cette recherche. Essayez un autre mot-clé.' : 'Il n’y a encore aucune annonce à découvrir.'"
           action-label="Créer une annonce"
+          :icon-name="searchOutline"
           @action="router.push('/publier')"
         />
 
-        <div v-else class="grid">
-          <article
-            v-for="annonce in annonces"
-            :key="annonce.id"
-            class="card"
-            @click="router.push(`/annonces/${annonce.id}`)"
-          >
-            <!-- Image -->
-            <div class="card-media">
-              <img :src="annonce.miniature || placeholder" :alt="annonce.titre" loading="lazy">
-              <div class="media-overlay" aria-hidden="true" />
+        <template v-else>
+          <CarteAnnonce :annonce="annoncesAffichees[0]" featured />
 
-              <span class="badge-type app-badge app-badge--category">
-                {{ TYPES_TRANSACTION[annonce.typeTransaction].libelle }}
-              </span>
-            </div>
+          <div class="feed-grid">
+            <CarteAnnonce
+              v-for="annonce in annoncesAffichees.slice(1)"
+              :key="annonce.id"
+              :annonce="annonce"
+            />
+          </div>
+        </template>
 
-            <!-- Body -->
-            <div class="card-body">
-              <!-- Ligne : infos à gauche, favori à droite -->
-              <div class="card-head">
-                <div class="title-block">
-                  <h3 class="card-title">{{ annonce.titre }}</h3>
-
-                  <div class="price-block">
-                    <span class="price-value">{{ formaterPrix(annonce.prix) }}</span>
-                    <span v-if="annonce.periodicite" class="price-period">/{{ annonce.periodicite }}</span>
-                  </div>
-
-                  <div class="card-location">{{ annonce.localisation.villeNom }}</div>
-                </div>
-
-                <div class="card-favorite" @click.stop>
-                  <BoutonFavori
-                    :annonce-id="annonce.id"
-                    :titre="annonce.titre"
-                    :prix="annonce.prix"
-                    :periodicite="annonce.periodicite"
-                    :ville-nom="annonce.localisation.villeNom"
-                    :miniature="annonce.miniature"
-                  />
-                </div>
-              </div>
-
-              <!-- Description tronquée -->
-              <p class="card-description">{{ annonce.description }}</p>
-            </div>
-          </article>
-        </div>
-
-        <ion-infinite-scroll v-if="!fin" @ion-infinite="chargerPlus">
+        <ion-infinite-scroll v-if="!fin && !recherche" @ion-infinite="chargerPlus">
           <ion-infinite-scroll-content />
         </ion-infinite-scroll>
       </main>
@@ -96,42 +117,70 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import type { DocumentSnapshot } from 'firebase/firestore'
 import {
-  IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton,
-  IonIcon, IonContent,
+  IonPage, IonHeader, IonToolbar, IonContent, IonIcon,
   IonRefresher, IonRefresherContent,
   IonInfiniteScroll, IonInfiniteScrollContent,
 } from '@ionic/vue'
-import { optionsOutline } from 'ionicons/icons'
+import {
+  closeCircleOutline, locationOutline, notificationsOutline, optionsOutline, searchOutline,
+} from 'ionicons/icons'
 import SkeletonLoading from '@/components/SkeletonLoading.vue'
 import ErrorMessage from '@/components/ErrorMessage.vue'
 import EmptyState from '@/components/EmptyState.vue'
-import BoutonFavori from '@/components/BoutonFavori.vue'
 import ModalFiltres from '@/components/ModalFiltres.vue'
-import placeholder from '@/assets/images/placeholder-annonce.svg'
-import { listerAnnonces, formaterPrix, type FiltresAnnonces, type ResultatListe } from '@/services/annonces'
-import { TYPES_TRANSACTION } from '@/constants/typesTransaction'
+import CarteAnnonce from '@/components/CarteAnnonce.vue'
+import { listerAnnonces, type FiltresAnnonces, type ResultatListe } from '@/services/annonces'
+import { useCategories } from '@/composables/useCategories'
+import { useNotificationsStore } from '@/stores/notifications'
 import { messageErreurClient } from '@/utils/errors'
 import type { AvecId } from '@/types/common'
 import type { Annonce } from '@/types/annonce'
 
 const router = useRouter()
+const notifications = useNotificationsStore()
+const { categories, charger: chargerCategories } = useCategories()
+
 const annonces = ref<AvecId<Annonce>[]>([])
 const chargement = ref(true)
 const erreur = ref('')
 const fin = ref(false)
-let curseur: any = null
+const recherche = ref('')
+let curseur: DocumentSnapshot | null = null
 const ouvrirFiltres = ref(false)
 const filtres = ref<FiltresAnnonces>({})
+
+const filtresActifs = computed(() =>
+  Boolean(filtres.value.categorieId || filtres.value.typeTransaction || filtres.value.villeId || filtres.value.prixMin !== undefined || filtres.value.prixMax !== undefined),
+)
+
+const annoncesAffichees = computed(() => {
+  const terme = normaliser(recherche.value.trim())
+  if (!terme) return annonces.value
+  return annonces.value.filter((annonce) => {
+    const contenu = normaliser([
+      annonce.titre,
+      annonce.description,
+      annonce.localisation.villeNom,
+      annonce.proprietaireNom,
+    ].join(' '))
+    return contenu.includes(terme)
+  })
+})
+
+function normaliser(valeur: string): string {
+  return valeur.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('fr')
+}
 
 async function charger(reset = false) {
   if (reset) { curseur = null; annonces.value = [] }
   chargement.value = reset
   erreur.value = ''
   try {
-    const r: ResultatListe = await listerAnnonces(filtres.value, curseur)
+    const r: ResultatListe = await listerAnnonces(filtres.value, curseur ?? undefined)
     annonces.value.push(...r.annonces)
     curseur = r.curseur
     fin.value = !r.curseur || r.annonces.length === 0
@@ -141,8 +190,24 @@ async function charger(reset = false) {
     chargement.value = false
   }
 }
-async function chargerPlus(e: any) { await charger(false); e.target.complete() }
-async function rafraichir(e: any) { await charger(true); e.target.complete() }
+
+async function chargerPlus(e: CustomEvent) {
+  await charger(false)
+  await (e.target as unknown as { complete: () => Promise<void> }).complete()
+}
+
+async function rafraichir(e: CustomEvent) {
+  await charger(true)
+  await (e.target as unknown as { complete: () => Promise<void> }).complete()
+}
+
+async function filtrerCategorie(categorieId: string | null) {
+  const prochain: FiltresAnnonces = { ...filtres.value }
+  if (categorieId) prochain.categorieId = categorieId
+  else delete prochain.categorieId
+  filtres.value = prochain
+  await charger(true)
+}
 
 async function appliquerFiltres(nouveauxFiltres: FiltresAnnonces) {
   filtres.value = nouveauxFiltres
@@ -156,154 +221,206 @@ async function reinitialiserFiltres() {
   await charger(true)
 }
 
-onMounted(() => charger(true))
+onMounted(async () => {
+  await Promise.all([charger(true), chargerCategories()])
+})
 </script>
 
 <style scoped>
-/* ---------- Page ---------- */
-.accueil-content {
-  --background: #f7f8fa;
-}
-.accueil-main {
-  padding: 16px 16px 100px;
-  max-width: 720px;
-  margin: 0 auto;
+.home-header ion-toolbar {
+  --min-height: 60px;
 }
 
-/* ---------- Grille ---------- */
-.grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 16px;
-  margin-top: 0;
-}
-@media (min-width: 600px) {
-  .grid { grid-template-columns: repeat(2, 1fr); }
-}
-
-/* ---------- Carte ---------- */
-.card {
-  background: #ffffff;
-  border: 1px solid #eef0f3;
-  border-radius: 20px;
-  overflow: hidden;
-  cursor: pointer;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-  transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.15s;
-  -webkit-tap-highlight-color: transparent;
-}
-.card:active {
-  transform: scale(0.98);
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
-  border-color: #e0e3e8;
-}
-
-/* Média */
-.card-media {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  background: #f2f3f6;
-  overflow: hidden;
-}
-.card-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-.media-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.10) 0%,
-    rgba(0, 0, 0, 0) 30%,
-    rgba(0, 0, 0, 0) 75%,
-    rgba(0, 0, 0, 0.20) 100%
-  );
-  pointer-events: none;
-}
-.badge-type { position: absolute; top: 12px; left: 12px; padding: 5px 10px; text-transform: uppercase; letter-spacing: 0.3px; backdrop-filter: blur(8px); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08); }
-
-/* Body */
-.card-body {
-  padding: 16px;
-}
-
-/* Ligne : infos à gauche, favori à droite */
-.card-head {
+.home-topbar {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
+  width: 100%;
+  padding: 0 16px;
 }
-.title-block {
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.brand-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  object-fit: cover;
+  box-shadow: 0 4px 10px rgba(30, 58, 138, 0.2);
+}
+
+.brand-name {
+  color: var(--app-primary);
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+
+.notif-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+  cursor: pointer;
+}
+
+.notif-button ion-icon {
+  font-size: 21px;
+}
+
+.notif-dot {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--app-primary-soft);
+  border-radius: 50%;
+  background: #ef4444;
+}
+
+.home-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 12px;
+}
+
+/* Barre de recherche */
+.search-shell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 54px;
+  padding: 6px 7px 6px 16px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-lg);
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-card);
+}
+
+.search-icon {
+  flex: 0 0 auto;
+  color: var(--app-text-muted);
+  font-size: 20px;
+}
+
+.search-input {
   flex: 1;
   min-width: 0;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--app-text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
 }
 
-/* Titre gras grand */
-.card-title {
-  margin: 0 0 6px;
+.search-input::placeholder {
+  color: var(--app-text-muted);
+  font-weight: 500;
+}
+
+.search-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.clear-search {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--app-text-muted);
+  cursor: pointer;
+}
+
+.clear-search ion-icon {
+  font-size: 19px;
+}
+
+.filter-button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--app-radius);
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+  cursor: pointer;
+}
+
+.filter-button--active {
+  background: var(--app-primary);
+  color: #ffffff;
+}
+
+.filter-button ion-icon {
   font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -0.4px;
-  line-height: 1.2;
-  color: #0f172a;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 
-/* Prix petit + périodicité */
-.price-block {
+.category-row {
+  margin: 0 -16px;
+  padding: 0 16px 2px;
+}
+
+.feed-heading {
   display: flex;
-  align-items: baseline;
-  gap: 3px;
-  margin-bottom: 4px;
-}
-.price-value {
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: -0.2px;
-  color: #0f172a;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-.price-period {
-  font-size: 12px;
-  font-weight: 500;
-  color: #9ca3af;
-  line-height: 1.2;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
 }
 
-/* Lieu */
-.card-location {
-  font-size: 12px;
-  color: #6b7280;
-  font-weight: 500;
-  opacity: 0.75;
+.feed-heading h1 {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.feed-heading .pill {
+  max-width: 52%;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-/* Favori à droite */
-.card-favorite {
-  flex-shrink: 0;
+.feed-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 
-/* Description tronquée — espace supplémentaire avant */
-.card-description {
-  margin: 16px 0 0;
-  font-size: 13px;
-  line-height: 1.5;
-  color: #6b7280;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+@media (min-width: 620px) {
+  .feed-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@media (max-width: 350px) {
+  .feed-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>
