@@ -12,7 +12,7 @@ OK - code confirmation email
 OK - input remplir les bordures / continue bordure
 OK - pas de souligne quand on focus sur l'input lors de l'hover sur tous les inputs
 NOPE - transition entre page
-NOPE - Role: inviter. Possbilite: Cnosultations des annonces suelement
+
 OK - demande d autorisation de camera et auto
 
 NOPE - badge couleur pour les annonces
@@ -27,3 +27,4 @@ OK - mot de passe de login a 6 charater
 PLUS TARD:
 NOPE - code verification telephone
 NOPE - dans la page de modificaiton: "aller a" valide directement les modification
+NOPE - Role: inviter. Possbilite: Cnosultations des annonces suelement
