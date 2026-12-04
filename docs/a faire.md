@@ -20,10 +20,10 @@ NOPE - badge couleur pour les annonces
 OK - failed network connection quand il n y a pas de connection
 NOPE - mode sombre page de creer annonce
 NOPE - notification toujorus present quand
-NOPE - dans creation de annonce: scroll automatique vers l'erreur
+OK - dans creation de annonce: scroll automatique vers l'erreur
 OK - Compte supprimer avec success
 OK - bouton "suprrimer compte" dans la page de profil et non dans la page de modifeir profil
-NOPE - mot de passe de login a 6 charater
+OK - mot de passe de login a 6 charater
 
 PLUS TARD:
 NOPE - code verification telephone

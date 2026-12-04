@@ -29,6 +29,7 @@
               label="Nom complet"
               placeholder="Votre nom"
               :error="nomErreur"
+              @blur="validerNom"
             />
 
             <TelephoneInput
@@ -37,6 +38,7 @@
               v-model:indicatif="codePays"
               label="Numéro de téléphone"
               :error="telephoneErreur"
+              @blur="validerTelephone"
             />
 
             <FormField
@@ -46,6 +48,7 @@
               type="email"
               placeholder="adresse email"
               :error="emailErreur"
+              @blur="validerEmail"
             />
 
             <FormField
@@ -53,9 +56,10 @@
               v-model="motDePasse"
               label="Mot de passe"
               type="password"
-              placeholder="Au moins 6 caractères"
+              :placeholder="mode === 'inscription' ? 'Au moins 6 caractères' : 'Votre mot de passe'"
               password-toggle
               :error="passwordErreur"
+              @blur="validerMotDePasse"
             />
 
             <RouterLink
@@ -174,11 +178,42 @@ function valider(): boolean {
     emailErreur.value = 'Veuillez saisir une adresse email valide.'
     valide = false
   }
-  if (motDePasse.value.length < 6) {
+  if (!motDePasse.value) {
+    passwordErreur.value = 'Veuillez saisir votre mot de passe.'
+    valide = false
+  } else if (mode.value === 'inscription' && motDePasse.value.length < 6) {
     passwordErreur.value = 'Le mot de passe doit contenir au moins 6 caractères.'
     valide = false
   }
   return valide
+}
+
+function validerNom(): void {
+  nomErreur.value = mode.value === 'inscription' && nom.value.trim().length < 2
+    ? 'Veuillez saisir votre nom.'
+    : ''
+}
+
+function validerTelephone(): void {
+  if (mode.value !== 'inscription') return
+  const resultat = analyserTelephone(telephone.value, codePays.value as CountryCode)
+  telephoneErreur.value = resultat.valide ? '' : resultat.erreur
+}
+
+function validerEmail(): void {
+  emailErreur.value = /^\S+@\S+\.\S+$/.test(email.value.trim())
+    ? ''
+    : 'Veuillez saisir une adresse email valide.'
+}
+
+function validerMotDePasse(): void {
+  if (!motDePasse.value) {
+    passwordErreur.value = 'Veuillez saisir votre mot de passe.'
+  } else if (mode.value === 'inscription' && motDePasse.value.length < 6) {
+    passwordErreur.value = 'Le mot de passe doit contenir au moins 6 caractères.'
+  } else {
+    passwordErreur.value = ''
+  }
 }
 
 async function finirConnexion(user: User | null) {
