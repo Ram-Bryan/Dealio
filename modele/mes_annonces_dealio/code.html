@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Mes annonces — Dealio</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface": "#0b1c30",
+            "surface-container": "#e5eeff",
+            "inverse-on-surface": "#eaf1ff",
+            "on-secondary-fixed-variant": "#005236",
+            "primary": "#00236f",
+            "primary-fixed": "#dce1ff",
+            "tertiary-fixed": "#ffddb8",
+            "surface-dim": "#cbdbf5",
+            "on-secondary-fixed": "#002113",
+            "primary-fixed-dim": "#b6c4ff",
+            "tertiary-fixed-dim": "#ffb95f",
+            "inverse-primary": "#b6c4ff",
+            "on-secondary-container": "#00714d",
+            "tertiary": "#3e2400",
+            "surface": "#f8f9ff",
+            "secondary": "#006c49",
+            "on-tertiary-container": "#ef9900",
+            "on-primary-fixed": "#00164e",
+            "on-primary": "#ffffff",
+            "on-tertiary": "#ffffff",
+            "on-error-container": "#93000a",
+            "surface-container-low": "#eff4ff",
+            "background": "#f8f9ff",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-high": "#dce9ff",
+            "on-secondary": "#ffffff",
+            "secondary-fixed": "#6ffbbe",
+            "error": "#ba1a1a",
+            "surface-container-highest": "#d3e4fe",
+            "tertiary-container": "#5c3800",
+            "on-background": "#0b1c30",
+            "inverse-surface": "#213145",
+            "on-surface-variant": "#444651",
+            "primary-container": "#1e3a8a",
+            "outline-variant": "#c5c5d3",
+            "secondary-fixed-dim": "#4edea3",
+            "error-container": "#ffdad6",
+            "surface-variant": "#d3e4fe",
+            "on-primary-fixed-variant": "#264191",
+            "surface-tint": "#4059aa",
+            "on-primary-container": "#90a8ff",
+            "on-error": "#ffffff",
+            "on-tertiary-fixed-variant": "#653e00",
+            "secondary-container": "#6cf8bb",
+            "outline": "#757682",
+            "on-tertiary-fixed": "#2a1700",
+            "surface-bright": "#f8f9ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "1rem",
+            "space-sm": "0.5rem",
+            "space-md": "0.75rem",
+            "space-xl": "1.5rem",
+            "gutter": "0.75rem",
+            "space-lg": "1rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "label-md": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "headline-lg-mobile": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "30px", "fontWeight": "700" }],
+            "headline-lg": ["28px", { "lineHeight": "34px", "fontWeight": "700" }],
+            "headline-sm": ["17px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "headline-md": ["20px", { "lineHeight": "26px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+    .card-shadow {
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.03);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background min-h-screen pb-28 antialiased">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 bg-surface-container-lowest shadow-sm">
+<div class="flex justify-between items-center w-full px-4 py-3 max-w-2xl mx-auto">
+<div class="flex items-center gap-3">
+<button aria-label="Retour" class="p-1.5 -ml-1.5 rounded-full text-on-surface hover:bg-surface-container-low active:scale-95 transition-all duration-200" onclick="showToast('Retour à l\'accueil')" type="button">
+<span class="material-symbols-outlined text-on-surface" data-icon="arrow_back">arrow_back</span>
+</button>
+<h1 class="font-headline-sm text-headline-sm font-bold tracking-tight text-on-surface">Mes annonces</h1>
+</div>
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-fixed text-primary font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-primary" data-icon="verified" style="font-size: 14px;">verified</span>
+          Dealio Pro
+        </span>
+</div>
+</div>
+<!-- Segmented Tabs: Actives / Vendues ou Louées -->
+<div class="px-4 pb-3 max-w-2xl mx-auto">
+<div class="grid grid-cols-2 gap-1.5 p-1 bg-surface-container-low rounded-xl" role="tablist">
+<button aria-selected="true" class="py-2 px-3 rounded-lg font-label-md text-label-md bg-surface-container-lowest text-primary shadow-sm transition-all duration-200 flex items-center justify-center gap-1.5" id="tab-actives" onclick="switchTab('actives')" role="tab" type="button">
+<span>Actives</span>
+<span class="px-1.5 py-0.5 rounded-full bg-primary-fixed text-primary font-label-sm text-label-sm" id="count-actives">3</span>
+</button>
+<button aria-selected="false" class="py-2 px-3 rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all duration-200 flex items-center justify-center gap-1.5" id="tab-sold" onclick="switchTab('sold')" role="tab" type="button">
+<span>Vendues ou Louées</span>
+<span class="px-1.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm" id="count-sold">1</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="px-4 pt-4 max-w-2xl mx-auto space-y-3" id="listings-container">
+<!-- Active Listing 1 -->
+<article class="listing-card bg-surface-container-lowest rounded-xl p-3 card-shadow transition-all duration-200" data-id="1" data-status="active">
+<div class="flex gap-3">
+<div class="relative w-28 h-28 shrink-0 rounded-lg overflow-hidden bg-surface-container-low">
+<img class="w-full h-full object-cover" data-alt="A bright, modern two-story villa in Antananarivo with a landscaped tropical garden, clean whitewashed facade, and warm terracotta roof tiles. Soft morning sunlight illuminates the paved driveway and palm trees, creating an inviting and trustworthy real estate listing aesthetic in crisp light mode." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC3BvQ5gt7DafDX3IoD0S99eu5NgngyO7MuBZX4-kPqxfOXxg6YQsB8_nUyz2S-faVip-_7QPEULKwCB2dj1uHKvIKS-gwytDeAIdb8iuQvInysBtd450zy5QrctzyPYXGTNIX1S4LAa24ouSDPaZqEb2Zc_XpWDKd99hrYk2TiLBAu8lejoPhLatfLEhH1fjkFiS_QsNIa80G8IDw_YqgGwzRDYQoW0AC34h7QH4mb"/>
+<span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed-variant font-label-sm text-label-sm">
+            Active
+          </span>
+</div>
+<div class="flex-1 min-w-0 flex flex-col justify-between">
+<div>
+<div class="flex items-start justify-between gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Immobilier • Vente</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-0.5">
+<span class="material-symbols-outlined" data-icon="visibility" style="font-size: 14px;">visibility</span>
+                248
+              </span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface truncate mt-0.5">Villa moderne avec jardin à Ivandry</h2>
+<p class="font-headline-md text-headline-md text-primary mt-1">850 000 000 Ar</p>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant font-body-sm text-body-sm mt-1">
+<span class="material-symbols-outlined" data-icon="location_on" style="font-size: 15px;">location_on</span>
+<span class="truncate">Ivandry, Antananarivo</span>
+</div>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-surface-container-low">
+<button class="flex items-center justify-center gap-1 py-2 px-2 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md hover:bg-surface-container active:scale-95 transition-all duration-200" onclick="editListing('Villa moderne avec jardin à Ivandry')" type="button">
+<span class="material-symbols-outlined" data-icon="edit" style="font-size: 16px;">edit</span>
+<span>Modifier</span>
+</button>
+<button class="flex items-center justify-center gap-1 py-2 px-2 rounded-lg bg-primary-fixed text-primary font-label-md text-label-md hover:bg-primary-fixed-dim active:scale-95 transition-all duration-200" onclick="toggleSoldStatus(this)" type="button">
+<span class="material-symbols-outlined" data-icon="check_circle" style="font-size: 16px;">check_circle</span>
+<span class="truncate">Vendu</span>
+</button>
+<button class="flex items-center justify-center gap-1 py-2 px-2 rounded-lg bg-error-container text-on-error-container font-label-md text-label-md hover:opacity-90 active:scale-95 transition-all duration-200" onclick="deleteListing(this)" type="button">
+<span class="material-symbols-outlined" data-icon="delete" style="font-size: 16px;">delete</span>
+<span>Supprimer</span>
+</button>
+</div>
+</article>
+<!-- Active Listing 2 -->
+<article class="listing-card bg-surface-container-lowest rounded-xl p-3 card-shadow transition-all duration-200" data-id="2" data-status="active">
+<div class="flex gap-3">
+<div class="relative w-28 h-28 shrink-0 rounded-lg overflow-hidden bg-surface-container-low">
+<img class="w-full h-full object-cover" data-alt="A sleek silver 4x4 SUV parked on a clean sunlit urban street with soft architectural shadows in the background. High-resolution automotive photography with crisp reflections on the metallic body, conveying reliability and modern mobility in a bright light-mode marketplace aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB1B-emqLe83wyo_0k-_JUdagVh9w80cSP-gyHtnS7aBFPvbBXJiUisOPwm_Xy5Wkin4PW1wsD71gKmWUjeLPXigJEoGnjUeuj3crbR50ECQ7oqI9vOno3VQRjWrogt0dkO1CWtrrEiZ1OyZI-kVhXu4dGJlZUAwF4NkG8wwSn_ghYO8EwHtlwq4M8dSyBIB2SQUqi_HED51ujHnsqj03WKlZyQvj9Kb8vF3El5s4yD"/>
+<span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed-variant font-label-sm text-label-sm">
+            Active
+          </span>
+</div>
+<div class="flex-1 min-w-0 flex flex-col justify-between">
+<div>
+<div class="flex items-start justify-between gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Véhicules • Vente</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-0.5">
+<span class="material-symbols-outlined" data-icon="visibility" style="font-size: 14px;">visibility</span>
+                112
+              </span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface truncate mt-0.5">Toyota Hilux 4x4 Double Cabine</h2>
+<p class="font-headline-md text-headline-md text-primary mt-1">145 000 000 Ar</p>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant font-body-sm text-body-sm mt-1">
+<span class="material-symbols-outlined" data-icon="location_on" style="font-size: 15px;">location_on</span>
+<span class="truncate">Ankorondrano, Antananarivo</span>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-surface-container-low">
+<button class="flex items-center justify-center gap-1 py-2 px-2 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md hover:bg-surface-container active:scale-95 transition-all duration-200" onclick="editListing('Toyota Hilux 4x4 Double Cabine')" type="button">
+<span class="material-symbols-outlined" data-icon="edit" style="font-size: 16px;">edit</span>
+<span>Modifier</span>
+</button>
+<button class="flex items-center justify-center gap-1 py-2 px-2 rounded-lg bg-primary-fixed text-primary font-label-md text-label-md hover:bg-primary-fixed-dim active:scale-95 transition-all duration-200" onclick="toggleSoldStatus(this)" type="button">
+<span class="material-symbols-outlined" data-icon="check_circle" style="font-size: 16px;">check_circle</span>
+<span class="truncate">Vendu</span>
+</button>
+<button class="flex items-center justify-center gap-1 py-2 px-2 rounded-lg bg-error-container text-on-error-container font-label-md text-label-md hover:opacity-90 active:scale-95 transition-all duration-200" onclick="deleteListing(this)" type="button">
+<span class="material-symbols-outlined" data-icon="delete" style="font-size: 16px;">delete</span>
+<span>Supprimer</span>
+</button>
+</div>
+</article>
+<!-- Active Listing 3 -->
+<article class="listing-card bg-surface-container-lowest rounded-xl p-3 card-shadow transition-all duration-200" data-id="3" data-status="active">
+<div class="flex gap-3">
+<div class="relative w-28 h-28 shrink-0 rounded-lg overflow-hidden bg-surface-container-low">
+<img class="w-full h-full object-cover" data-alt="A sunlit contemporary apartment living room with minimalist wooden furniture, large glass balcony doors, and neutral cream walls. Natural daylight streams across the polished floor, highlighting a welcoming and airy residential rental space in a clean modern native UI style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA8kR0eg4pEjwRF_luyuLuEnqkiFfFy4OrCSUVobh5omO3CVUWRfdALIidochw8RtH-yo0R7GBNjCBONvfK4umz9uYfysrOEAxFaHfE8gMVtY3yy6iRGya_WF6IQPaS10VBbPzw6O4ZlEApjcdaqIIOn2QTwuR4ofNjEwSBxUhaa7CmwwXgHAj4yGNnfx8zeCiUIbJWg_3LZoZ2Rc4fCLgQB-A0BCtDI1r9fMEQOne8"/>
+<span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed-variant font-label-sm text-label-sm">
+            Active
+          </span>
+</div>
+<div class="flex-1 min-w-0 flex flex-col justify-between">
+<div>
+<div class="flex items-start justify-between gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Immobilier • Location</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-0.5">
+<span class="material-symbols-outlined" data-icon="visibility" style="font-size: 14px;">visibility</span>
+                89
+              </span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface truncate mt-0.5">Appartement T3 meublé vue lac</h2>
+<p class="font-headline-md text-headline-md text-primary mt-1">2 800 000 Ar<span class="font-body-sm text-body-sm text-on-surface-variant">/mois</span></p>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant font-body-sm text-body-sm mt-1">
+<span class="material-symbols-outlined" data-icon="location_on" style="font-size: 15px;">location_on</span>
+<span class="truncate">Anosy, Antananarivo</span>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-surface-container-low">
+<button class="flex items-center justify-center gap-1 py-2 px-2 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md hover:bg-surface-container active:scale-95 transition-all duration-200" onclick="editListing('Appartement T3 meublé vue lac')" type="button">
+<span class="material-symbols-outlined" data-icon="edit" style="font-size: 16px;">edit</span>
+<span>Modifier</span>
+</button>
+<button class="flex items-center justify-center gap-1 py-2 px-2 rounded-lg bg-primary-fixed text-primary font-label-md text-label-md hover:bg-primary-fixed-dim active:scale-95 transition-all duration-200" onclick="toggleSoldStatus(this)" type="button">
+<span class="material-symbols-outlined" data-icon="check_circle" style="font-size: 16px;">check_circle</span>
+<span class="truncate">Loué</span>
+</button>
+<button class="flex items-center justify-center gap-1 py-2 px-2 rounded-lg bg-error-container text-on-error-container font-label-md text-label-md hover:opacity-90 active:scale-95 transition-all duration-200" onclick="deleteListing(this)" type="button">
+<span class="material-symbols-outlined" data-icon="delete" style="font-size: 16px;">delete</span>
+<span>Supprimer</span>
+</button>
+</div>
+</article>
+<!-- Sold Listing 1 (Hidden by default when 'actives' tab is active) -->
+<article class="listing-card hidden bg-surface-container-lowest rounded-xl p-3 card-shadow transition-all duration-200 opacity-90" data-id="4" data-status="sold">
+<div class="flex gap-3">
+<div class="relative w-28 h-28 shrink-0 rounded-lg overflow-hidden bg-surface-container-low">
+<img class="w-full h-full object-cover grayscale-[30%]" data-alt="An expansive green hillside land plot with clear boundary markers and gentle rolling terrain under a bright blue sky. Soft afternoon sunlight illuminates the lush grass and distant trees, presenting a serene and transparent real estate investment opportunity." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBeiTNBwL9kxrnwAEtHzcOl_8Rj4HmfdBg7ZzfikXfJWhh72vfmivrXxGYs9RGN9YWpX6Kh-jpn8YDZOZRVrtF9ZFhe6C9iohlLrznBXJjFaJZwy1bayI97RFOhYQr5DaMQMKJjqBaMkDItDjfkP8ttbUCStplssjs1CelpcCpvKnWuPrEy6tTwqFLhR8LllK3AvT7lEBmaM5uTlCNjPnU7QFyMjaU8cV_UsbH2fyrD"/>
+<span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm">
+            Vendu
+          </span>
+</div>
+<div class="flex-1 min-w-0 flex flex-col justify-between">
+<div>
+<div class="flex items-start justify-between gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Terrain • Vente</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-0.5">
+<span class="material-symbols-outlined" data-icon="visibility" style="font-size: 14px;">visibility</span>
+                415
+              </span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface truncate mt-0.5">Terrain constructible 600 m²</h2>
+<p class="font-headline-md text-headline-md text-on-surface-variant line-through mt-1">120 000 000 Ar</p>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant font-body-sm text-body-sm mt-1">
+<span class="material-symbols-outlined" data-icon="location_on" style="font-size: 15px;">location_on</span>
+<span class="truncate">Ambohibao, Antananarivo</span>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-surface-container-low">
+<button class="flex items-center justify-center gap-1 py-2 px-2 rounded-lg bg-surface-container-low text-primary font-label-md text-label-md hover:bg-surface-container active:scale-95 transition-all duration-200" onclick="toggleSoldStatus(this)" type="button">
+<span class="material-symbols-outlined" data-icon="refresh" style="font-size: 16px;">refresh</span>
+<span>Réactiver l'annonce</span>
+</button>
+<button class="flex items-center justify-center gap-1 py-2 px-2 rounded-lg bg-error-container text-on-error-container font-label-md text-label-md hover:opacity-90 active:scale-95 transition-all duration-200" onclick="deleteListing(this)" type="button">
+<span class="material-symbols-outlined" data-icon="delete" style="font-size: 16px;">delete</span>
+<span>Supprimer</span>
+</button>
+</div>
+</article>
+<!-- Empty State (Shown dynamically if a tab has 0 items) -->
+<div class="hidden flex-col items-center justify-center text-center py-12 px-4 bg-surface-container-lowest rounded-xl card-shadow" id="empty-state">
+<div class="w-14 h-14 rounded-full bg-surface-container-low flex items-center justify-center text-primary mb-3">
+<span class="material-symbols-outlined" data-icon="inventory_2" style="font-size: 28px;">inventory_2</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Aucune annonce ici</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1 max-w-xs">
+        Vous n'avez aucune annonce dans cette catégorie pour le moment.
+      </p>
+</div>
+</main>
+<!-- Toast Notification -->
+<div class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-full bg-inverse-surface text-inverse-on-surface font-label-md text-label-md shadow-lg transition-all duration-200" id="toast">
+<span class="material-symbols-outlined text-secondary-fixed" data-icon="info" style="font-size: 18px;">info</span>
+<span id="toast-message">Action effectuée</span>
+</div>
+<!-- BottomNavBar (5 tabs: Accueil, Favoris, Publier, Publiées [actif], Profil) -->
+<nav aria-label="Navigation principale" class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 py-2 bg-surface-container-lowest shadow-lg">
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-low hover:text-on-surface rounded-xl active:scale-95 transition-all duration-200" href="#accueil">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+<span class="font-label-sm text-label-sm mt-0.5">Accueil</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-low hover:text-on-surface rounded-xl active:scale-95 transition-all duration-200" href="#favoris">
+<span class="material-symbols-outlined" data-icon="favorite">favorite</span>
+<span class="font-label-sm text-label-sm mt-0.5">Favoris</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-low hover:text-on-surface rounded-xl active:scale-95 transition-all duration-200" href="#publier">
+<span class="material-symbols-outlined" data-icon="add_circle">add_circle</span>
+<span class="font-label-sm text-label-sm mt-0.5">Publier</span>
+</a>
+<a aria-current="page" class="flex flex-col items-center justify-center bg-primary-fixed text-primary rounded-xl px-3 py-1.5 active:scale-95 transition-all duration-200" href="#publiees">
+<span class="material-symbols-outlined" data-icon="inventory_2" data-weight="fill" style="font-variation-settings: 'FILL' 1;">inventory_2</span>
+<span class="font-label-sm text-label-sm mt-0.5">Publiées</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-low hover:text-on-surface rounded-xl active:scale-95 transition-all duration-200" href="#profil">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-label-sm text-label-sm mt-0.5">Profil</span>
+</a>
+</nav>
+<script>
+    let currentTab = 'actives';
+    let toastTimeout;
+
+    function switchTab(tab) {
+      currentTab = tab;
+      const tabActives = document.getElementById('tab-actives');
+      const tabSold = document.getElementById('tab-sold');
+
+      if (tab === 'actives') {
+        tabActives.className = 'py-2 px-3 rounded-lg font-label-md text-label-md bg-surface-container-lowest text-primary shadow-sm transition-all duration-200 flex items-center justify-center gap-1.5';
+        tabActives.setAttribute('aria-selected', 'true');
+        tabSold.className = 'py-2 px-3 rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all duration-200 flex items-center justify-center gap-1.5';
+        tabSold.setAttribute('aria-selected', 'false');
+      } else {
+        tabSold.className = 'py-2 px-3 rounded-lg font-label-md text-label-md bg-surface-container-lowest text-primary shadow-sm transition-all duration-200 flex items-center justify-center gap-1.5';
+        tabSold.setAttribute('aria-selected', 'true');
+        tabActives.className = 'py-2 px-3 rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all duration-200 flex items-center justify-center gap-1.5';
+        tabActives.setAttribute('aria-selected', 'false');
+      }
+
+      renderListings();
+    }
+
+    function renderListings() {
+      const cards = document.querySelectorAll('.listing-card');
+      let activeCount = 0;
+      let soldCount = 0;
+      let visibleCount = 0;
+
+      cards.forEach(card => {
+        const status = card.getAttribute('data-status');
+        if (status === 'active') activeCount++;
+        if (status === 'sold') soldCount++;
+
+        const shouldShow = (currentTab === 'actives' && status === 'active') ||
+                           (currentTab === 'sold' && status === 'sold');
+
+        if (shouldShow) {
+          card.classList.remove('hidden');
+          visibleCount++;
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+
+      document.getElementById('count-actives').textContent = activeCount;
+      document.getElementById('count-sold').textContent = soldCount;
+
+      const emptyState = document.getElementById('empty-state');
+      if (visibleCount === 0) {
+        emptyState.classList.remove('hidden');
+        emptyState.classList.add('flex');
+      } else {
+        emptyState.classList.add('hidden');
+        emptyState.classList.remove('flex');
+      }
+    }
+
+    function toggleSoldStatus(btn) {
+      const card = btn.closest('.listing-card');
+      const currentStatus = card.getAttribute('data-status');
+
+      if (currentStatus === 'active') {
+        card.setAttribute('data-status', 'sold');
+        showToast('Annonce marquée comme vendue / louée');
+      } else {
+        card.setAttribute('data-status', 'active');
+        showToast('Annonce réactivée');
+      }
+      renderListings();
+    }
+
+    function deleteListing(btn) {
+      const card = btn.closest('.listing-card');
+      card.style.opacity = '0';
+      card.style.transform = 'scale(0.95)';
+      setTimeout(() => {
+        card.remove();
+        renderListings();
+        showToast('Annonce supprimée');
+      }, 180);
+    }
+
+    function editListing(title) {
+      showToast('Modification : ' + title);
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      toastMsg.textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2500);
+    }
+  </script>
+</body></html>

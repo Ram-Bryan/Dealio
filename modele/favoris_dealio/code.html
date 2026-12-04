@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Favoris - Dealio</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface": "#0b1c30",
+            "surface-container": "#e5eeff",
+            "inverse-on-surface": "#eaf1ff",
+            "on-secondary-fixed-variant": "#005236",
+            "primary": "#00236f",
+            "primary-fixed": "#dce1ff",
+            "tertiary-fixed": "#ffddb8",
+            "surface-dim": "#cbdbf5",
+            "on-secondary-fixed": "#002113",
+            "primary-fixed-dim": "#b6c4ff",
+            "tertiary-fixed-dim": "#ffb95f",
+            "inverse-primary": "#b6c4ff",
+            "on-secondary-container": "#00714d",
+            "tertiary": "#3e2400",
+            "surface": "#f8f9ff",
+            "secondary": "#006c49",
+            "on-tertiary-container": "#ef9900",
+            "on-primary-fixed": "#00164e",
+            "on-primary": "#ffffff",
+            "on-tertiary": "#ffffff",
+            "on-error-container": "#93000a",
+            "surface-container-low": "#eff4ff",
+            "background": "#f8f9ff",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-high": "#dce9ff",
+            "on-secondary": "#ffffff",
+            "secondary-fixed": "#6ffbbe",
+            "error": "#ba1a1a",
+            "surface-container-highest": "#d3e4fe",
+            "tertiary-container": "#5c3800",
+            "on-background": "#0b1c30",
+            "inverse-surface": "#213145",
+            "on-surface-variant": "#444651",
+            "primary-container": "#1e3a8a",
+            "outline-variant": "#c5c5d3",
+            "secondary-fixed-dim": "#4edea3",
+            "error-container": "#ffdad6",
+            "surface-variant": "#d3e4fe",
+            "on-primary-fixed-variant": "#264191",
+            "surface-tint": "#4059aa",
+            "on-primary-container": "#90a8ff",
+            "on-error": "#ffffff",
+            "on-tertiary-fixed-variant": "#653e00",
+            "secondary-container": "#6cf8bb",
+            "outline": "#757682",
+            "on-tertiary-fixed": "#2a1700",
+            "surface-bright": "#f8f9ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "1rem",
+            "space-sm": "0.5rem",
+            "space-md": "0.75rem",
+            "space-xl": "1.5rem",
+            "gutter": "0.75rem",
+            "space-lg": "1rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "label-md": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "headline-lg-mobile": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "30px", "fontWeight": "700" }],
+            "headline-lg": ["28px", { "lineHeight": "34px", "fontWeight": "700" }],
+            "headline-sm": ["17px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "headline-md": ["20px", { "lineHeight": "26px", "fontWeight": "600" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex justify-center">
+<div class="w-full max-w-[430px] min-h-screen bg-background relative flex flex-col pb-24">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 bg-surface-container-lowest/95 backdrop-blur-md shadow-sm flex justify-between items-center w-full px-4 py-3">
+<div class="flex items-center gap-3">
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile font-extrabold tracking-tight text-on-surface">
+          Favoris
+        </h1>
+</div>
+<span class="bg-primary-fixed text-primary font-label-md text-label-md px-3 py-1 rounded-full" id="saved-count-badge">
+        4 annonces sauvegardées
+      </span>
+</header>
+<!-- Main Content: Vertical List of Saved Listings -->
+<main class="flex-1 px-4 pt-4 flex flex-col gap-3" id="favorites-list">
+<!-- Card 1: Villa Vente -->
+<article class="listing-card bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden transition-all duration-300">
+<div class="relative aspect-[4/3] w-full overflow-hidden bg-surface-container-low">
+<img class="w-full h-full object-cover" data-alt="A bright, contemporary tropical villa in Madagascar with clean whitewashed walls, large glass sliding doors, and a landscaped garden featuring palm trees and a turquoise swimming pool. Captured in warm morning sunlight under a clear blue sky, showcasing modern residential architecture with natural stone accents and inviting outdoor living spaces." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBp2ej4gFgDtCx8zUidmm62kQEfQY0yJFIlCf2N4jHe9FLH4HE0-2nzpeZycZFq3NayhfiENLk7TFolszIfiLyHNnCUSZ5Z10qpEcp3Hu-32jSdzxcOMn3mvjYGoZv_-VR9xoZl4O8C2afAc0pcBiwTHNlA4ZNcHRjg2amUq4waLDh-pI2yjkuk_frmBmnRLitngE0ekuBjqkZ4yfD7sF54PbK45jMf12y_SRndep1u"/>
+<span class="absolute top-3 left-3 bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-md text-label-md px-2.5 py-1 rounded-full shadow-sm">
+            Vente
+          </span>
+<button aria-label="Retirer des favoris" class="favorite-btn absolute top-3 right-3 w-9 h-9 rounded-full bg-surface-container-lowest/85 backdrop-blur-md flex items-center justify-center shadow-sm active:scale-95 transition-transform duration-200" data-icon="favorite" data-weight="fill" onclick="removeFavorite(this)" type="button">
+<span class="material-symbols-outlined text-error" style="font-variation-settings: 'FILL' 1;">favorite</span>
+</button>
+</div>
+<div class="p-3.5 flex flex-col gap-1.5">
+<p class="font-label-sm text-label-sm text-on-surface-variant">Immobilier • Villa</p>
+<h2 class="font-headline-sm text-headline-sm text-on-surface line-clamp-1">
+            Villa contemporaine F5 avec piscine
+          </h2>
+<p class="font-headline-md text-headline-md text-primary font-bold">
+            450 000 000 Ar
+          </p>
+<div class="flex items-center justify-between pt-1">
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]" data-icon="location_on">location_on</span>
+<span class="font-body-sm text-body-sm">Antananarivo, Ivandry</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary">Disponible</span>
+</div>
+</div>
+</article>
+<!-- Card 2: Appartement Location -->
+<article class="listing-card bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden transition-all duration-300">
+<div class="relative aspect-[4/3] w-full overflow-hidden bg-surface-container-low">
+<img class="w-full h-full object-cover" data-alt="A sunlit modern apartment living room featuring minimalist light wood furniture, a comfortable neutral-toned sofa, and floor-to-ceiling windows overlooking a vibrant city skyline. Soft natural daylight fills the airy interior, highlighting clean architectural lines, indoor potted plants, and a warm, welcoming residential aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBvuqm3Pi8GTRankJKvT5VXhk8S2M_3VtBaqwfdQxfvZ-QAUH-zGYox-FDtp4Z4cpExN8tWT6ECZkOSANmeWZ4nLHcEYoR9MuPxU1cG_-jDC57Z94ZJRLb4XaWdU38AQ97-hKFheYlk-Pky3PfV4ue3kcpRsHsir3_tcfwpMfOVQ-OsDTdXSDfZFER0FF7hjcp4l6EClY3DYtRHket9cTynmBjqzbRqLjwrgtcttIli"/>
+<span class="absolute top-3 left-3 bg-primary-fixed text-primary font-label-md text-label-md px-2.5 py-1 rounded-full shadow-sm">
+            Location
+          </span>
+<button aria-label="Retirer des favoris" class="favorite-btn absolute top-3 right-3 w-9 h-9 rounded-full bg-surface-container-lowest/85 backdrop-blur-md flex items-center justify-center shadow-sm active:scale-95 transition-transform duration-200" data-icon="favorite" data-weight="fill" onclick="removeFavorite(this)" type="button">
+<span class="material-symbols-outlined text-error" style="font-variation-settings: 'FILL' 1;">favorite</span>
+</button>
+</div>
+<div class="p-3.5 flex flex-col gap-1.5">
+<p class="font-label-sm text-label-sm text-on-surface-variant">Immobilier • Appartement</p>
+<h2 class="font-headline-sm text-headline-sm text-on-surface line-clamp-1">
+            Appartement meublé T3 vue panoramique
+          </h2>
+<p class="font-headline-md text-headline-md text-primary font-bold">
+            2 800 000 Ar <span class="font-body-sm text-body-sm text-on-surface-variant font-normal">/ mois</span>
+</p>
+<div class="flex items-center justify-between pt-1">
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]" data-icon="location_on">location_on</span>
+<span class="font-body-sm text-body-sm">Antananarivo, Ankorondrano</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary">Disponible</span>
+</div>
+</div>
+</article>
+<!-- Card 3: Véhicule Vente -->
+<article class="listing-card bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden transition-all duration-300">
+<div class="relative aspect-[4/3] w-full overflow-hidden bg-surface-container-low">
+<img class="w-full h-full object-cover" data-alt="A sleek silver 4x4 SUV parked on a clean paved driveway against a backdrop of lush tropical greenery under bright, diffused daylight. The vehicle features polished alloy wheels, crisp body lines, and modern LED headlights, photographed at a three-quarter front angle in a crisp, high-clarity commercial automotive style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCkgUeLONM-zZc6XtYU6ksAJI0W3iwE19_AeUjvPtuZhaJSXSKD1WuX6iJp1IGtBtwsba9kE0PAARanT5aCeiaMIL2Y8keSeGEyHN3scmC3HtK2FpKBttMSuRA4yinRTlnhA_ug4Albt-n7MPEw0No87UjGF2IoeSXwgE3OZcDXH8qcJsdDSmU1ch2VBvgE8GveZqMWKsoLNzAneZIFZP5iX91BkcJsyqfwOIPGIvGN"/>
+<span class="absolute top-3 left-3 bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-md text-label-md px-2.5 py-1 rounded-full shadow-sm">
+            Vente
+          </span>
+<button aria-label="Retirer des favoris" class="favorite-btn absolute top-3 right-3 w-9 h-9 rounded-full bg-surface-container-lowest/85 backdrop-blur-md flex items-center justify-center shadow-sm active:scale-95 transition-transform duration-200" data-icon="favorite" data-weight="fill" onclick="removeFavorite(this)" type="button">
+<span class="material-symbols-outlined text-error" style="font-variation-settings: 'FILL' 1;">favorite</span>
+</button>
+</div>
+<div class="p-3.5 flex flex-col gap-1.5">
+<p class="font-label-sm text-label-sm text-on-surface-variant">Véhicules • 4x4 &amp; SUV</p>
+<h2 class="font-headline-sm text-headline-sm text-on-surface line-clamp-1">
+            Toyota Land Cruiser Prado TX-L
+          </h2>
+<p class="font-headline-md text-headline-md text-primary font-bold">
+            135 000 000 Ar
+          </p>
+<div class="flex items-center justify-between pt-1">
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]" data-icon="location_on">location_on</span>
+<span class="font-body-sm text-body-sm">Tamatave, Tanambao</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">2019 • 68 000 km</span>
+</div>
+</div>
+</article>
+<!-- Card 4: Terrain Vente -->
+<article class="listing-card bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden transition-all duration-300">
+<div class="relative aspect-[4/3] w-full overflow-hidden bg-surface-container-low">
+<img class="w-full h-full object-cover" data-alt="An elevated view of a flat, cleared coastal land plot bordered by palm trees with a glimpse of turquoise ocean water in the distance. Bathed in golden late-afternoon sunlight under a serene sky, the landscape conveys openness, natural beauty, and prime real estate potential." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB8JtMZH_usqhoWtn3R0efncrGqocwrUjZO9P-VuQgeutJo6dreYmubuY95-bel8oD_WZ15P7RkU1Iv98izyzj3Kd_xm9FJALfrkwll6LgjCG_JF4pgpUElL6AJ3PXK7KoUZ9zvgYAIrqCKdHt5jHQtViezzK47xfeT-RCFXdMY523JRhGHE93qLbBJQ3dM79SswkTzLQDyI8P27n38TuGfQ8MwPlYZ0LnJL6wP1_p8"/>
+<span class="absolute top-3 left-3 bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-md text-label-md px-2.5 py-1 rounded-full shadow-sm">
+            Vente
+          </span>
+<button aria-label="Retirer des favoris" class="favorite-btn absolute top-3 right-3 w-9 h-9 rounded-full bg-surface-container-lowest/85 backdrop-blur-md flex items-center justify-center shadow-sm active:scale-95 transition-transform duration-200" data-icon="favorite" data-weight="fill" onclick="removeFavorite(this)" type="button">
+<span class="material-symbols-outlined text-error" style="font-variation-settings: 'FILL' 1;">favorite</span>
+</button>
+</div>
+<div class="p-3.5 flex flex-col gap-1.5">
+<p class="font-label-sm text-label-sm text-on-surface-variant">Terrains • Constructible</p>
+<h2 class="font-headline-sm text-headline-sm text-on-surface line-clamp-1">
+            Terrain titré borné 1 200 m² bord de mer
+          </h2>
+<p class="font-headline-md text-headline-md text-primary font-bold">
+            85 000 000 Ar
+          </p>
+<div class="flex items-center justify-between pt-1">
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]" data-icon="location_on">location_on</span>
+<span class="font-body-sm text-body-sm">Nosy Be, Ambatoloaka</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary">Titré &amp; Borné</span>
+</div>
+</div>
+</article>
+</main>
+<!-- Empty State (Hidden by default, shown when all favorites are removed) -->
+<div class="hidden flex-1 flex flex-col items-center justify-center px-6 py-16 text-center" id="empty-state">
+<div class="w-16 h-16 rounded-full bg-surface-container flex items-center justify-center mb-4">
+<span class="material-symbols-outlined text-primary text-[32px]" data-icon="favorite">favorite</span>
+</div>
+<h2 class="font-headline-md text-headline-md text-on-surface mb-1">Aucun favori</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">
+        Explorez les annonces et appuyez sur le cœur pour les sauvegarder ici.
+      </p>
+</div>
+<!-- BottomNavBar (5 tabs: Accueil, Favoris [active], Publier, Publiées, Profil) -->
+<nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-50 bg-surface-container-lowest/95 backdrop-blur-md shadow-lg flex justify-around items-center px-2 py-2">
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-2 py-1.5 rounded-xl hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="home">home</span>
+<span class="font-label-sm text-label-sm mt-0.5">Accueil</span>
+</a>
+<a aria-current="page" class="flex flex-col items-center justify-center bg-primary-fixed text-primary rounded-xl px-3 py-1.5 active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="favorite" data-weight="fill" style="font-variation-settings: 'FILL' 1;">favorite</span>
+<span class="font-label-sm text-label-sm mt-0.5">Favoris</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-2 py-1.5 rounded-xl hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="add_circle">add_circle</span>
+<span class="font-label-sm text-label-sm mt-0.5">Publier</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-2 py-1.5 rounded-xl hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="list_alt">list_alt</span>
+<span class="font-label-sm text-label-sm mt-0.5">Publiées</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-2 py-1.5 rounded-xl hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="person">person</span>
+<span class="font-label-sm text-label-sm mt-0.5">Profil</span>
+</a>
+</nav>
+</div>
+<script>
+    function removeFavorite(button) {
+      const card = button.closest('.listing-card');
+      card.style.opacity = '0';
+      card.style.transform = 'scale(0.96)';
+      
+      setTimeout(() => {
+        card.remove();
+        const remaining = document.querySelectorAll('.listing-card').length;
+        const badge = document.getElementById('saved-count-badge');
+        badge.textContent = remaining === 1 
+          ? '1 annonce sauvegardée' 
+          : `${remaining} annonces sauvegardées`;
+        
+        if (remaining === 0) {
+          document.getElementById('favorites-list').classList.add('hidden');
+          document.getElementById('empty-state').classList.remove('hidden');
+        }
+      }, 250);
+    }
+  </script>
+</body></html>

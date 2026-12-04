@@ -1,30 +1,121 @@
-/* Styles transversaux : à garder petit */
-.ion-palette-dark ion-content {
-  --background: var(--ion-background-color) !important;
+/* ============================================================
+   Dealio — styles transversaux
+   Palette dérivée du design system « Classifieds Mobile Native ».
+   ============================================================ */
+
+:root {
+  --app-canvas: #f8f9ff;
+}
+
+body {
+  font-family: var(--ion-font-family);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+ion-content {
+  --background: var(--ion-background-color);
   color: var(--ion-text-color);
 }
 
-.ion-palette-dark ion-toolbar {
+ion-toolbar {
   --background: var(--app-surface);
   --border-color: var(--app-border);
+  --min-height: 56px;
   color: var(--ion-text-color);
 }
 
+ion-title {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Typographie ---------- */
+h1, h2, h3, h4 {
+  font-family: var(--ion-font-family);
+  letter-spacing: -0.02em;
+}
+
+.app-headline {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 30px;
+  letter-spacing: -0.03em;
+  color: var(--ion-text-color);
+}
+
+.app-headline-md {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 26px;
+  letter-spacing: -0.02em;
+  color: var(--ion-text-color);
+}
+
+.app-title {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 22px;
+  color: var(--ion-text-color);
+}
+
+.app-body {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--app-text-secondary);
+}
+
+.app-caption {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--app-text-muted);
+}
+
+/* ---------- Cartes ---------- */
+.app-card {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
+}
+
+.ellipsis {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ratio-4-3 {
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  object-fit: cover;
+}
+
+/* ---------- Badges & chips ---------- */
 .app-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   background: var(--app-badge-background);
   color: var(--app-badge-color);
   font-size: 11px;
   font-weight: 700;
   line-height: 1.2;
+  letter-spacing: 0.01em;
 }
 
-ion-skeleton-text {
-  --background: var(--app-skeleton-background);
-  --background-rgb: var(--app-skeleton-rgb);
+.ion-palette-dark .app-badge--category {
+  background: var(--app-badge-category-background);
+  color: var(--app-badge-category-color);
 }
 
 .app-badge--category {
@@ -34,9 +125,10 @@ ion-skeleton-text {
 }
 
 .app-badge--status {
-  border-radius: 6px;
+  border-radius: var(--app-radius-xs);
   font-size: 10px;
   text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .app-badge--publie {
@@ -49,6 +141,40 @@ ion-skeleton-text {
   color: var(--app-badge-danger-color);
 }
 
+.app-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 16px;
+  border-radius: var(--app-radius-pill);
+  border: 1px solid var(--app-border);
+  background: var(--app-surface);
+  color: var(--app-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 120ms ease;
+}
+
+.app-chip:active {
+  transform: scale(0.96);
+}
+
+.app-chip--active {
+  background: var(--app-primary-container);
+  border-color: var(--app-primary-container);
+  color: #ffffff;
+}
+
+/* ---------- Boutons ---------- */
+ion-button {
+  --border-radius: var(--app-radius-sm);
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
 ion-button.app-button-secondary {
   --background: var(--app-button-secondary-background);
   --background-activated: var(--app-button-secondary-pressed);
@@ -59,6 +185,7 @@ ion-button.app-button-outline {
   --background: var(--app-button-outline-background);
   --background-activated: var(--app-button-outline-pressed);
   --border-color: var(--app-button-outline-border);
+  --border-width: 1px;
   --color: var(--app-button-outline-color);
 }
 
@@ -68,63 +195,38 @@ ion-button.app-button-primary {
   --color: var(--app-button-primary-color);
 }
 
-.ion-palette-dark .detail-header ion-toolbar {
-  --background: transparent;
-}
-
-.ion-palette-dark :is(
-  .card,
-  .favori-card,
-  .notification-card,
-  .profile-card,
-  .form-card,
-  .reset-card,
-  .google-button,
-  .action-bar,
-  .identity-card,
-  .details-card,
-  .preferences-card,
-  .actions-card
-) {
-  background: var(--app-surface);
-  border-color: var(--app-border);
+.app-icon-button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--app-surface-low);
   color: var(--ion-text-color);
+  transition: transform 140ms ease, background-color 140ms ease;
 }
 
-.ion-palette-dark :is(
-  .brand-name,
-  .heading h1,
-  .confirmation h1,
-  .card-title,
-  .price-value,
-  .favori-copy h2,
-  .notification-copy h2,
-  .profile-card-copy h2,
-  .title-block h1,
-  .info-row,
-  .description,
-  .section-header h2,
-  .field label,
-  .country-trigger,
-  .detail-row strong,
-  .identity-copy h1,
-  .preference-copy strong,
-  .google-button,
-  .btn-secondary
-) {
-  color: var(--ion-text-color);
+.app-icon-button:active {
+  transform: scale(0.94);
 }
 
-.ion-palette-dark :is(.quick-info, .contact-section, .divider, .notification-card) {
-  border-color: var(--app-border);
+/* ---------- Skeletons ---------- */
+ion-skeleton-text {
+  --background: var(--app-skeleton-background);
+  --background-rgb: var(--app-skeleton-rgb);
 }
 
-.ion-palette-dark .notification-card {
-  background: linear-gradient(135deg, #301f22 0%, #382326 100%);
-}
-
-.ion-palette-dark :is(.card-media, .hero, .thumbnail, .photo-card, .add-photo) {
-  background-color: var(--app-field-background);
+/* ---------- Toasts ---------- */
+.success-toast {
+  --background: #d9f7ea;
+  --color: #005236;
+  --border-radius: 14px;
+  --border-style: solid;
+  --border-width: 1px;
+  --border-color: #9be9c8;
+  --box-shadow: 0 10px 30px rgba(0, 108, 73, 0.18);
+  font-weight: 700;
 }
 
 .ion-palette-dark .success-toast {
@@ -133,30 +235,7 @@ ion-button.app-button-primary {
   --border-color: #235d45;
 }
 
-.ellipsis {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.ratio-4-3 {
-  aspect-ratio: 4 / 3;
-  width: 100%;
-  object-fit: cover;
-}
-
-.success-toast {
-  --background: #ecfdf5;
-  --color: #166534;
-  --border-radius: 14px;
-  --border-style: solid;
-  --border-width: 1px;
-  --border-color: #bbf7d0;
-  --box-shadow: 0 10px 30px rgba(22, 101, 52, 0.18);
-  font-weight: 700;
-}
-
-/* Shared interaction states for form fields and their visual wrappers. */
+/* ---------- Champs ---------- */
 :is(.input-wrap, .phone-row, .ville-control, .categorie-select-wrap, .select-wrap, .price-input) {
   transition: background-color 200ms cubic-bezier(0.4, 0, 0.2, 1), border-color 200ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -176,7 +255,7 @@ ion-button.app-button-primary {
 
 :is(.input-wrap, .phone-row, .ville-control, .categorie-select-wrap, .select-wrap, .price-input):has(:disabled) {
   cursor: not-allowed;
-  background-color: #f3f4f6;
+  background-color: var(--app-surface-low);
 }
 
 ion-input,
@@ -187,7 +266,7 @@ textarea,
 select {
   --highlight-color-focused: var(--ion-color-primary);
   --border-color: var(--app-field-border);
-  --border-radius: var(--app-radius);
+  --border-radius: var(--app-radius-sm);
   --highlight-height: 1.5px;
   transition: background-color 200ms cubic-bezier(0.4, 0, 0.2, 1), border-color 200ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -228,6 +307,7 @@ ion-textarea:focus-within { border-color: var(--ion-color-primary); }
 .field > ion-textarea:focus-within {
   box-shadow: var(--app-field-focus-shadow);
 }
+
 ion-input:disabled,
 ion-textarea:disabled,
 ion-select:disabled,
@@ -249,6 +329,97 @@ select:disabled:hover {
   box-shadow: none;
 }
 
+input:-webkit-autofill,
+input:-webkit-autofill:focus,
+ion-input input:-webkit-autofill,
+ion-input input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--ion-text-color);
+  -webkit-box-shadow: 0 0 0 1000px var(--app-surface) inset;
+  transition: background-color 9999s ease-out 0s;
+}
+
+/* ---------- Mode sombre ---------- */
+.ion-palette-dark ion-content {
+  --background: var(--ion-background-color) !important;
+  color: var(--ion-text-color);
+}
+
+.ion-palette-dark ion-toolbar {
+  --background: var(--app-surface);
+  --border-color: var(--app-border);
+  color: var(--ion-text-color);
+}
+
+.ion-palette-dark :is(
+  .card,
+  .favori-card,
+  .notification-card,
+  .profile-card,
+  .form-card,
+  .reset-card,
+  .google-button,
+  .action-bar,
+  .identity-card,
+  .details-card,
+  .preferences-card,
+  .actions-card,
+  .app-card
+) {
+  background: var(--app-surface);
+  border-color: var(--app-border);
+  color: var(--ion-text-color);
+}
+
+.ion-palette-dark :is(
+  .brand-name,
+  .heading h1,
+  .confirmation h1,
+  .card-title,
+  .price-value,
+  .favori-copy h2,
+  .notification-copy h2,
+  .profile-card-copy h2,
+  .title-block h1,
+  .info-row,
+  .description,
+  .section-header h2,
+  .field label,
+  .country-trigger,
+  .detail-row strong,
+  .identity-copy h1,
+  .preference-copy strong,
+  .google-button,
+  .btn-secondary
+) {
+  color: var(--ion-text-color);
+}
+
+.ion-palette-dark :is(.quick-info, .contact-section, .divider, .notification-card) {
+  border-color: var(--app-border);
+}
+
+.ion-palette-dark :is(.card-media, .hero, .thumbnail, .photo-card, .add-photo) {
+  background-color: var(--app-field-background);
+}
+
+/* ---------- Utilitaires ---------- */
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   :is(.input-wrap, .phone-row, .ville-control, .categorie-select-wrap, .select-wrap, .price-input),
   ion-input,
@@ -259,13 +430,4 @@ select:disabled:hover {
   select {
     transition-duration: 0.01ms !important;
   }
-}
-
-input:-webkit-autofill,
-input:-webkit-autofill:focus,
-ion-input input:-webkit-autofill,
-ion-input input:-webkit-autofill:focus {
-  -webkit-text-fill-color: var(--ion-text-color);
-  -webkit-box-shadow: 0 0 0 1000px var(--app-surface) inset;
-  transition: background-color 9999s ease-out 0s;
 }

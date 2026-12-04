@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Notifications - Dealio</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface": "#0b1c30",
+            "surface-container": "#e5eeff",
+            "inverse-on-surface": "#eaf1ff",
+            "on-secondary-fixed-variant": "#005236",
+            "primary": "#00236f",
+            "primary-fixed": "#dce1ff",
+            "tertiary-fixed": "#ffddb8",
+            "surface-dim": "#cbdbf5",
+            "on-secondary-fixed": "#002113",
+            "primary-fixed-dim": "#b6c4ff",
+            "tertiary-fixed-dim": "#ffb95f",
+            "inverse-primary": "#b6c4ff",
+            "on-secondary-container": "#00714d",
+            "tertiary": "#3e2400",
+            "surface": "#f8f9ff",
+            "secondary": "#006c49",
+            "on-tertiary-container": "#ef9900",
+            "on-primary-fixed": "#00164e",
+            "on-primary": "#ffffff",
+            "on-tertiary": "#ffffff",
+            "on-error-container": "#93000a",
+            "surface-container-low": "#eff4ff",
+            "background": "#f8f9ff",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-high": "#dce9ff",
+            "on-secondary": "#ffffff",
+            "secondary-fixed": "#6ffbbe",
+            "error": "#ba1a1a",
+            "surface-container-highest": "#d3e4fe",
+            "tertiary-container": "#5c3800",
+            "on-background": "#0b1c30",
+            "inverse-surface": "#213145",
+            "on-surface-variant": "#444651",
+            "primary-container": "#1e3a8a",
+            "outline-variant": "#c5c5d3",
+            "secondary-fixed-dim": "#4edea3",
+            "error-container": "#ffdad6",
+            "surface-variant": "#d3e4fe",
+            "on-primary-fixed-variant": "#264191",
+            "surface-tint": "#4059aa",
+            "on-primary-container": "#90a8ff",
+            "on-error": "#ffffff",
+            "on-tertiary-fixed-variant": "#653e00",
+            "secondary-container": "#6cf8bb",
+            "outline": "#757682",
+            "on-tertiary-fixed": "#2a1700",
+            "surface-bright": "#f8f9ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "1rem",
+            "space-sm": "0.5rem",
+            "space-md": "0.75rem",
+            "space-xl": "1.5rem",
+            "gutter": "0.75rem",
+            "space-lg": "1rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "label-md": [
+              "Plus Jakarta Sans"
+            ],
+            "label-sm": [
+              "Plus Jakarta Sans"
+            ],
+            "body-md": [
+              "Plus Jakarta Sans"
+            ],
+            "body-lg": [
+              "Plus Jakarta Sans"
+            ],
+            "body-sm": [
+              "Plus Jakarta Sans"
+            ],
+            "headline-lg-mobile": [
+              "Plus Jakarta Sans"
+            ],
+            "headline-lg": [
+              "Plus Jakarta Sans"
+            ],
+            "headline-sm": [
+              "Plus Jakarta Sans"
+            ],
+            "headline-md": [
+              "Plus Jakarta Sans"
+            ]
+          },
+          "fontSize": {
+            "label-md": [
+              "12px",
+              {
+                "lineHeight": "16px",
+                "fontWeight": "600"
+              }
+            ],
+            "label-sm": [
+              "11px",
+              {
+                "lineHeight": "14px",
+                "fontWeight": "600"
+              }
+            ],
+            "body-md": [
+              "14px",
+              {
+                "lineHeight": "20px",
+                "fontWeight": "400"
+              }
+            ],
+            "body-lg": [
+              "16px",
+              {
+                "lineHeight": "24px",
+                "fontWeight": "400"
+              }
+            ],
+            "body-sm": [
+              "13px",
+              {
+                "lineHeight": "18px",
+                "fontWeight": "400"
+              }
+            ],
+            "headline-lg-mobile": [
+              "24px",
+              {
+                "lineHeight": "30px",
+                "fontWeight": "700"
+              }
+            ],
+            "headline-lg": [
+              "28px",
+              {
+                "lineHeight": "34px",
+                "fontWeight": "700"
+              }
+            ],
+            "headline-sm": [
+              "17px",
+              {
+                "lineHeight": "22px",
+                "fontWeight": "600"
+              }
+            ],
+            "headline-md": [
+              "20px",
+              {
+                "lineHeight": "26px",
+                "fontWeight": "600"
+              }
+            ]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased selection:bg-primary-fixed selection:text-primary">
+<div class="max-w-md mx-auto min-h-screen bg-surface flex flex-col">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 bg-surface-container-lowest dark:bg-inverse-surface shadow-sm dark:shadow-none flex justify-between items-center w-full px-4 py-3">
+<div class="flex items-center gap-3">
+<button aria-label="Retour" class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container-low active:scale-95 transition-all duration-200" data-icon="arrow_back" type="button">
+<span class="material-symbols-outlined text-[22px]">arrow_back</span>
+</button>
+<h1 class="text-headline-sm font-headline-sm font-bold tracking-tight text-on-surface dark:text-inverse-on-surface">Notifications</h1>
+</div>
+<button class="text-label-md font-label-md text-primary dark:text-inverse-primary hover:bg-surface-container-low px-2.5 py-1.5 rounded-lg active:scale-95 transition-all duration-200" id="mark-all-read-btn" type="button">
+        Tout marquer comme lu
+      </button>
+</header>
+<!-- Filter Chips -->
+<div class="px-4 pt-3 pb-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+<button class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-label-md font-label-md bg-primary text-on-primary transition-all duration-200 active:scale-95" data-filter="all" type="button">
+        Toutes
+      </button>
+<button class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-label-md font-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant/60 hover:bg-surface-container-low transition-all duration-200 active:scale-95" data-filter="unread" type="button">
+        Non lues <span class="ml-1 inline-flex items-center justify-center px-1.5 py-0.5 rounded-full bg-primary-fixed text-primary text-label-sm font-label-sm" id="unread-badge">3</span>
+</button>
+<button class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-label-md font-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant/60 hover:bg-surface-container-low transition-all duration-200 active:scale-95" data-filter="message" type="button">
+        Messages
+      </button>
+<button class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-label-md font-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant/60 hover:bg-surface-container-low transition-all duration-200 active:scale-95" data-filter="listing" type="button">
+        Annonces
+      </button>
+</div>
+<!-- Main Notifications Feed -->
+<main class="flex-1 px-4 pt-2 pb-8 space-y-5">
+<!-- Section: Aujourd'hui -->
+<section class="space-y-2.5">
+<div class="flex items-center justify-between px-1">
+<h2 class="text-label-md font-label-md text-on-surface-variant">Aujourd'hui</h2>
+</div>
+<div class="space-y-2.5">
+<!-- Notification 1: Nouveau message (Unread) -->
+<article class="notification-card unread group relative bg-surface-container-lowest rounded-xl p-3.5 shadow-sm border border-outline-variant/40 flex items-start gap-3 cursor-pointer hover:bg-surface-container-low/50 active:scale-[0.99] transition-all duration-200" data-category="message" data-unread="true">
+<div class="shrink-0 w-10 h-10 rounded-xl bg-primary-fixed text-primary flex items-center justify-center" data-icon="chat_bubble" data-weight="fill">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">chat_bubble</span>
+</div>
+<div class="flex-1 min-w-0 pr-4">
+<div class="flex items-center justify-between gap-2">
+<p class="text-body-md font-body-md font-semibold text-on-surface truncate">Nouveau message de Karim B.</p>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant mt-0.5 line-clamp-2">
+                « Bonjour, la Villa F4 à Hydra est-elle toujours disponible pour une visite ce samedi ? »
+              </p>
+<div class="flex items-center gap-2 mt-2">
+<span class="text-label-sm font-label-sm text-on-surface-variant/80">Il y a 5 min</span>
+<span class="text-outline-variant">•</span>
+<span class="text-label-sm font-label-sm text-primary">Immobilier</span>
+</div>
+</div>
+<span aria-label="Non lu" class="unread-dot absolute top-4 right-3.5 w-2.5 h-2.5 rounded-full bg-primary ring-4 ring-primary-fixed/50"></span>
+</article>
+<!-- Notification 2: Validation d'annonce (Unread) -->
+<article class="notification-card unread group relative bg-surface-container-lowest rounded-xl p-3.5 shadow-sm border border-outline-variant/40 flex items-start gap-3 cursor-pointer hover:bg-surface-container-low/50 active:scale-[0.99] transition-all duration-200" data-category="listing" data-unread="true">
+<div class="shrink-0 w-10 h-10 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center" data-icon="verified" data-weight="fill">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+<div class="flex-1 min-w-0 pr-4">
+<p class="text-body-md font-body-md font-semibold text-on-surface">Annonce validée et publiée</p>
+<p class="text-body-sm font-body-sm text-on-surface-variant mt-0.5 line-clamp-2">
+                Votre annonce <span class="font-medium text-on-surface">Volkswagen Golf 8 R-Line 2023</span> est désormais visible par tous les acheteurs.
+              </p>
+<div class="flex items-center gap-2 mt-2">
+<span class="text-label-sm font-label-sm text-on-surface-variant/80">Il y a 42 min</span>
+<span class="text-outline-variant">•</span>
+<span class="text-label-sm font-label-sm text-secondary">Véhicules</span>
+</div>
+</div>
+<span aria-label="Non lu" class="unread-dot absolute top-4 right-3.5 w-2.5 h-2.5 rounded-full bg-primary ring-4 ring-primary-fixed/50"></span>
+</article>
+<!-- Notification 3: Mise à jour de prix (Unread) -->
+<article class="notification-card unread group relative bg-surface-container-lowest rounded-xl p-3.5 shadow-sm border border-outline-variant/40 flex items-start gap-3 cursor-pointer hover:bg-surface-container-low/50 active:scale-[0.99] transition-all duration-200" data-category="listing" data-unread="true">
+<div class="shrink-0 w-10 h-10 rounded-xl bg-tertiary-fixed text-on-tertiary-fixed-variant flex items-center justify-center" data-icon="trending_down">
+<span class="material-symbols-outlined text-[20px]">trending_down</span>
+</div>
+<div class="flex-1 min-w-0 pr-4">
+<p class="text-body-md font-body-md font-semibold text-on-surface">Baisse de prix sur un favori</p>
+<p class="text-body-sm font-body-sm text-on-surface-variant mt-0.5 line-clamp-2">
+                Le prix de <span class="font-medium text-on-surface">Appartement F3 Vue Mer - Oran</span> a baissé de <span class="font-semibold text-secondary">-1 500 000 DA</span>.
+              </p>
+<div class="flex items-center gap-2 mt-2">
+<span class="text-label-sm font-label-sm text-on-surface-variant/80">Il y a 2 h</span>
+<span class="text-outline-variant">•</span>
+<span class="text-label-sm font-label-sm text-on-tertiary-fixed-variant">Alerte prix</span>
+</div>
+</div>
+<span aria-label="Non lu" class="unread-dot absolute top-4 right-3.5 w-2.5 h-2.5 rounded-full bg-primary ring-4 ring-primary-fixed/50"></span>
+</article>
+</div>
+</section>
+<!-- Section: Hier -->
+<section class="space-y-2.5">
+<div class="flex items-center justify-between px-1">
+<h2 class="text-label-md font-label-md text-on-surface-variant">Hier</h2>
+</div>
+<div class="space-y-2.5">
+<!-- Notification 4: Nouveau message (Read) -->
+<article class="notification-card group relative bg-surface-container-lowest/80 rounded-xl p-3.5 border border-outline-variant/30 flex items-start gap-3 cursor-pointer hover:bg-surface-container-low/50 active:scale-[0.99] transition-all duration-200" data-category="message" data-unread="false">
+<div class="shrink-0 w-10 h-10 rounded-xl bg-primary-fixed/60 text-primary/80 flex items-center justify-center" data-icon="chat_bubble">
+<span class="material-symbols-outlined text-[20px]">chat_bubble</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="text-body-md font-body-md font-medium text-on-surface">Réponse de Sara M.</p>
+<p class="text-body-sm font-body-sm text-on-surface-variant mt-0.5 line-clamp-2">
+                « Merci pour les photos supplémentaires, je vous appelle demain matin. »
+              </p>
+<div class="flex items-center gap-2 mt-2">
+<span class="text-label-sm font-label-sm text-on-surface-variant/70">Hier à 18:45</span>
+<span class="text-outline-variant">•</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Messages</span>
+</div>
+</div>
+</article>
+<!-- Notification 5: Mise à jour de prix (Read) -->
+<article class="notification-card group relative bg-surface-container-lowest/80 rounded-xl p-3.5 border border-outline-variant/30 flex items-start gap-3 cursor-pointer hover:bg-surface-container-low/50 active:scale-[0.99] transition-all duration-200" data-category="listing" data-unread="false">
+<div class="shrink-0 w-10 h-10 rounded-xl bg-tertiary-fixed/60 text-on-tertiary-fixed-variant/80 flex items-center justify-center" data-icon="sell">
+<span class="material-symbols-outlined text-[20px]">sell</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="text-body-md font-body-md font-medium text-on-surface">Mise à jour de prix suggérée</p>
+<p class="text-body-sm font-body-sm text-on-surface-variant mt-0.5 line-clamp-2">
+                Les annonces similaires à votre <span class="font-medium text-on-surface">Terrain 450m² Cheraga</span> se vendent 5% plus vite avec un prix ajusté.
+              </p>
+<div class="flex items-center gap-2 mt-2">
+<span class="text-label-sm font-label-sm text-on-surface-variant/70">Hier à 11:20</span>
+<span class="text-outline-variant">•</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Terrains</span>
+</div>
+</div>
+</article>
+</div>
+</section>
+<!-- Section: Plus tôt -->
+<section class="space-y-2.5">
+<div class="flex items-center justify-between px-1">
+<h2 class="text-label-md font-label-md text-on-surface-variant">Plus tôt</h2>
+</div>
+<div class="space-y-2.5">
+<!-- Notification 6: Validation d'annonce (Read) -->
+<article class="notification-card group relative bg-surface-container-lowest/80 rounded-xl p-3.5 border border-outline-variant/30 flex items-start gap-3 cursor-pointer hover:bg-surface-container-low/50 active:scale-[0.99] transition-all duration-200" data-category="listing" data-unread="false">
+<div class="shrink-0 w-10 h-10 rounded-xl bg-secondary-container/60 text-on-secondary-container/80 flex items-center justify-center" data-icon="check_circle">
+<span class="material-symbols-outlined text-[20px]">check_circle</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="text-body-md font-body-md font-medium text-on-surface">Renouvellement automatique effectué</p>
+<p class="text-body-sm font-body-sm text-on-surface-variant mt-0.5 line-clamp-2">
+                Votre annonce <span class="font-medium text-on-surface">Studio meublé Alger Centre</span> a été remontée en tête de liste.
+              </p>
+<div class="flex items-center gap-2 mt-2">
+<span class="text-label-sm font-label-sm text-on-surface-variant/70">Il y a 3 jours</span>
+<span class="text-outline-variant">•</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Immobilier</span>
+</div>
+</div>
+</article>
+</div>
+</section>
+<!-- Empty State (hidden by default) -->
+<div class="hidden py-16 text-center space-y-3" id="empty-state">
+<div class="w-14 h-14 mx-auto rounded-full bg-surface-container-low text-primary flex items-center justify-center" data-icon="notifications_off">
+<span class="material-symbols-outlined text-[28px]">notifications_off</span>
+</div>
+<p class="text-headline-sm font-headline-sm text-on-surface">Aucune notification</p>
+<p class="text-body-sm font-body-sm text-on-surface-variant max-w-xs mx-auto">
+          Vous êtes à jour ! Les nouveaux messages et alertes apparaîtront ici.
+        </p>
+</div>
+</main>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const markAllBtn = document.getElementById('mark-all-read-btn');
+      const unreadBadge = document.getElementById('unread-badge');
+      const cards = document.querySelectorAll('.notification-card');
+      const filterChips = document.querySelectorAll('.filter-chip');
+      const emptyState = document.getElementById('empty-state');
+
+      function updateUnreadCount() {
+        const unreadCards = document.querySelectorAll('.notification-card[data-unread="true"]');
+        const count = unreadCards.length;
+        if (count > 0) {
+          unreadBadge.textContent = count;
+          unreadBadge.classList.remove('hidden');
+        } else {
+          unreadBadge.classList.add('hidden');
+        }
+      }
+
+      function markAsRead(card) {
+        if (card.getAttribute('data-unread') === 'true') {
+          card.setAttribute('data-unread', 'false');
+          card.classList.remove('unread', 'bg-surface-container-lowest', 'shadow-sm', 'border-outline-variant/40');
+          card.classList.add('bg-surface-container-lowest/80', 'border-outline-variant/30');
+          const dot = card.querySelector('.unread-dot');
+          if (dot) dot.remove();
+          updateUnreadCount();
+        }
+      }
+
+      cards.forEach(card => {
+        card.addEventListener('click', () => {
+          markAsRead(card);
+        });
+      });
+
+      markAllBtn.addEventListener('click', () => {
+        cards.forEach(card => markAsRead(card));
+      });
+
+      filterChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          const filter = chip.getAttribute('data-filter');
+
+          filterChips.forEach(c => {
+            c.classList.remove('bg-primary', 'text-on-primary');
+            c.classList.add('bg-surface-container-lowest', 'text-on-surface-variant', 'border', 'border-outline-variant/60');
+          });
+          chip.classList.remove('bg-surface-container-lowest', 'text-on-surface-variant', 'border', 'border-outline-variant/60');
+          chip.classList.add('bg-primary', 'text-on-primary');
+
+          let visibleCount = 0;
+          cards.forEach(card => {
+            const category = card.getAttribute('data-category');
+            const isUnread = card.getAttribute('data-unread') === 'true';
+
+            let show = false;
+            if (filter === 'all') show = true;
+            else if (filter === 'unread') show = isUnread;
+            else show = category === filter;
+
+            if (show) {
+              card.classList.remove('hidden');
+              visibleCount++;
+            } else {
+              card.classList.add('hidden');
+            }
+          });
+
+          document.querySelectorAll('main section').forEach(section => {
+            const visibleInSection = section.querySelectorAll('.notification-card:not(.hidden)').length;
+            section.classList.toggle('hidden', visibleInSection === 0);
+          });
+
+          emptyState.classList.toggle('hidden', visibleCount > 0);
+        });
+      });
+    });
+  </script>
+</body></html>

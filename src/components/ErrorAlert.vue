@@ -24,11 +24,10 @@ defineProps<{ message: string }>()
   gap: 12px;
   margin: 12px 0;
   padding: 14px;
-  border: 1px solid rgba(220, 38, 38, 0.14);
-  border-radius: 14px;
-  background: linear-gradient(135deg, #fff7f7 0%, #ffefef 100%);
-  box-shadow: 0 6px 18px rgba(220, 38, 38, 0.06);
-  color: #991b1b;
+  border: 1px solid rgba(186, 26, 26, 0.16);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-error-soft);
+  color: var(--app-error-text);
 }
 .error-icon {
   flex: 0 0 auto;
@@ -37,7 +36,7 @@ defineProps<{ message: string }>()
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: rgba(220, 38, 38, 0.10);
+  background: rgba(186, 26, 26, 0.10);
   font-size: 20px;
 }
 .error-copy {
@@ -47,5 +46,5 @@ defineProps<{ message: string }>()
   line-height: 1.35;
 }
 .error-copy strong { font-size: 13px; }
-.error-copy span { font-size: 13px; color: #b91c1c; }
+.error-copy span { font-size: 13px; color: var(--app-error-text); }
 </style>

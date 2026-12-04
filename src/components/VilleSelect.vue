@@ -50,8 +50,8 @@ function choisir(ville: Ville) {
 
 <style scoped>
 .ville-field { display:grid; gap:7px; }
-.ville-field label { font-size:13px; font-weight:600; color:#4b5563; }
-.ville-control { min-height:48px; border:1.5px solid var(--app-field-border); border-radius:var(--app-radius); background:var(--app-field-background); box-sizing:border-box; }
+.ville-field label { font-size:12px; font-weight:700; letter-spacing:.01em; color:var(--ion-text-color); }
+.ville-control { min-height:52px; border:1.5px solid var(--app-field-border); border-radius:var(--app-radius-sm); background:var(--app-field-background); box-sizing:border-box; }
 .ville-control.has-error {
   border-color: var(--ion-color-danger);
   background: #fef2f2;
@@ -62,7 +62,7 @@ function choisir(ville: Ville) {
   font-size: 12px;
 }
 @media (hover:hover) { .ville-control:hover { background:var(--app-field-background-hover); border-color:var(--app-field-border-hover); } }
-.ville-control:focus-within { background:var(--app-field-background-hover); border-color:var(--ion-color-primary); box-shadow:var(--app-field-focus-shadow); }
-.ville-control ion-input { --background:transparent; --border-width:0; --highlight-height:0; --padding-start:14px; --padding-end:14px; --placeholder-color:#9ca3af; --placeholder-opacity:0.72; min-height:46px; }
-.ville-results { margin:6px 0 0; border:1px solid #edf0f4; border-radius:12px; box-shadow:0 8px 20px rgba(15,23,42,.08); }
+.ville-control:focus-within { background:var(--app-surface); border-color:var(--ion-color-primary); box-shadow:var(--app-field-focus-shadow); }
+.ville-control ion-input { --background:transparent; --border-width:0; --highlight-height:0; --padding-start:14px; --padding-end:14px; --placeholder-color:var(--app-text-muted); --placeholder-opacity:0.72; min-height:50px; }
+.ville-results { margin:6px 0 0; border:1px solid var(--app-border); border-radius:12px; background:var(--app-surface); box-shadow:var(--app-shadow-md); }
 </style>

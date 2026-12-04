@@ -33,6 +33,7 @@
               v-model="nom"
               label="Nom complet"
               placeholder="Votre nom"
+              :icone="personOutline"
               :error="nomErreur"
               @blur="validerNom"
             />
@@ -75,7 +76,7 @@ import { useRouter } from 'vue-router'
 import { Capacitor } from '@capacitor/core'
 import { IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonContent, IonIcon, IonActionSheet } from '@ionic/vue'
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera'
-import { cameraOutline, imageOutline } from 'ionicons/icons'
+import { cameraOutline, imageOutline, personOutline } from 'ionicons/icons'
 import FormField from '@/components/FormField.vue'
 import TelephoneInput from '@/components/TelephoneInput.vue'
 import PrimaryButton from '@/components/PrimaryButton.vue'
@@ -193,12 +194,12 @@ function validerTelephone(): void {
 
 <style scoped>
 .edit-profile-content {
-  --background: #f5f7fb;
+  --background: var(--ion-background-color);
 }
 .edit-profile-main {
   width: min(680px, 100%);
   margin: auto;
-  padding: 16px 14px 32px;
+  padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
 }
 .general-error { display: block; margin-bottom: 12px; }
 
@@ -209,9 +210,10 @@ function validerTelephone(): void {
   gap: 18px;
   background: var(--app-surface);
   border: 1px solid var(--app-border);
-  border-radius: 18px;
+  border-radius: var(--app-radius);
   padding: 18px;
   margin-bottom: 16px;
+  box-shadow: var(--app-shadow);
 }
 .avatar-wrap {
   position: relative;
@@ -234,11 +236,11 @@ function validerTelephone(): void {
   cursor: pointer;
   appearance: none;
   border-radius: 50%;
-  background: linear-gradient(135deg, #2563eb, #60a5fa);
-  color: white;
+  background: var(--app-primary-soft);
+  color: var(--app-primary-container);
   font-size: 24px;
   font-weight: 800;
-  box-shadow: 0 8px 18px rgba(37,99,235,.18);
+  box-shadow: 0 6px 16px rgba(30,58,138,.16);
 }
 .avatar-preview img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; min-width: 100%; min-height: 100%; object-fit: cover; object-position: center; }
 .avatar-preview:focus-visible { outline: 3px solid var(--ion-color-primary); outline-offset: 3px; }

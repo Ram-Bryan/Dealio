@@ -1,0 +1,296 @@
+<!DOCTYPE html><html class="light" lang="fr"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
+<title>Dealio - Explorer</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface": "#0b1c30",
+            "surface-container": "#e5eeff",
+            "inverse-on-surface": "#eaf1ff",
+            "on-secondary-fixed-variant": "#005236",
+            "primary": "#00236f",
+            "primary-fixed": "#dce1ff",
+            "tertiary-fixed": "#ffddb8",
+            "surface-dim": "#cbdbf5",
+            "on-secondary-fixed": "#002113",
+            "primary-fixed-dim": "#b6c4ff",
+            "tertiary-fixed-dim": "#ffb95f",
+            "inverse-primary": "#b6c4ff",
+            "on-secondary-container": "#00714d",
+            "tertiary": "#3e2400",
+            "surface": "#f8f9ff",
+            "secondary": "#006c49",
+            "on-tertiary-container": "#ef9900",
+            "on-primary-fixed": "#00164e",
+            "on-primary": "#ffffff",
+            "on-tertiary": "#ffffff",
+            "on-error-container": "#93000a",
+            "surface-container-low": "#eff4ff",
+            "background": "#f8f9ff",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-high": "#dce9ff",
+            "on-secondary": "#ffffff",
+            "secondary-fixed": "#6ffbbe",
+            "error": "#ba1a1a",
+            "surface-container-highest": "#d3e4fe",
+            "tertiary-container": "#5c3800",
+            "on-background": "#0b1c30",
+            "inverse-surface": "#213145",
+            "on-surface-variant": "#444651",
+            "primary-container": "#1e3a8a",
+            "outline-variant": "#c5c5d3",
+            "secondary-fixed-dim": "#4edea3",
+            "error-container": "#ffdad6",
+            "surface-variant": "#d3e4fe",
+            "on-primary-fixed-variant": "#264191",
+            "surface-tint": "#4059aa",
+            "on-primary-container": "#90a8ff",
+            "on-error": "#ffffff",
+            "on-tertiary-fixed-variant": "#653e00",
+            "secondary-container": "#6cf8bb",
+            "outline": "#757682",
+            "on-tertiary-fixed": "#2a1700",
+            "surface-bright": "#f8f9ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "1rem",
+            "space-sm": "0.5rem",
+            "space-md": "0.75rem",
+            "space-xl": "1.5rem",
+            "gutter": "0.75rem",
+            "space-lg": "1rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "label-md": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "headline-lg-mobile": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "30px", "fontWeight": "700" }],
+            "headline-lg": ["28px", { "lineHeight": "34px", "fontWeight": "700" }],
+            "headline-sm": ["17px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "headline-md": ["20px", { "lineHeight": "26px", "fontWeight": "600" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .card-shadow {
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.03);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen pb-24">
+<header class="sticky top-0 z-40 bg-surface-container-lowest/95 backdrop-blur-md shadow-sm">
+<div class="flex justify-between items-center w-full px-4 py-3">
+<div class="flex items-center gap-2.5">
+<img alt="Dealio" class="w-9 h-9 rounded-xl object-cover shadow-sm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAnxN1QDgo8BNx_IvAJ6WJsJBwsG6gkA_g8BboqEJMZGY8OGJc8Zg9Us9udTtJGstIBvKkuud_KrZgUKdpZuA6bz2MEn4zs2rsw1GiZXnAjwyyoc1AHM9rFl-nhEOkoX-7nbENB4Ejmkh2lv_GconDlvl9vhYVryDVLjDcmXgOpvD2Z7vOE7q50Cny1tjfh5to2D08vPJWmo3-6y3zh2gZafmDGyf5d53cily7IQHaB">
+<span class="font-headline-md text-headline-md font-extrabold tracking-tight text-primary">Dealio</span>
+</div>
+<button aria-label="Notifications" class="relative w-10 h-10 rounded-full flex items-center justify-center bg-surface-container-low text-on-surface active:scale-95 transition-all duration-200" type="button">
+<span class="material-symbols-outlined text-[22px]">notifications</span>
+<span class="absolute top-2 right-2.5 w-2.5 h-2.5 bg-error rounded-full ring-2 ring-surface-container-lowest"></span>
+</button>
+</div>
+<div class="px-4 pb-3">
+<div class="relative flex items-center w-full h-11 rounded-xl bg-surface-container-low px-3.5 gap-2.5">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">search</span>
+<input class="w-full bg-transparent border-0 p-0 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/70 focus:ring-0" placeholder="Rechercher à Madagascar (villa, 4x4, iPhone...)" type="text">
+<button aria-label="Filtres" class="w-8 h-8 rounded-lg bg-surface-container-lowest flex items-center justify-center text-primary shadow-sm active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+</button>
+</div>
+</div>
+<div class="flex items-center gap-2 overflow-x-auto no-scrollbar px-4 pb-3">
+<button class="filter-chip shrink-0 px-4 py-1.5 rounded-full font-label-md text-label-md bg-primary-container text-on-primary transition-all active:scale-95" type="button">Tout</button>
+<button class="filter-chip shrink-0 px-4 py-1.5 rounded-full font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant/60 transition-all active:scale-95" type="button">Immobilier</button>
+<button class="filter-chip shrink-0 px-4 py-1.5 rounded-full font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant/60 transition-all active:scale-95" type="button">Véhicules</button>
+<button class="filter-chip shrink-0 px-4 py-1.5 rounded-full font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant/60 transition-all active:scale-95" type="button">Électronique</button>
+<button class="filter-chip shrink-0 px-4 py-1.5 rounded-full font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant/60 transition-all active:scale-95" type="button">Location</button>
+<button class="filter-chip shrink-0 px-4 py-1.5 rounded-full font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant/60 transition-all active:scale-95" type="button">Vente</button>
+</div>
+</header>
+<main class="px-4 pt-3 space-y-4">
+<div class="flex items-center justify-between">
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface">À la une</h1>
+<span class="font-label-md text-label-md text-primary-container flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+        Madagascar
+      </span>
+</div>
+<div class="grid grid-cols-1 gap-3">
+<article class="bg-surface-container-lowest rounded-xl overflow-hidden card-shadow border border-outline-variant/40 transition-all">
+<div class="relative aspect-[4/3] w-full bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A bright, modern contemporary villa in Antananarivo Madagascar with clean white plaster walls, large glass windows, a manicured green tropical garden, and a small sunlit terrace under a clear blue sky. Crisp architectural photography in a warm, welcoming light-mode marketplace aesthetic with natural daylight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAJg1xd1zbaa7CBR-HIA6kUvABbirDGLzZ_j9VBKwvDOuJBDbosamVc8FB0a2t2DpCnKX5yef0JFZ0yVgoLXqOL2hKRrptQACm9P24wOfKOZeuZ_Wl3HqGgQjEtozvueNXSPDcZ-kW53_4LnDhIXRlfvBNx739EF71Jx3gArH7QApljcFxj4eYI88dt_hjlKdw9FfFMLsgaQUttPThO709wRZNWoCsJG26RN2ViUJMo">
+<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm">Vente</span>
+<button aria-label="Ajouter aux favoris" class="fav-btn absolute top-3 right-3 w-9 h-9 rounded-full bg-surface-container-lowest/85 backdrop-blur-md flex items-center justify-center text-on-surface active:scale-90 transition-all" type="button">
+<span class="material-symbols-outlined text-[20px]">favorite</span>
+</button>
+</div>
+<div class="p-3 space-y-1.5">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Immobilier • Villa F5</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Il y a 2h</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface line-clamp-1">Villa moderne avec jardin à Ivandry</h2>
+<p class="font-headline-md text-headline-md text-primary-container font-bold">480 000 000 Ar</p>
+<div class="flex items-center gap-1 text-on-surface-variant pt-0.5">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+<span class="font-body-sm text-body-sm">Ivandry, Antananarivo</span>
+</div>
+</div>
+</article>
+<div class="grid grid-cols-2 gap-3">
+<article class="bg-surface-container-lowest rounded-xl overflow-hidden card-shadow border border-outline-variant/40">
+<div class="relative aspect-[4/3] w-full bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A silver 4x4 pickup truck parked on a clean paved driveway in a sunny urban neighborhood of Madagascar, photographed from a front three-quarter angle in natural daylight. Clean modern automotive photography with sharp details and a bright light-mode marketplace aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA9m4W-NjvU1ngPHApHc_-XFCv71Mgk9BOVabCxocg8-QD_ywAW2w30VbwPGxlw7WUuxUaJFvwthqFTfTVMdjQOwpuBLYauzJhzxe7D7pLfdWxb0xxhlw7O9gvhaJfoGGJAKJFX6qIPIrxtzM6bQEPT-IcUGSnZq_P3kiO-YRxogTvinzwrmVuHStQVmqGK8s8K5tXvQ-GgWjfb7w0M_NEtyEKibERelFLju3NKmb5K">
+<span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm">Vente</span>
+<button aria-label="Ajouter aux favoris" class="fav-btn absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-surface-container-lowest/85 backdrop-blur-md flex items-center justify-center text-on-surface active:scale-90 transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">favorite</span>
+</button>
+</div>
+<div class="p-2.5 space-y-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Véhicules • 4x4</span>
+<h2 class="font-body-md text-body-md font-semibold text-on-surface line-clamp-1">Toyota Hilux 2021</h2>
+<p class="font-headline-sm text-headline-sm text-primary-container font-bold">135 000 000 Ar</p>
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px]">location_on</span>
+<span class="font-label-sm text-label-sm truncate">Toamasina</span>
+</div>
+</div>
+</article>
+<article class="bg-surface-container-lowest rounded-xl overflow-hidden card-shadow border border-outline-variant/40">
+<div class="relative aspect-[4/3] w-full bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A sleek titanium smartphone resting on a minimalist light oak wooden desk next to its clean white box, illuminated by soft natural window light. Crisp high-key product photography in a modern light-mode marketplace aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA30FY9PPUWvqopCl8UBPZYZu9hAbbMomlkhAL5AQ_NRTVY0JL_vwFxyIkblbcIPJqlkziTdrqrexrHp7zcTZJStTI4rlFWIzvGzjfASBAoFB0RE2oVH7vzOhsKrneKQU-ui58EEl2SNDlYiBMDasqniQLYsfZrTqzdbUKEyHKCAQFuMTvTKi7LRUItWkAxrk7fVZX9vo5FLuFo9VhZtocGe8G-VE0PyKw0aJhpck_X">
+<span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm">Vente</span>
+<button aria-label="Ajouter aux favoris" class="fav-btn absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-surface-container-lowest/85 backdrop-blur-md flex items-center justify-center text-error active:scale-90 transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+</button>
+</div>
+<div class="p-2.5 space-y-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Électronique</span>
+<h2 class="font-body-md text-body-md font-semibold text-on-surface line-clamp-1">iPhone 15 Pro 256Go</h2>
+<p class="font-headline-sm text-headline-sm text-primary-container font-bold">4 950 000 Ar</p>
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px]">location_on</span>
+<span class="font-label-sm text-label-sm truncate">Analakely, Tana</span>
+</div>
+</div>
+</article>
+</div>
+<article class="bg-surface-container-lowest rounded-xl overflow-hidden card-shadow border border-outline-variant/40">
+<div class="relative aspect-[4/3] w-full bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A sunlit modern furnished apartment living room overlooking the turquoise ocean in Nosy Be Madagascar, featuring light linen sofas, warm wooden accents, and wide sliding glass doors opening onto a breezy balcony. Bright, airy editorial interior photography in a light-mode marketplace aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCG5CEQi-goRLD5MaYG8clLY3iN4gadG06TpWdbiJXfDAvFEtHlBIpwVPOWScU-wqbOcnSP5DTpjpCYq5bi0Yumqm8MJiy_g6cC7C4kMyWGKm1vw1RjoRAmpAUDAPg-7DkOv3i8lxQRFG5Rdm6fT0f4IDAKrGetRJ9qt5aK08WfE403dDTZAykujs8R1k7iNn0nGf9ZFLfOPME00nAYIlh78UFT3oyyRV-MNYuzkc5I">
+<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-primary-fixed text-primary-container font-label-sm text-label-sm">Location</span>
+<button aria-label="Ajouter aux favoris" class="fav-btn absolute top-3 right-3 w-9 h-9 rounded-full bg-surface-container-lowest/85 backdrop-blur-md flex items-center justify-center text-on-surface active:scale-90 transition-all" type="button">
+<span class="material-symbols-outlined text-[20px]">favorite</span>
+</button>
+</div>
+<div class="p-3 space-y-1.5">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Immobilier • Appartement T3</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Aujourd'hui</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface line-clamp-1">Appartement vue mer meublé</h2>
+<p class="font-headline-md text-headline-md text-secondary font-bold">2 200 000 Ar / mois</p>
+<div class="flex items-center gap-1 text-on-surface-variant pt-0.5">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+<span class="font-body-sm text-body-sm">Ambatoloaka, Nosy Be</span>
+</div>
+</div>
+</article>
+</div>
+</main>
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 py-2 bg-surface-container-lowest/95 backdrop-blur-md shadow-lg">
+<a class="flex flex-col items-center justify-center bg-primary-fixed text-primary rounded-xl px-3 py-1.5 active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="font-label-sm text-label-sm mt-0.5">Accueil</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]">favorite</span>
+<span class="font-label-sm text-label-sm mt-0.5">Favoris</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]">add_circle</span>
+<span class="font-label-sm text-label-sm mt-0.5">Publier</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]">inventory_2</span>
+<span class="font-label-sm text-label-sm mt-0.5">Publiées</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]">person</span>
+<span class="font-label-sm text-label-sm mt-0.5">Profil</span>
+</a>
+</nav>
+<script>
+    document.querySelectorAll('.filter-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.filter-chip').forEach(c => {
+          c.classList.remove('bg-primary-container', 'text-on-primary');
+          c.classList.add('bg-surface-container-lowest', 'text-on-surface-variant', 'border', 'border-outline-variant/60');
+        });
+        chip.classList.remove('bg-surface-container-lowest', 'text-on-surface-variant', 'border', 'border-outline-variant/60');
+        chip.classList.add('bg-primary-container', 'text-on-primary');
+      });
+    });
+
+    document.querySelectorAll('.fav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const icon = btn.querySelector('.material-symbols-outlined');
+        const isFilled = icon.style.fontVariationSettings === "'FILL' 1";
+        if (isFilled) {
+          icon.style.fontVariationSettings = "'FILL' 0";
+          btn.classList.remove('text-error');
+          btn.classList.add('text-on-surface');
+        } else {
+          icon.style.fontVariationSettings = "'FILL' 1";
+          btn.classList.remove('text-on-surface');
+          btn.classList.add('text-error');
+        }
+      });
+    });
+  </script>
+
+
+<div id="filter-modal" class="fixed inset-0 z-50 items-end justify-center bg-on-surface/50 backdrop-blur-sm transition-opacity duration-200 hidden" role="dialog" aria-modal="true" aria-labelledby="filter-modal-title"><div id="filter-sheet" class="w-full max-w-md bg-surface-container-lowest rounded-t-3xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"><div class="flex justify-center pt-3 pb-1 shrink-0"><div class="w-10 h-1.5 rounded-full bg-outline-variant/60"></div></div><div class="flex items-center justify-between px-4 py-3 border-b border-outline-variant/40 shrink-0"><h2 id="filter-modal-title" class="font-headline-md text-headline-md text-on-surface font-bold">Filtres</h2><button id="close-filter-btn" type="button" aria-label="Fermer" class="w-9 h-9 rounded-full bg-surface-container-low flex items-center justify-center text-on-surface active:scale-95 transition-all"><span class="material-symbols-outlined text-[20px]">close</span></button></div><div class="p-4 space-y-5 overflow-y-auto no-scrollbar"><div class="space-y-2.5"><h3 class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wide">Type de transaction</h3><div class="flex flex-wrap gap-2" data-filter-group="transaction"><button type="button" class="modal-chip px-4 py-2 rounded-full font-label-md text-label-md bg-primary-container text-on-primary transition-all active:scale-95">Tout</button><button type="button" class="modal-chip px-4 py-2 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant border border-outline-variant/60 transition-all active:scale-95">Vente</button><button type="button" class="modal-chip px-4 py-2 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant border border-outline-variant/60 transition-all active:scale-95">Location</button></div></div><div class="space-y-2.5"><h3 class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wide">Catégorie</h3><div class="flex flex-wrap gap-2" data-filter-group="category"><button type="button" class="modal-chip px-4 py-2 rounded-full font-label-md text-label-md bg-primary-container text-on-primary transition-all active:scale-95">Tout</button><button type="button" class="modal-chip px-4 py-2 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant border border-outline-variant/60 transition-all active:scale-95">Immobilier</button><button type="button" class="modal-chip px-4 py-2 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant border border-outline-variant/60 transition-all active:scale-95">Véhicules</button><button type="button" class="modal-chip px-4 py-2 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant border border-outline-variant/60 transition-all active:scale-95">Électronique</button><button type="button" class="modal-chip px-4 py-2 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant border border-outline-variant/60 transition-all active:scale-95">Maison</button><button type="button" class="modal-chip px-4 py-2 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant border border-outline-variant/60 transition-all active:scale-95">Emploi</button></div></div><div class="space-y-2.5"><h3 class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wide">Fourchette de prix (Ariary)</h3><div class="grid grid-cols-2 gap-3"><div class="space-y-1"><label for="price-min" class="font-label-sm text-label-sm text-on-surface-variant block">Minimum</label><input id="price-min" type="number" placeholder="Ex: 500 000" class="w-full h-11 px-3 rounded-xl bg-surface-container-low border border-outline-variant/60 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary-container focus:ring-0"></div><div class="space-y-1"><label for="price-max" class="font-label-sm text-label-sm text-on-surface-variant block">Maximum</label><input id="price-max" type="number" placeholder="Ex: 500 000 000" class="w-full h-11 px-3 rounded-xl bg-surface-container-low border border-outline-variant/60 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary-container focus:ring-0"></div></div></div><div class="space-y-2.5"><h3 class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wide">Localisation</h3><div class="flex flex-wrap gap-2" data-filter-group="location"><button type="button" class="modal-chip px-4 py-2 rounded-full font-label-md text-label-md bg-primary-container text-on-primary transition-all active:scale-95">Tout Madagascar</button><button type="button" class="modal-chip px-4 py-2 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant border border-outline-variant/60 transition-all active:scale-95">Antananarivo</button><button type="button" class="modal-chip px-4 py-2 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant border border-outline-variant/60 transition-all active:scale-95">Toamasina</button><button type="button" class="modal-chip px-4 py-2 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant border border-outline-variant/60 transition-all active:scale-95">Nosy Be</button><button type="button" class="modal-chip px-4 py-2 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant border border-outline-variant/60 transition-all active:scale-95">Mahajanga</button></div></div></div><div class="sticky bottom-0 bg-surface-container-lowest border-t border-outline-variant/40 px-4 py-3 flex items-center gap-3 shrink-0"><button id="reset-filter-btn" type="button" class="px-4 py-3 rounded-xl font-label-md text-label-md text-on-surface-variant bg-surface-container-low active:scale-95 transition-all">Réinitialiser</button><button id="apply-filter-btn" type="button" class="flex-1 py-3 rounded-xl font-label-md text-label-md text-on-primary bg-[#1e3a8a] shadow-sm active:scale-95 transition-all">Appliquer les filtres</button></div></div></div><script>(function(){const modal=document.getElementById('filter-modal');const openBtn=document.querySelector('button[aria-label="Filtres"]');const closeBtn=document.getElementById('close-filter-btn');const applyBtn=document.getElementById('apply-filter-btn');const resetBtn=document.getElementById('reset-filter-btn');function openModal(){if(!modal)return;modal.classList.remove('hidden');modal.classList.add('flex');document.body.style.overflow='hidden';}function closeModal(){if(!modal)return;modal.classList.add('hidden');modal.classList.remove('flex');document.body.style.overflow='';}if(openBtn)openBtn.addEventListener('click',openModal);if(closeBtn)closeBtn.addEventListener('click',closeModal);if(applyBtn)applyBtn.addEventListener('click',closeModal);if(modal){modal.addEventListener('click',function(e){if(e.target===modal)closeModal();});}document.querySelectorAll('[data-filter-group]').forEach(group=>{const chips=group.querySelectorAll('.modal-chip');chips.forEach(chip=>{chip.addEventListener('click',()=>{chips.forEach(c=>{c.classList.remove('bg-primary-container','text-on-primary');c.classList.add('bg-surface-container-low','text-on-surface-variant','border','border-outline-variant/60');});chip.classList.remove('bg-surface-container-low','text-on-surface-variant','border','border-outline-variant/60');chip.classList.add('bg-primary-container','text-on-primary');});});});if(resetBtn){resetBtn.addEventListener('click',()=>{document.getElementById('price-min').value='';document.getElementById('price-max').value='';document.querySelectorAll('[data-filter-group]').forEach(group=>{const chips=group.querySelectorAll('.modal-chip');chips.forEach((c,idx)=>{if(idx===0){c.classList.remove('bg-surface-container-low','text-on-surface-variant','border','border-outline-variant/60');c.classList.add('bg-primary-container','text-on-primary');}else{c.classList.remove('bg-primary-container','text-on-primary');c.classList.add('bg-surface-container-low','text-on-surface-variant','border','border-outline-variant/60');}});});});}})();</script></body></html>

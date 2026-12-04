@@ -54,14 +54,14 @@ function selectionnerCategorie(valeur: unknown): void {
 
 <style scoped>
 .categorie-field { display:grid; gap:7px; margin-bottom:16px; }
-.categorie-field label { font-size:13px; font-weight:600; color:#4b5563; }
-.categorie-select-wrap { position:relative; height:48px; border:1.5px solid var(--app-field-border); border-radius:var(--app-radius); background:var(--app-field-background); display:flex; align-items:center; box-sizing:border-box; }
+.categorie-field label { font-size:12px; font-weight:700; letter-spacing:.01em; color:var(--ion-text-color); }
+.categorie-select-wrap { position:relative; height:52px; border:1.5px solid var(--app-field-border); border-radius:var(--app-radius-sm); background:var(--app-field-background); display:flex; align-items:center; box-sizing:border-box; }
 @media (hover:hover) { .categorie-select-wrap:hover { background:var(--app-field-background-hover); border-color:var(--app-field-border-hover); } }
-.categorie-select-wrap:focus-within { background:var(--app-field-background-hover); border-color:var(--ion-color-primary); box-shadow:var(--app-field-focus-shadow); }
-.categorie-select { width:100%; height:100%; --border-width:0; --highlight-height:0; --padding-start:14px; --padding-end:38px; --placeholder-color:#9ca3af; --placeholder-opacity:.72; }
+.categorie-select-wrap:focus-within { background:var(--app-surface); border-color:var(--ion-color-primary); box-shadow:var(--app-field-focus-shadow); }
+.categorie-select { width:100%; height:100%; --border-width:0; --highlight-height:0; --padding-start:14px; --padding-end:38px; --placeholder-color:var(--app-text-muted); --placeholder-opacity:.72; }
 .categorie-select::part(icon) { display:none; }
-.categorie-chevron { position:absolute; right:12px; top:50%; transform:translateY(-50%); font-size:16px; color:#9ca3af; pointer-events:none; }
-.categorie-state { margin:0; font-size:12px; color:#9ca3af; }
+.categorie-chevron { position:absolute; right:12px; top:50%; transform:translateY(-50%); font-size:16px; color:var(--app-text-muted); pointer-events:none; }
+.categorie-state { margin:0; font-size:12px; color:var(--app-text-muted); }
 .categorie-error { margin:0; font-size:12px; color:var(--ion-color-danger); }
 .categorie-select-wrap.has-error { border-color: var(--ion-color-danger); }
 </style>

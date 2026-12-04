@@ -14,14 +14,13 @@
           <ion-label>Favoris</ion-label>
         </ion-tab-button>
 
-        <ion-tab-button tab="publier" href="/publier" class="publish-tab" aria-label="Publier une annonce">
-          <span class="publish-circle">
-            <ion-icon :icon="add" />
-          </span>
+        <ion-tab-button tab="publier" href="/publier">
+          <ion-icon :icon="addCircleOutline" />
+          <ion-label>Publier</ion-label>
         </ion-tab-button>
 
         <ion-tab-button tab="mes-annonces" href="/mes-annonces">
-          <ion-icon :icon="listOutline" />
+          <ion-icon :icon="albumsOutline" />
           <ion-label>Publiées</ion-label>
         </ion-tab-button>
 
@@ -46,12 +45,10 @@ import {
   IonTabButton,
   IonTabs,
 } from '@ionic/vue'
-import { add, heartOutline, homeOutline, listOutline, personOutline } from 'ionicons/icons'
+import { addCircleOutline, albumsOutline, heartOutline, homeOutline, personOutline } from 'ionicons/icons'
 import { computed } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useNotificationsStore } from '@/stores/notifications'
-
-// Si le texte est coupé sur ton téléphone, remplace par 'Publiées'
 
 const auth = useAuthStore()
 const notifications = useNotificationsStore()
@@ -65,11 +62,21 @@ const badgeProfil = computed(() => {
 
 <style scoped>
 ion-tab-bar {
-  --background: var(--app-surface);
+  --background: rgba(255, 255, 255, 0.94);
   --border: 1px solid var(--app-border);
-  --color: var(--app-text-secondary);
-  --color-selected: var(--ion-color-primary);
-  padding-bottom: env(safe-area-inset-bottom);
+  --color: var(--app-text-muted);
+  --color-selected: var(--app-primary-container);
+  position: relative;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.06);
+}
+
+@media (prefers-color-scheme: dark) {
+  ion-tab-bar {
+    --background: rgba(19, 37, 60, 0.94);
+  }
 }
 
 /* 5 colonnes strictement égales : un label long n'élargit plus son bouton */
@@ -77,34 +84,39 @@ ion-tab-button {
   flex: 1 1 0;
   min-width: 0;
   max-width: none;
+  --padding-top: 0;
+  --padding-bottom: 0;
+}
+
+ion-tab-button::part(native) {
+  margin: 0 2px;
+  padding: 5px 2px 4px;
+  border-radius: 14px;
+  transition: background-color 170ms ease, transform 140ms ease;
+}
+
+ion-tab-button:active::part(native) {
+  transform: scale(0.95);
+}
+
+ion-tab-button.tab-selected::part(native) {
+  background: var(--app-primary-soft);
 }
 
 ion-tab-button ion-icon {
-  font-size: 24px;
+  font-size: 22px;
+  margin-bottom: 1px;
 }
 
 ion-tab-button ion-label {
   max-width: 100%;
-  margin-top: 2px;
+  margin-top: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
   font-size: 11px;
-}
-
-/* Bouton Publier : cercle plein, dans le flux, centré dans la colonne 3 */
-.publish-circle {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--ion-color-primary);
-  color: var(--ion-color-primary-contrast);
-}
-
-.publish-circle ion-icon {
-  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0;
 }
 
 /* Point rouge (sans chiffre) */
@@ -114,6 +126,10 @@ ion-tab-button ion-label {
   height: 9px;
   padding: 0;
   border-radius: 50%;
+  position: absolute;
+  top: 6px;
+  right: calc(50% - 18px);
+  box-shadow: 0 0 0 2px var(--app-surface);
 }
 
 @media (max-width: 360px) {

@@ -1,39 +1,98 @@
 <template>
   <ion-page>
-    <ion-header class="publish-header">
-      <ion-toolbar>
-        <ion-buttons slot="start">
-          <ion-back-button default-href="/accueil" text="" />
-        </ion-buttons>
-        <ion-title>{{ mode ? 'Modifier' : 'Nouvelle annonce' }}</ion-title>
+    <ion-header class="ion-no-border">
+      <ion-toolbar class="publish-toolbar">
+        <div class="publish-header-inner">
+          <button type="button" class="app-icon-button back-button" aria-label="Retour" @click="router.back()">
+            <ion-icon :icon="arrowBackOutline" />
+          </button>
+          <h1 class="publish-title">{{ mode ? "Modifier l'annonce" : 'Publier une annonce' }}</h1>
+          <span class="header-spacer" aria-hidden="true" />
+        </div>
       </ion-toolbar>
     </ion-header>
 
     <ion-content class="publish-content">
       <main class="publish-form">
-        <!-- DÉTAILS + LOCALISATION -->
-        <section class="form-section">
-          <header class="section-header"><h2>Détails & localisation</h2></header>
+        <ErrorAlert :message="erreur" />
 
-          <ErrorAlert :message="erreur" />
+        <!-- PHOTOS -->
+        <section class="form-card">
+          <header class="card-head">
+            <div>
+              <h2>Photos de l'annonce</h2>
+              <p>Ajoutez jusqu'à 4 photos claires</p>
+            </div>
+            <span class="photo-count">{{ photos.length }} / 4</span>
+          </header>
+
+          <div class="photo-grid">
+            <div v-for="photo in photos" :key="photo.ordre" class="photo-card">
+              <img :src="photo.donnees" alt="Photo de l'annonce">
+              <button type="button" class="remove-photo" aria-label="Retirer la photo" @click="retirer(photo.ordre)">
+                <ion-icon :icon="closeOutline" />
+              </button>
+              <span v-if="photo.ordre === 0" class="cover-tag">Principale</span>
+            </div>
+            <button v-if="photos.length < 4" type="button" class="add-photo" @click="ouvrirChoixPhoto">
+              <ion-icon :icon="cameraOutline" />
+              <span>Ajouter</span>
+            </button>
+          </div>
+
+          <ion-action-sheet
+            :is-open="photoSheetOuvert"
+            header="Ajouter une photo"
+            :buttons="photoSheetButtons"
+            @did-dismiss="photoSheetOuvert = false"
+          />
+        </section>
+
+        <!-- TYPE -->
+        <section class="form-card">
+          <label class="card-label">Type d'annonce</label>
+          <ion-segment v-model="type" class="type-segment">
+            <ion-segment-button value="vente">
+              <ion-icon :icon="pricetagOutline" />
+              <ion-label>Vente</ion-label>
+            </ion-segment-button>
+            <ion-segment-button value="location">
+              <ion-icon :icon="keyOutline" />
+              <ion-label>Location</ion-label>
+            </ion-segment-button>
+          </ion-segment>
+        </section>
+
+        <!-- DÉTAILS + LOCALISATION -->
+        <section class="form-card">
+          <header class="card-head">
+            <div>
+              <h2>Détails & localisation</h2>
+              <p>Ces informations aident les acheteurs à vous trouver.</p>
+            </div>
+          </header>
 
           <FormField
             id="titre"
             v-model="titre"
-            label="Titre"
+            label="Titre de l'annonce"
             placeholder="Ex. Appartement 2 pièces au centre-ville"
             :error="titreErreur"
+            :icone="documentTextOutline"
             @blur="validerTitre"
           />
 
           <div class="field">
-            <label for="description">Description</label>
+            <div class="label-row">
+              <label for="description">Description</label>
+              <span class="char-count">{{ description.length }} / 1000</span>
+            </div>
             <ion-textarea
               id="description"
               v-model="description"
               :rows="4"
               placeholder="Décrivez l'état, les équipements, les avantages..."
-              :counter="true"
+              :counter="false"
               :maxlength="1000"
               :class="{ 'has-error': Boolean(descriptionErreur) }"
               @ion-blur="validerDescription"
@@ -73,7 +132,7 @@
                     id="periodicite"
                     :value="periodicite"
                     interface="action-sheet"
-                    placeholder="Choisir"
+                    placeholder="Fréquence"
                     class="frequency-select"
                     @ion-change="changerPeriodicite($event.detail.value)"
                     @ion-blur="validerPeriodicite"
@@ -87,7 +146,7 @@
               </div>
             </div>
 
-            <div v-else>
+            <div v-else class="price-field">
               <label for="prix">Prix</label>
               <div class="price-input" :class="{ 'has-error': Boolean(prixErreur) }">
                 <input id="prix" v-model="prix" type="number" inputmode="numeric" min="0" step="1" placeholder="0" @input="sanitiserPrix" @blur="validerPrix">
@@ -100,45 +159,17 @@
           </div>
         </section>
 
-        <hr class="divider">
-
-        <!-- PHOTOS + BOUTON -->
-        <section class="form-section">
-          <header class="section-header">
-            <h2>Photos</h2>
-            <span class="count">{{ photos.length }}/4</span>
-          </header>
-          <div class="photo-grid">
-            <div v-for="photo in photos" :key="photo.ordre" class="photo-card">
-              <img :src="photo.donnees" alt="Photo de l'annonce">
-              <button type="button" class="remove-photo" aria-label="Retirer la photo" @click="retirer(photo.ordre)">
-                <ion-icon :icon="closeOutline" />
-              </button>
-              <span v-if="photo.ordre === 0" class="cover-dot" aria-label="Photo principale" />
-            </div>
-            <button v-if="photos.length < 4" type="button" class="add-photo" @click="ouvrirChoixPhoto">
-              <ion-icon :icon="cameraOutline" />
-            </button>
-          </div>
-
-          <ion-action-sheet
-            :is-open="photoSheetOuvert"
-            header="Ajouter une photo"
-            :buttons="photoSheetButtons"
-            @did-dismiss="photoSheetOuvert = false"
+        <!-- SOUMISSION -->
+        <div class="submit-zone">
+          <PrimaryButton
+            class="submit-button"
+            :label="mode ? 'Enregistrer les modifications' : 'Publier l’annonce'"
+            :loading="envoi"
+            :disabled="envoi || !contactDisponible"
+            @click="publier"
           />
-
-          <!-- ✅ BOUTON PLEINE LARGEUR EN BAS DE LA SECTION PHOTOS -->
-          <div class="submit-zone">
-            <PrimaryButton
-              class="submit-button"
-              :label="mode ? 'Enregistrer' : 'Publier'"
-              :loading="envoi"
-              :disabled="envoi || !contactDisponible"
-              @click="publier"
-            />
-          </div>
-        </section>
+          <p class="submit-note">Vous pourrez modifier votre annonce à tout moment.</p>
+        </div>
       </main>
     </ion-content>
   </ion-page>
@@ -148,11 +179,13 @@
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
-  IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton,
-  IonContent, IonIcon, IonTextarea, IonActionSheet,
+  IonPage, IonHeader, IonToolbar, IonContent, IonIcon, IonTextarea, IonActionSheet,
   IonSegment, IonSegmentButton, IonLabel, IonSelect, IonSelectOption, toastController,
 } from '@ionic/vue'
-import { cameraOutline, closeOutline, chevronDownOutline, imageOutline } from 'ionicons/icons'
+import {
+  arrowBackOutline, cameraOutline, closeOutline, chevronDownOutline,
+  documentTextOutline, imageOutline, keyOutline, pricetagOutline,
+} from 'ionicons/icons'
 import FormField from '@/components/FormField.vue'
 import PrimaryButton from '@/components/PrimaryButton.vue'
 import ErrorAlert from '@/components/ErrorAlert.vue'
@@ -409,48 +442,121 @@ async function publier() {
 
 <style scoped>
 /* ---------- Header ---------- */
-.publish-header ion-toolbar {
-  --background: #fff;
-  --border-width: 0 0 1px 0;
-  --border-color: #eef0f4;
+.publish-toolbar {
+  --min-height: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: env(safe-area-inset-top);
+  --padding-bottom: 0;
+  --background: rgba(248, 249, 255, 0.96);
+  --border-width: 0;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 1px 0 rgba(197, 197, 211, 0.28);
+}
+
+.ion-palette-dark .publish-toolbar {
+  --background: rgba(11, 28, 48, 0.96);
+}
+
+.publish-header-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.back-button {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  background: transparent;
+}
+
+.back-button ion-icon {
+  font-size: 22px;
+}
+
+.publish-title {
+  flex: 1;
+  margin: 0;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 22px;
+  letter-spacing: -0.02em;
+  color: var(--ion-text-color);
+}
+
+.header-spacer {
+  width: 38px;
+  flex-shrink: 0;
 }
 
 /* ---------- Layout ---------- */
 .publish-content {
-  --background: #fff;
-}
-.publish-form {
-  width: min(640px, 100%);
-  margin: 0 auto;
-  padding: 8px 20px calc(96px + env(safe-area-inset-bottom));
+  --background: var(--ion-background-color);
 }
 
-/* ---------- Sections ---------- */
-.form-section {
-  padding: 20px 0;
-}
-.section-header {
+.publish-form {
+  width: min(720px, 100%);
+  margin: 0 auto;
+  padding: 16px 16px calc(40px + env(safe-area-inset-bottom));
   display: flex;
-  align-items: baseline;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ---------- Cartes ---------- */
+.form-card {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  padding: 16px;
+  box-shadow: var(--app-shadow);
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: 16px;
+  gap: 12px;
+  margin-bottom: 14px;
 }
-.section-header h2 {
+
+.card-head h2 {
   margin: 0;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 700;
-  letter-spacing: -0.2px;
-  color: #111827;
+  letter-spacing: -0.01em;
+  color: var(--ion-text-color);
 }
-.count {
+
+.card-head p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--app-text-muted);
+}
+
+.card-label {
+  display: block;
+  margin-bottom: 10px;
   font-size: 13px;
-  color: #9ca3af;
-  font-weight: 500;
+  font-weight: 700;
+  color: var(--ion-text-color);
 }
-.divider {
-  border: 0;
-  border-top: 1px solid #f0f1f4;
-  margin: 0;
+
+.photo-count {
+  flex-shrink: 0;
+  padding: 5px 11px;
+  border-radius: var(--app-radius-pill);
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+  font-size: 11px;
+  font-weight: 700;
 }
 
 /* ---------- Photos ---------- */
@@ -459,19 +565,27 @@ async function publier() {
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
 }
+
 .photo-card,
 .add-photo {
   position: relative;
   aspect-ratio: 1;
-  border-radius: 12px;
+  border-radius: var(--app-radius-sm);
   overflow: hidden;
-  background: #f7f8fa;
 }
+
+.photo-card {
+  background: var(--app-surface-low);
+  border: 1px solid var(--app-border);
+}
+
 .photo-card img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
 }
+
 .remove-photo {
   position: absolute;
   top: 6px;
@@ -480,72 +594,137 @@ async function publier() {
   height: 26px;
   border: 0;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.55);
-  color: #fff;
+  background: rgba(11, 28, 48, 0.62);
+  color: #ffffff;
   display: grid;
   place-items: center;
   backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
+
 .remove-photo ion-icon {
-  font-size: 16px;
+  font-size: 15px;
 }
-.cover-dot {
+
+.cover-tag {
   position: absolute;
-  left: 8px;
-  bottom: 8px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #2563eb;
-  box-shadow: 0 0 0 2px #fff;
+  left: 6px;
+  bottom: 6px;
+  padding: 3px 8px;
+  border-radius: var(--app-radius-pill);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--app-primary);
+  font-size: 10px;
+  font-weight: 700;
+  backdrop-filter: blur(6px);
 }
+
 .add-photo {
-  border: 0;
-  color: #9ca3af;
-  display: grid;
-  place-items: center;
-  transition: background 0.15s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 2px dashed rgba(var(--ion-color-primary-rgb), 0.35);
+  background: var(--app-surface-low);
+  color: var(--app-primary-container);
+  font-family: var(--ion-font-family);
+  font-size: 11px;
+  font-weight: 700;
+  transition: background-color 150ms ease, transform 120ms ease;
 }
-.add-photo ion-icon {
-  font-size: 28px;
+
+.ion-palette-dark .add-photo {
+  color: var(--app-primary);
 }
+
 .add-photo:active {
-  background: #eef0f4;
+  transform: scale(0.96);
+  background: var(--app-surface-container);
 }
 
-/* ---------- Zone bouton (pleine largeur sous les photos) ---------- */
-.submit-zone {
-  margin-top: 24px;
-  padding-top: 20px;
-  border-top: 1px solid #f0f1f4;
-  padding-bottom: calc(8px + env(safe-area-inset-bottom));
-}
-.submit-button {
-  display: block;
-  width: 100%;
+.add-photo ion-icon {
+  font-size: 24px;
 }
 
-::placeholder { color: #9ca3af; opacity: 0.8; }
+/* ---------- Type ---------- */
+.type-segment {
+  --background: var(--app-surface-low);
+  height: 50px;
+  padding: 4px;
+  border-radius: var(--app-radius-sm);
+  margin: 0;
+}
+
+.type-segment ion-segment-button {
+  --background-checked: var(--app-surface);
+  --color: var(--app-text-secondary);
+  --color-checked: var(--app-primary-container);
+  --indicator-color: transparent;
+  --border-radius: var(--app-radius-xs);
+  min-height: 42px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.ion-palette-dark .type-segment ion-segment-button {
+  --color-checked: var(--app-primary);
+}
+
+.type-segment ion-segment-button::part(indicator-background) {
+  box-shadow: var(--app-shadow);
+  border-radius: var(--app-radius-xs);
+}
+
+.type-segment ion-icon {
+  font-size: 17px;
+  margin-right: 6px;
+}
 
 /* ---------- Champs ---------- */
 .field {
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
+
 .field label {
   display: block;
-  font-size: 13px;
-  font-weight: 600;
-  color: #4b5563;
-  margin-bottom: 6px;
+  margin-bottom: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--ion-text-color);
 }
+
+.label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.label-row label {
+  margin: 0;
+}
+
+.char-count {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--app-text-muted);
+}
+
 .field-error {
   margin: 6px 0 0;
   font-size: 12px;
   color: var(--ion-color-danger);
 }
-.general-error {
-  display: block;
-  margin-bottom: 12px;
+
+::placeholder {
+  color: var(--app-text-muted);
+  opacity: 0.8;
 }
 
 /* Textarea Ionic */
@@ -555,81 +734,58 @@ ion-textarea {
   --padding-end: 14px;
   --padding-top: 12px;
   --padding-bottom: 12px;
-  --border-radius: 12px;
+  --border-radius: var(--app-radius-sm);
   --border-width: 0;
   --highlight-height: 0;
-  border-radius: 12px;
+  border-radius: var(--app-radius-sm);
   border: 1.5px solid var(--app-field-border);
   box-sizing: border-box;
-}
-@media (hover: hover) {
-  ion-textarea:not(.has-error):hover,
-  .select-wrap:not(.has-error):hover,
-  .price-input:not(.has-error):hover { background: var(--app-field-background-hover); border-color: var(--app-field-border-hover); }
-  ion-textarea:not(.has-error):hover { --background: var(--app-field-background-hover); }
-}
-ion-textarea:focus-within,
-.select-wrap:focus-within,
-.price-input:focus-within { background: var(--app-field-background-hover); border-color: var(--ion-color-primary); box-shadow: var(--app-field-focus-shadow); }
-ion-textarea:focus-within { --background: var(--app-field-background-hover); }
-ion-textarea.has-error {
-  --background: #fef2f2;
-  border-color: var(--ion-color-danger);
+  transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
 }
 
-/* ---------- Segments ---------- */
-.type-segment {
-  --background: #f2f3f6;
-  border-radius: 10px;
-  padding: 3px;
-  height: 52px;
-  margin-bottom: 16px;
+ion-textarea:focus-within {
+  --background: var(--app-field-background-hover);
+  border-color: var(--ion-color-primary);
+  box-shadow: var(--app-field-focus-shadow);
 }
-.type-segment ion-segment-button {
-  --background-checked: #fff;
-  --color: #6b7280;
-  --color-checked: #111827;
-  --indicator-color: transparent;
-  --border-radius: 8px;
-  font-size: 15px;
-  font-weight: 600;
-  min-height: 46px;
-  margin: 0;
-}
-.type-segment ion-segment-button::part(indicator-background) {
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-  border-radius: 8px;
+
+ion-textarea.has-error {
+  --background: var(--app-error-soft);
+  border-color: var(--ion-color-danger);
 }
 
 /* ---------- Prix & Fréquence ---------- */
 .location-price-row {
   display: grid;
-  grid-template-columns: minmax(140px, 1.15fr) minmax(150px, .85fr);
+  grid-template-columns: minmax(130px, 1.1fr) minmax(130px, 0.9fr);
   gap: 10px;
 }
+
 .frequency-field,
 .price-field {
   min-width: 0;
 }
-.frequency-field label,
-.price-field label {
-  display: block;
-}
 
-/* ---------- Wrapper de dropdown avec chevron custom ---------- */
 .select-wrap {
   position: relative;
-  height: 48px;
-  border-radius: 12px;
+  height: 50px;
+  border-radius: var(--app-radius-sm);
   background: var(--app-field-background);
   border: 1.5px solid var(--app-field-border);
   box-sizing: border-box;
-  transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
+  transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
   display: flex;
   align-items: center;
 }
+
+.select-wrap:focus-within {
+  background: var(--app-field-background-hover);
+  border-color: var(--ion-color-primary);
+  box-shadow: var(--app-field-focus-shadow);
+}
+
 .select-wrap.has-error {
-  background: #fef2f2;
+  background: var(--app-error-soft);
   border-color: var(--ion-color-danger);
 }
 
@@ -640,25 +796,22 @@ ion-textarea.has-error {
   --padding-end: 38px;
   --border-width: 0;
   --highlight-height: 0;
-  cursor: pointer;
-  --placeholder-color: #9ca3af;
-  --placeholder-opacity: .72;
-  font-size: 15px;
-  font-weight: 600;
-  color: #111827;
+  --placeholder-color: var(--app-text-muted);
+  --placeholder-opacity: 0.8;
   min-height: 100%;
   margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ion-text-color);
 }
+
 .select-wrap ion-select::part(icon) {
   display: none;
 }
+
 .select-wrap ion-select::part(text) {
   font-weight: 600;
-  color: #111827;
-}
-.select-wrap ion-select.select-placeholder::part(text) {
-  color: #9ca3af;
-  font-weight: 500;
+  color: var(--ion-text-color);
 }
 
 .select-chevron {
@@ -667,7 +820,7 @@ ion-textarea.has-error {
   top: 50%;
   transform: translateY(-50%);
   font-size: 16px;
-  color: #9ca3af;
+  color: var(--app-text-muted);
   pointer-events: none;
 }
 
@@ -678,34 +831,65 @@ ion-textarea.has-error {
   background: var(--app-field-background);
   border: 1.5px solid var(--app-field-border);
   box-sizing: border-box;
-  border-radius: 12px;
-  padding: 0 14px;
-  height: 48px;
-  transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
+  border-radius: var(--app-radius-sm);
+  padding: 0 8px 0 14px;
+  height: 50px;
+  transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
 }
+
+.price-input:focus-within {
+  background: var(--app-field-background-hover);
+  border-color: var(--ion-color-primary);
+  box-shadow: var(--app-field-focus-shadow);
+}
+
 .price-input input {
   flex: 1;
   border: 0;
   outline: 0;
   background: transparent;
+  font-family: var(--ion-font-family);
   font-size: 16px;
   font-weight: 600;
-  color: #111827;
+  color: var(--ion-text-color);
   min-width: 0;
 }
+
 .price-input .suffix {
-  color: #9ca3af;
-  font-size: 14px;
-  font-weight: 600;
+  padding: 5px 9px;
+  border-radius: var(--app-radius-xs);
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+  font-size: 12px;
+  font-weight: 700;
 }
+
 .price-input.has-error {
-  background: #fef2f2;
+  background: var(--app-error-soft);
   border-color: var(--ion-color-danger);
+}
+
+/* ---------- Soumission ---------- */
+.submit-zone {
+  padding-top: 4px;
+}
+
+.submit-button {
+  display: block;
+  width: 100%;
+}
+
+.submit-note {
+  margin: 2px 0 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--app-text-muted);
 }
 
 /* ---------- Responsive ---------- */
 @media (min-width: 700px) {
-  .publish-form { padding-top: 20px; }
-  .photo-grid { grid-template-columns: repeat(4, 1fr); }
+  .photo-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 </style>
