@@ -1,4 +1,138 @@
 /* Styles transversaux : à garder petit */
+.ion-palette-dark ion-content {
+  --background: var(--ion-background-color) !important;
+  color: var(--ion-text-color);
+}
+
+.ion-palette-dark ion-toolbar {
+  --background: var(--app-surface);
+  --border-color: var(--app-border);
+  color: var(--ion-text-color);
+}
+
+.app-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--app-badge-background);
+  color: var(--app-badge-color);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+ion-skeleton-text {
+  --background: var(--app-skeleton-background);
+  --background-rgb: var(--app-skeleton-rgb);
+}
+
+.app-badge--category {
+  background: var(--app-badge-category-background);
+  color: var(--app-badge-category-color);
+  text-transform: uppercase;
+}
+
+.app-badge--status {
+  border-radius: 6px;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.app-badge--publie {
+  background: var(--app-badge-success-background);
+  color: var(--app-badge-success-color);
+}
+
+.app-badge--supprime {
+  background: var(--app-badge-danger-background);
+  color: var(--app-badge-danger-color);
+}
+
+ion-button.app-button-secondary {
+  --background: var(--app-button-secondary-background);
+  --background-activated: var(--app-button-secondary-pressed);
+  --color: var(--app-button-secondary-color);
+}
+
+ion-button.app-button-outline {
+  --background: var(--app-button-outline-background);
+  --background-activated: var(--app-button-outline-pressed);
+  --border-color: var(--app-button-outline-border);
+  --color: var(--app-button-outline-color);
+}
+
+ion-button.app-button-primary {
+  --background: var(--app-button-primary-background);
+  --background-activated: var(--app-button-primary-pressed);
+  --color: var(--app-button-primary-color);
+}
+
+.ion-palette-dark .detail-header ion-toolbar {
+  --background: transparent;
+}
+
+.ion-palette-dark :is(
+  .card,
+  .favori-card,
+  .notification-card,
+  .profile-card,
+  .form-card,
+  .reset-card,
+  .google-button,
+  .action-bar,
+  .identity-card,
+  .details-card,
+  .preferences-card,
+  .actions-card
+) {
+  background: var(--app-surface);
+  border-color: var(--app-border);
+  color: var(--ion-text-color);
+}
+
+.ion-palette-dark :is(
+  .brand-name,
+  .heading h1,
+  .confirmation h1,
+  .card-title,
+  .price-value,
+  .favori-copy h2,
+  .notification-copy h2,
+  .profile-card-copy h2,
+  .title-block h1,
+  .info-row,
+  .description,
+  .section-header h2,
+  .field label,
+  .country-trigger,
+  .detail-row strong,
+  .identity-copy h1,
+  .preference-copy strong,
+  .google-button,
+  .btn-secondary
+) {
+  color: var(--ion-text-color);
+}
+
+.ion-palette-dark :is(.quick-info, .contact-section, .divider, .notification-card) {
+  border-color: var(--app-border);
+}
+
+.ion-palette-dark .notification-card {
+  background: linear-gradient(135deg, #301f22 0%, #382326 100%);
+}
+
+.ion-palette-dark :is(.card-media, .hero, .thumbnail, .photo-card, .add-photo) {
+  background-color: var(--app-field-background);
+}
+
+.ion-palette-dark .success-toast {
+  --background: #123226;
+  --color: #a7f3d0;
+  --border-color: #235d45;
+}
+
 .ellipsis {
   white-space: nowrap;
   overflow: hidden;

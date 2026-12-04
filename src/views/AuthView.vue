@@ -44,7 +44,7 @@
               v-model="email"
               label="Adresse email"
               type="email"
-              placeholder="nom@exemple.com"
+              placeholder="adresse email"
               :error="emailErreur"
             />
 
@@ -110,6 +110,7 @@ import PrimaryButton from '@/components/PrimaryButton.vue'
 import ErrorAlert from '@/components/ErrorAlert.vue'
 import { inscrire, connecter } from '@/services/auth'
 import { connecterGoogle } from '@/services/auth/google'
+import { proposerPermissionNotifications } from '@/services/notificationsSysteme'
 import { messageErreurClient } from '@/utils/errors'
 import { analyserTelephone, normaliserTelephone } from '@/utils/telephone'
 
@@ -182,6 +183,7 @@ function valider(): boolean {
 async function finirConnexion(user: unknown) {
   void user
   await router.replace(String(route.query.redirection || '/accueil'))
+  await proposerPermissionNotifications()
 }
 
 async function agirEmail() {

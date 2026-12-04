@@ -20,6 +20,10 @@ service cloud.firestore {
       return !('miniature' in data)
         || (data.miniature is string && data.miniature.size() < 60000);
     }
+    function photoProfilValide(data) {
+      return !('urlPhoto' in data)
+        || (data.urlPhoto is string && data.urlPhoto.size() < 400000);
+    }
 
     // ── Catégories : lecture publique, écriture via la console seulement
     match /categories/{categorieId} {
@@ -30,7 +34,8 @@ service cloud.firestore {
     // ── Utilisateurs : profil lisible par les utilisateurs connectés
     match /utilisateurs/{uid} {
       allow read: if connecte();
-      allow write: if estUtilisateur(uid);
+      allow create, update: if estUtilisateur(uid) && photoProfilValide(request.resource.data);
+      allow delete: if estUtilisateur(uid);
 
       // Favoris : privés
       match /favoris/{annonceId} {

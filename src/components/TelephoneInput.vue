@@ -4,7 +4,6 @@
     <div class="phone-row" :class="{ 'has-error': Boolean(error) }">
       <button type="button" class="country-trigger" :aria-label="`Pays : ${paysSelectionne.nom} ${paysSelectionne.indicatif}. Choisir le pays`" @click="ouvrirPays">
         <span class="flag">{{ paysSelectionne.drapeau }}</span>
-        <span class="country-name">{{ paysSelectionne.nom }}</span>
         <span class="country-code">{{ paysSelectionne.indicatif }}</span>
         <ion-icon :icon="chevronDownOutline" />
       </button>
@@ -14,7 +13,6 @@
         type="tel"
         inputmode="tel"
         :placeholder="paysSelectionne.exemple"
-        :maxlength="23"
         autocomplete="tel-national"
         :aria-invalid="Boolean(error)"
         :aria-describedby="error ? `${inputId}-error` : undefined"
@@ -40,8 +38,7 @@
             v-for="pays in paysFiltres"
             :key="pays.code"
             button
-            @click="choisirPays(pays)
-          "
+            @click="choisirPays(pays)"
           >
             <span class="flag large">{{ pays.drapeau }}</span>
             <ion-label>
@@ -54,16 +51,16 @@
     </ion-modal>
   </div>
 </template>
-
 <script setup lang="ts">
-import { computed, nextTick, ref, useId, watch } from 'vue'
+import { computed, onMounted, ref, useId } from 'vue'
 import {
-  formatIncompletePhoneNumber,
   getCountries,
   getCountryCallingCode,
+  getExampleNumber,
   parseIncompletePhoneNumber,
   type CountryCode,
 } from 'libphonenumber-js/max'
+import examples from 'libphonenumber-js/mobile/examples'
 import { formaterSaisieTelephone } from '@/utils/telephone'
 import { IonModal, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonSearchbar, IonList, IonItem, IonLabel, IonIcon, IonInput } from '@ionic/vue'
 import { chevronDownOutline } from 'ionicons/icons'
@@ -97,6 +94,26 @@ const paysFiltres = computed(() => {
   })
 })
 
+// Cache des longueurs maximales par pays (évite de recalculer à chaque frappe)
+const longueursMax = new Map<CountryCode, number>()
+
+function getMaxNationalLength(pays: CountryCode): number {
+  const cached = longueursMax.get(pays)
+  if (cached !== undefined) return cached
+
+  let longueur = 15 // fallback E.164 max
+  try {
+    const exemple = getExampleNumber(pays, examples)
+    if (exemple?.nationalNumber) {
+      longueur = exemple.nationalNumber.length
+    }
+  } catch {
+    // ignore, on garde le fallback
+  }
+  longueursMax.set(pays, longueur)
+  return longueur
+}
+
 function ouvrirPays() { modalOuvert.value = true }
 function choisirPays(pays: Pays) {
   emit('update:indicatif', pays.code)
@@ -107,34 +124,57 @@ function chiffres(saisie: string): string {
   return parseIncompletePhoneNumber(saisie).replace(/\D/g, '')
 }
 
-function formatterNational(saisie: string, pays: CountryCode): string {
-  return formatIncompletePhoneNumber(chiffres(saisie), pays)
-}
-
 function mettreAJourTelephone(event: CustomEvent<{ value?: string | null }>) {
+  const cible = event.target as HTMLIonInputElement
   const saisie = String(event.detail.value ?? '').trim()
-  const resultat = formaterSaisieTelephone(saisie, props.indicatif as CountryCode)
+  const pays = props.indicatif as CountryCode
+
+  // Cas vide
+  if (!saisie) {
+    cible.value = ''
+    emit('update:modelValue', '')
+    return
+  }
+
+  const estInternational = saisie.startsWith('+') || saisie.startsWith('00')
+  const chiffresBruts = chiffres(saisie)
+
+  // Bornage : on rejette en restaurant la valeur formatée précédente
+  if (estInternational) {
+    if (chiffresBruts.length > 15) {
+      cible.value = props.modelValue
+      return
+    }
+  } else {
+    const maxLongueur = getMaxNationalLength(pays)
+    if (chiffresBruts.length > maxLongueur + 1) {
+      cible.value = props.modelValue
+      return
+    }
+  }
+
+  const resultat = formaterSaisieTelephone(saisie, pays)
+
   if (!resultat.acceptee) {
-    const cible = event.target as HTMLIonInputElement
     cible.value = props.modelValue
     return
   }
+
+  cible.value = resultat.valeur
+
   if (resultat.pays !== props.indicatif) emit('update:indicatif', resultat.pays)
   emit('update:modelValue', resultat.valeur)
 }
 
-watch(() => props.indicatif, async (pays) => {
-  await nextTick()
-  const valeur = props.modelValue
-  if (valeur.trim().startsWith('+')) {
-    const resultat = formaterSaisieTelephone(valeur, pays as CountryCode)
-    if (resultat.acceptee) {
-      if (resultat.pays !== pays) emit('update:indicatif', resultat.pays)
-      emit('update:modelValue', resultat.valeur)
-    }
-    return
-  }
-  emit('update:modelValue', formatterNational(valeur, pays as CountryCode))
+
+// Normalise un E.164 pré-rempli par le parent au montage
+onMounted(() => {
+  const valeur = props.modelValue?.trim()
+  if (!valeur || !valeur.startsWith('+')) return
+  const resultat = formaterSaisieTelephone(valeur, props.indicatif as CountryCode)
+  if (!resultat.acceptee) return
+  if (resultat.pays !== props.indicatif) emit('update:indicatif', resultat.pays)
+  if (resultat.valeur !== props.modelValue) emit('update:modelValue', resultat.valeur)
 })
 </script>
 

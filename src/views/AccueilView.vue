@@ -41,7 +41,7 @@
               <img :src="annonce.miniature || placeholder" :alt="annonce.titre" loading="lazy">
               <div class="media-overlay" aria-hidden="true" />
 
-              <span class="badge-type">
+              <span class="badge-type app-badge app-badge--category">
                 {{ TYPES_TRANSACTION[annonce.typeTransaction].libelle }}
               </span>
             </div>
@@ -165,7 +165,7 @@ onMounted(() => charger(true))
   --background: #f7f8fa;
 }
 .accueil-main {
-  padding: 0 16px 100px;
+  padding: 16px 16px 100px;
   max-width: 720px;
   margin: 0 auto;
 }
@@ -175,7 +175,7 @@ onMounted(() => charger(true))
   display: grid;
   grid-template-columns: 1fr;
   gap: 16px;
-  margin-top: 16px;
+  margin-top: 0;
 }
 @media (min-width: 600px) {
   .grid { grid-template-columns: repeat(2, 1fr); }
@@ -224,21 +224,7 @@ onMounted(() => charger(true))
   );
   pointer-events: none;
 }
-.badge-type {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  background: rgba(255, 255, 255, 0.96);
-  color: #111827;
-  padding: 5px 10px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.3px;
-  text-transform: uppercase;
-  backdrop-filter: blur(8px);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-}
+.badge-type { position: absolute; top: 12px; left: 12px; padding: 5px 10px; text-transform: uppercase; letter-spacing: 0.3px; backdrop-filter: blur(8px); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08); }
 
 /* Body */
 .card-body {
