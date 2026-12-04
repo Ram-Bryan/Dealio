@@ -12,20 +12,29 @@ export const useAuthStore = defineStore('auth', () => {
   const chargement = ref(false)
   const profilIncomplet = ref(false)
   const sessionPrete = ref(false)
+  const emailVerifie = ref(false)
 
   let resoudreSession: (() => void) | undefined
   let promesseSession: Promise<void> | null = null
 
   const estConnecte = computed(() => utilisateur.value !== null)
+  const estEmailVerifie = computed(() => emailVerifie.value)
 
   function definirSession(donneesUtilisateur: User | null, donneesProfil: Utilisateur | null = null) {
     utilisateur.value = donneesUtilisateur
     profil.value = donneesProfil
+    emailVerifie.value = donneesUtilisateur?.emailVerified === true
+  }
+
+  function rafraichirEtatUtilisateur(donneesUtilisateur: User): void {
+    utilisateur.value = donneesUtilisateur
+    emailVerifie.value = donneesUtilisateur.emailVerified === true
   }
 
   function ecouterSession() {
     onAuthStateChanged(auth, async (firebaseUser) => {
       utilisateur.value = firebaseUser
+      emailVerifie.value = firebaseUser?.emailVerified === true
       profil.value = firebaseUser ? await lireProfilUtilisateur(firebaseUser.uid) : null
       profilIncomplet.value = Boolean(firebaseUser && !profil.value)
       chargement.value = false
@@ -51,10 +60,12 @@ export const useAuthStore = defineStore('auth', () => {
     utilisateur,
     profil,
     estConnecte,
+    estEmailVerifie,
     chargement,
     profilIncomplet,
     sessionPrete,
     definirSession,
+    rafraichirEtatUtilisateur,
     attendreSession,
   }
 })

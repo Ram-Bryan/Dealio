@@ -24,7 +24,9 @@ NOPE - failed network connection quand il n y a pas de connection
 NOPE - mode sombre page de creer annonce
 NOPE - notification toujorus present quand
 NOPE - dans creation de annonce: scroll automatique vers l'erreur
-
+NOPE - Compte supprimer avec success
+NOPE - bouton "suprrimer compte" dans la page de profil et non dans la page de modifeir profil
+NOPE - mettre un spinner quand on supprime l'annonce
 
 PLUS TARD:
 NOPE - code verification telephone

@@ -102,13 +102,14 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import type { CountryCode } from 'libphonenumber-js/max'
+import type { User } from 'firebase/auth'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { IonPage, IonContent } from '@ionic/vue'
 import FormField from '@/components/FormField.vue'
 import TelephoneInput from '@/components/TelephoneInput.vue'
 import PrimaryButton from '@/components/PrimaryButton.vue'
 import ErrorAlert from '@/components/ErrorAlert.vue'
-import { inscrire, connecter } from '@/services/auth'
+import { inscrire, connecter, envoyerLienVerification } from '@/services/auth'
 import { connecterGoogle } from '@/services/auth/google'
 import { proposerPermissionNotifications } from '@/services/notificationsSysteme'
 import { messageErreurClient } from '@/utils/errors'
@@ -180,8 +181,11 @@ function valider(): boolean {
   return valide
 }
 
-async function finirConnexion(user: unknown) {
-  void user
+async function finirConnexion(user: User | null) {
+  if (user && !user.emailVerified) {
+    await router.replace('/verification-email')
+    return
+  }
   await router.replace(String(route.query.redirection || '/accueil'))
   await proposerPermissionNotifications()
 }
@@ -190,12 +194,15 @@ async function agirEmail() {
   if (!valider()) return
   chargement.value = true
   try {
+    let user: User
     if (mode.value === 'inscription') {
-      await inscrire(email.value, motDePasse.value, nom.value, numeroComplet(), codePays.value)
+      user = await inscrire(email.value, motDePasse.value, nom.value, numeroComplet(), codePays.value)
+      await envoyerLienVerification(user)
     } else {
-      await connecter(email.value, motDePasse.value)
+      user = await connecter(email.value, motDePasse.value)
+      if (!user.emailVerified) await envoyerLienVerification(user)
     }
-    await finirConnexion(null)
+    await finirConnexion(user)
   } catch (error) {
     erreurGenerale.value = messageErreurClient(
       error,

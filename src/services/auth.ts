@@ -1,9 +1,11 @@
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
+  sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
+  updateEmail,
 } from 'firebase/auth'
 import type { User } from 'firebase/auth'
 import { doc, getDoc, setDoc } from 'firebase/firestore'
@@ -21,10 +23,53 @@ export function traduireErreurAuth(code: string): string {
     'auth/network-request-failed': 'Connexion réseau indisponible. Réessayez.',
     'auth/operation-not-allowed':
       'La réinitialisation du mot de passe est désactivée dans Firebase.',
-    'auth/too-many-requests': 'Trop de tentatives. Réessayez plus tard.',
+    'auth/too-many-requests': 'Veuillez patienter quelques minutes avant de réessayer.',
     'auth/weak-password': 'Le mot de passe doit contenir au moins 6 caractères.',
+    'auth/requires-recent-login': 'Reconnectez-vous puis changez à nouveau votre adresse email.',
   }
   return messages[code] ?? 'Une erreur d’authentification est survenue.'
+}
+
+export async function envoyerLienVerification(user: User = auth.currentUser as User): Promise<void> {
+  if (!user) throw new Error('Aucune session active.')
+  auth.languageCode = 'fr'
+  try {
+    await sendEmailVerification(user)
+  } catch (error: unknown) {
+    const code =
+      error instanceof Error && 'code' in error
+        ? String((error as Error & { code: string }).code)
+        : ''
+    if (code) throw new Error(traduireErreurAuth(code))
+    throw error
+  }
+}
+
+export async function rechargerVerification(user: User = auth.currentUser as User): Promise<User> {
+  if (!user) throw new Error('Aucune session active.')
+  await user.reload()
+  await user.getIdToken(true)
+  return user
+}
+
+export async function changerEmailVerification(nouvelleAdresse: string): Promise<User> {
+  const user = auth.currentUser
+  if (!user) throw new Error('Aucune session active.')
+
+  const adresse = nouvelleAdresse.trim().toLowerCase()
+  try {
+    await updateEmail(user, adresse)
+    await setDoc(doc(db, 'utilisateurs', user.uid), { email: adresse }, { merge: true })
+    await envoyerLienVerification(user)
+    return user
+  } catch (error: unknown) {
+    const code =
+      error instanceof Error && 'code' in error
+        ? String((error as Error & { code: string }).code)
+        : ''
+    if (code) throw new Error(traduireErreurAuth(code))
+    throw error
+  }
 }
 
 export async function envoyerLienReinitialisationMotDePasse(email: string): Promise<void> {

@@ -5,6 +5,7 @@ import { useAuthStore } from '@/stores/auth'
 import AppLayout from '@/layouts/AppLayout.vue'
 import AuthView from '@/views/AuthView.vue'
 import MotDePasseOublieView from '@/views/MotDePasseOublieView.vue'
+import VerificationEmailView from '@/views/VerificationEmailView.vue'
 import AccueilView from '@/views/AccueilView.vue'
 import DetailView from '@/views/DetailView.vue'
 import PublierView from '@/views/PublierView.vue'
@@ -34,6 +35,12 @@ const routes: RouteRecordRaw[] = [
     name: 'mot-de-passe-oublie',
     component: MotDePasseOublieView,
     meta: { publicOnly: true, titre: 'Mot de passe oublié' },
+  },
+  {
+    path: '/verification-email',
+    name: 'verification-email',
+    component: VerificationEmailView,
+    meta: { verification: true, titre: 'Vérification de l’adresse e-mail' },
   },
 
   {
@@ -109,6 +116,15 @@ router.beforeEach(async (to: RouteLocationNormalized) => {
   const auth = useAuthStore()
   await auth.attendreSession()
 
+  if (auth.estConnecte && !auth.estEmailVerifie && to.name !== 'verification-email') {
+    return { name: 'verification-email' }
+  }
+
+  if (to.name === 'verification-email') {
+    if (!auth.estConnecte) return { name: 'connexion' }
+    if (auth.estEmailVerifie) return { name: 'accueil' }
+  }
+
   if (to.meta.requiresAuth && !auth.estConnecte) {
     return {
       name: 'connexion',
@@ -117,7 +133,7 @@ router.beforeEach(async (to: RouteLocationNormalized) => {
   }
 
   if (to.meta.publicOnly && auth.estConnecte) {
-    return { name: 'accueil' }
+    return { name: auth.estEmailVerifie ? 'accueil' : 'verification-email' }
   }
 
   return true
