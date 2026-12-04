@@ -66,8 +66,17 @@ ion-tab-bar {
   --border: 1px solid var(--app-border);
   --color: var(--app-text-muted);
   --color-selected: var(--app-primary-container);
+  /* Ionic uses width:auto and content-box here; force the surface to span the viewport. */
+  align-self: stretch;
+  box-sizing: border-box !important;
+  width: 100%;
+  min-width: 100%;
+  max-width: none;
+  margin: 0;
   position: relative;
-  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  padding-block: 6px;
+  padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right));
+  padding-bottom: calc(6px + env(safe-area-inset-bottom));
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.06);
