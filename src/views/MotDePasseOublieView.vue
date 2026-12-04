@@ -31,7 +31,7 @@
                 :model-value="email"
                 label="Adresse e-mail"
                 type="email"
-                placeholder="nom@exemple.com"
+                placeholder="adresse email"
                 :error="erreurEmail"
                 @update:model-value="modifierEmail"
               />

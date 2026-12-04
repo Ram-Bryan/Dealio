@@ -44,7 +44,7 @@
               v-model="email"
               label="Adresse email"
               type="email"
-              placeholder="nom@exemple.com"
+              placeholder="adresse email"
               :error="emailErreur"
             />
 

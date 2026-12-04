@@ -6,7 +6,8 @@ import type { Router } from 'vue-router'
 import type { Notification } from '@/types/notification'
 
 const CANAL_ID = 'dealio-annonces'
-const CLE_PERMISSION_DEMANDEE = 'notification-systeme-explication-v1'
+const CLE_PERMISSION_NE_PLUS_DEMANDER = 'notification-systeme-ne-plus-demander-v2'
+const CLE_PERMISSION_REPORT_SESSION = 'notification-systeme-report-session-v1'
 let ouvrirListeNotifications: (() => void) | undefined
 let creationCanal: Promise<void> | undefined
 
@@ -66,21 +67,25 @@ export async function proposerPermissionNotifications(): Promise<void> {
       : window.Notification.permission
     if (permission === 'denied') return
 
-    const dejaExplique = await Preferences.get({ key: CLE_PERMISSION_DEMANDEE })
-    if (dejaExplique.value === 'true') return
+    const nePlusDemander = await Preferences.get({ key: CLE_PERMISSION_NE_PLUS_DEMANDER })
+    if (nePlusDemander.value === 'true' || sessionStorage.getItem(CLE_PERMISSION_REPORT_SESSION) === 'true') return
 
     const alerte = await alertController.create({
       header: 'Rester informé',
       message: 'Dealio peut vous prévenir lorsqu’une de vos annonces est signalée. Vous pourrez toujours consulter vos notifications dans l’application si vous refusez.',
       buttons: [
         {
-          text: 'Plus tard',
+          text: 'Pas maintenant',
           role: 'cancel',
-          handler: () => { void Preferences.set({ key: CLE_PERMISSION_DEMANDEE, value: 'true' }) },
+          handler: () => { sessionStorage.setItem(CLE_PERMISSION_REPORT_SESSION, 'true') },
         },
         {
           text: 'Activer',
           handler: () => { void demanderPermissionSysteme() },
+        },
+        {
+          text: 'Ne plus demander',
+          handler: () => { void Preferences.set({ key: CLE_PERMISSION_NE_PLUS_DEMANDER, value: 'true' }) },
         },
       ],
     })
@@ -91,7 +96,6 @@ export async function proposerPermissionNotifications(): Promise<void> {
 }
 
 async function demanderPermissionSysteme(): Promise<void> {
-  await Preferences.set({ key: CLE_PERMISSION_DEMANDEE, value: 'true' })
   let accordee = false
   if (Capacitor.isNativePlatform()) {
     accordee = (await LocalNotifications.requestPermissions()).display === 'granted'
