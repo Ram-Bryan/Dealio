@@ -1,5 +1,5 @@
 OK - preference: mode sombre
-FARANY - notification systeme
+OK - notification systeme
 OK - numero:
   OK - ajouter espace 
   OK - format telephone validatio
@@ -9,14 +9,22 @@ OK - cards dans detail
   OK - photo de profil dans detail
   OK - et contacete et appeller
 NOPE - code confirmation email
-NOPE - code verification telephone
 NOPE - design inscription
 OK - input remplir les bordures / continue bordure
 OK - pas de souligne quand on focus sur l'input lors de l'hover sur tous les inputs
 NOPE - dans la page de modificaiton: "aller a" valide directement les modification
 NOPE - transition entre page
 NOPE - Role: inviter. Possbilite: Cnosultations des annonces suelement
-FARANY - demande d autorisation de camera et auto
+OK - demande d autorisation de camera et auto
 
 NOPE - quand on va dans filtre pour la premiere fois, on dirait que la page bouge.
+
 NOPE - badge couleur pour les annonces
+NOPE - failed network connection quand il n y a pas de connection
+NOPE - mode sombre page de creer annonce
+NOPE - notification toujorus present quand
+NOPE - dans creation de annonce: scroll automatique vers l'erreur
+
+
+PLUS TARD:
+NOPE - code verification telephone
