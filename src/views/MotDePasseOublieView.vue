@@ -73,7 +73,7 @@ import {
   onIonViewDidLeave,
   onIonViewWillEnter,
 } from '@ionic/vue'
-import { arrowBackOutline, checkmarkCircleOutline } from 'ionicons/icons'
+import { arrowBackOutline, checkmarkCircleOutline, mailOutline } from 'ionicons/icons'
 import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
