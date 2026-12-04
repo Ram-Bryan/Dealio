@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Dealio — Publier une annonce</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface": "#0b1c30",
+            "surface-container": "#e5eeff",
+            "inverse-on-surface": "#eaf1ff",
+            "on-secondary-fixed-variant": "#005236",
+            "primary": "#00236f",
+            "primary-fixed": "#dce1ff",
+            "tertiary-fixed": "#ffddb8",
+            "surface-dim": "#cbdbf5",
+            "on-secondary-fixed": "#002113",
+            "primary-fixed-dim": "#b6c4ff",
+            "tertiary-fixed-dim": "#ffb95f",
+            "inverse-primary": "#b6c4ff",
+            "on-secondary-container": "#00714d",
+            "tertiary": "#3e2400",
+            "surface": "#f8f9ff",
+            "secondary": "#006c49",
+            "on-tertiary-container": "#ef9900",
+            "on-primary-fixed": "#00164e",
+            "on-primary": "#ffffff",
+            "on-tertiary": "#ffffff",
+            "on-error-container": "#93000a",
+            "surface-container-low": "#eff4ff",
+            "background": "#f8f9ff",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-high": "#dce9ff",
+            "on-secondary": "#ffffff",
+            "secondary-fixed": "#6ffbbe",
+            "error": "#ba1a1a",
+            "surface-container-highest": "#d3e4fe",
+            "tertiary-container": "#5c3800",
+            "on-background": "#0b1c30",
+            "inverse-surface": "#213145",
+            "on-surface-variant": "#444651",
+            "primary-container": "#1e3a8a",
+            "outline-variant": "#c5c5d3",
+            "secondary-fixed-dim": "#4edea3",
+            "error-container": "#ffdad6",
+            "surface-variant": "#d3e4fe",
+            "on-primary-fixed-variant": "#264191",
+            "surface-tint": "#4059aa",
+            "on-primary-container": "#90a8ff",
+            "on-error": "#ffffff",
+            "on-tertiary-fixed-variant": "#653e00",
+            "secondary-container": "#6cf8bb",
+            "outline": "#757682",
+            "on-tertiary-fixed": "#2a1700",
+            "surface-bright": "#f8f9ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "1rem",
+            "space-sm": "0.5rem",
+            "space-md": "0.75rem",
+            "space-xl": "1.5rem",
+            "gutter": "0.75rem",
+            "space-lg": "1rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "label-md": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "headline-lg-mobile": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "30px", "fontWeight": "700" }],
+            "headline-lg": ["28px", { "lineHeight": "34px", "fontWeight": "700" }],
+            "headline-sm": ["17px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "headline-md": ["20px", { "lineHeight": "26px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col items-center">
+<!-- Mobile App Shell -->
+<div class="w-full max-w-md min-h-screen bg-background flex flex-col relative pb-24">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 bg-surface-container-lowest shadow-sm flex justify-between items-center w-full px-4 py-3">
+<button aria-label="Retour" class="w-10 h-10 -ml-2 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container-low active:scale-95 transition-all duration-200" onclick="history.back()" type="button">
+<span class="material-symbols-outlined" data-icon="arrow_back">arrow_back</span>
+</button>
+<h1 class="font-headline-sm text-headline-sm text-on-surface font-bold tracking-tight">Publier une annonce</h1>
+<button class="font-label-md text-label-md text-primary hover:bg-surface-container-low px-2.5 py-1.5 rounded-lg active:scale-95 transition-all duration-200" id="resetBtn" type="button">
+        Effacer
+      </button>
+</header>
+<!-- Main Form Content -->
+<main class="flex-1 px-4 pt-4 space-y-4">
+<!-- Photo Upload Section (Max 5) -->
+<section class="bg-surface-container-lowest rounded-xl p-4 shadow-sm border border-outline-variant/40">
+<div class="flex items-center justify-between mb-3">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Photos du bien</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Ajoutez jusqu'à 5 photos claires</p>
+</div>
+<span class="font-label-md text-label-md bg-primary-fixed text-primary px-2.5 py-1 rounded-full" id="photoCounter">0 / 5</span>
+</div>
+<!-- Bento Photo Grid -->
+<div class="grid grid-cols-3 gap-2.5">
+<!-- Primary Add Button -->
+<button class="col-span-1 aspect-square rounded-xl border-2 border-dashed border-primary/40 bg-surface-container-low hover:bg-surface-container flex flex-col items-center justify-center gap-1 text-primary active:scale-95 transition-all duration-200" id="addPhotoBtn" type="button">
+<span class="material-symbols-outlined text-2xl" data-icon="add_a_photo">add_a_photo</span>
+<span class="font-label-sm text-label-sm">Ajouter</span>
+</button>
+<!-- Dynamic Photo Slots Container -->
+<div class="col-span-2 grid grid-cols-2 gap-2.5" id="photoSlots">
+<!-- Empty state placeholders -->
+<div class="aspect-square rounded-xl bg-surface-container-low/60 border border-outline-variant/40 flex items-center justify-center text-outline">
+<span class="material-symbols-outlined" data-icon="image">image</span>
+</div>
+<div class="aspect-square rounded-xl bg-surface-container-low/60 border border-outline-variant/40 flex items-center justify-center text-outline">
+<span class="material-symbols-outlined" data-icon="image">image</span>
+</div>
+</div>
+</div>
+<input accept="image/*" class="hidden" id="photoInput" multiple="" type="file"/>
+</section>
+<!-- Type Selector (Vente / Location) -->
+<section class="bg-surface-container-lowest rounded-xl p-4 shadow-sm border border-outline-variant/40">
+<label class="block font-label-md text-label-md text-on-surface mb-2.5">Type d'annonce</label>
+<div class="grid grid-cols-2 gap-2.5 p-1 bg-surface-container-low rounded-xl">
+<button class="type-btn py-2.5 px-4 rounded-lg font-label-md text-label-md flex items-center justify-center gap-2 bg-primary text-on-primary shadow-sm transition-all duration-200 active:scale-95" data-type="Vente" type="button">
+<span class="material-symbols-outlined text-lg" data-icon="sell">sell</span>
+            Vente
+          </button>
+<button class="type-btn py-2.5 px-4 rounded-lg font-label-md text-label-md flex items-center justify-center gap-2 text-on-surface-variant hover:text-on-surface transition-all duration-200 active:scale-95" data-type="Location" type="button">
+<span class="material-symbols-outlined text-lg" data-icon="key">key</span>
+            Location
+          </button>
+</div>
+</section>
+<!-- Category & Details Card -->
+<section class="bg-surface-container-lowest rounded-xl p-4 shadow-sm border border-outline-variant/40 space-y-4">
+<!-- Catégorie -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-2">Catégorie</label>
+<div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="categoryChips">
+<button class="cat-chip shrink-0 px-3.5 py-2 rounded-full font-label-md text-label-md bg-primary text-on-primary transition-all active:scale-95" data-cat="Immobilier" type="button">
+              Immobilier
+            </button>
+<button class="cat-chip shrink-0 px-3.5 py-2 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant border border-outline-variant/50 hover:bg-surface-container transition-all active:scale-95" data-cat="Véhicules" type="button">
+              Véhicules
+            </button>
+<button class="cat-chip shrink-0 px-3.5 py-2 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant border border-outline-variant/50 hover:bg-surface-container transition-all active:scale-95" data-cat="Terrains" type="button">
+              Terrains
+            </button>
+<button class="cat-chip shrink-0 px-3.5 py-2 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant border border-outline-variant/50 hover:bg-surface-container transition-all active:scale-95" data-cat="Électronique" type="button">
+              Électronique
+            </button>
+<button class="cat-chip shrink-0 px-3.5 py-2 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant border border-outline-variant/50 hover:bg-surface-container transition-all active:scale-95" data-cat="Maison" type="button">
+              Maison
+            </button>
+</div>
+</div>
+<!-- Titre -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-1.5" for="adTitle">Titre de l'annonce</label>
+<input class="w-full h-12 px-3.5 rounded-xl bg-surface-container-low/60 border border-outline-variant/60 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all" id="adTitle" placeholder="Ex: Villa F4 avec jardin à Ivandry" type="text"/>
+</div>
+<!-- Prix en Ariary (Ar) -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-1.5" for="adPrice">Prix</label>
+<div class="relative flex items-center">
+<input class="w-full h-12 pl-3.5 pr-14 rounded-xl bg-surface-container-low/60 border border-outline-variant/60 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all" id="adPrice" inputmode="numeric" placeholder="Ex: 450 000 000" type="number"/>
+<span class="absolute right-2 px-2.5 py-1 rounded-lg bg-secondary-container text-on-secondary-container font-label-md text-label-md">Ar</span>
+</div>
+</div>
+<!-- Ville / Quartier à Madagascar -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-1.5" for="adLocation">Ville / Quartier (Madagascar)</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3.5 text-on-surface-variant text-xl" data-icon="location_on">location_on</span>
+<select class="w-full h-12 pl-10 pr-8 rounded-xl bg-surface-container-low/60 border border-outline-variant/60 font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all appearance-none" id="adLocation">
+<option disabled="" selected="" value="">Sélectionner une localité</option>
+<option value="Antananarivo - Ivandry">Antananarivo — Ivandry</option>
+<option value="Antananarivo - Analakely">Antananarivo — Analakely</option>
+<option value="Antananarivo - Talatamaty">Antananarivo — Talatamaty</option>
+<option value="Antananarivo - Ambatobe">Antananarivo — Ambatobe</option>
+<option value="Toamasina">Toamasina</option>
+<option value="Nosy Be">Nosy Be</option>
+<option value="Mahajanga">Mahajanga</option>
+<option value="Antsirabe">Antsirabe</option>
+<option value="Fianarantsoa">Fianarantsoa</option>
+<option value="Toliara">Toliara</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 text-on-surface-variant pointer-events-none" data-icon="expand_more">expand_more</span>
+</div>
+</div>
+<!-- Description -->
+<div>
+<div class="flex justify-between items-center mb-1.5">
+<label class="font-label-md text-label-md text-on-surface" for="adDesc">Description</label>
+<span class="font-label-sm text-label-sm text-on-surface-variant" id="descCount">0 / 500</span>
+</div>
+<textarea class="w-full p-3.5 rounded-xl bg-surface-container-low/60 border border-outline-variant/60 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all resize-none" id="adDesc" maxlength="500" placeholder="Décrivez votre bien en détail (état, équipements, accès, disponibilité...)" rows="4"></textarea>
+</div>
+</section>
+<!-- Submit Button -->
+<div class="pt-2 pb-4">
+<button class="w-full py-3.5 px-6 rounded-xl bg-primary text-on-primary font-headline-sm text-headline-sm shadow-md hover:bg-primary-container active:scale-95 transition-all duration-200 flex items-center justify-center gap-2" id="publishBtn" type="button">
+<span class="material-symbols-outlined" data-icon="publish">publish</span>
+          Publier l'annonce
+        </button>
+</div>
+</main>
+<!-- BottomNavBar (5 tabs: Accueil, Favoris, Publier (actif), Publiées, Profil) -->
+<nav class="bg-surface-container-lowest shadow-lg fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 py-2">
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-low hover:text-on-surface rounded-xl active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+<span class="font-label-sm text-label-sm mt-0.5">Accueil</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-low hover:text-on-surface rounded-xl active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="favorite">favorite</span>
+<span class="font-label-sm text-label-sm mt-0.5">Favoris</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-fixed text-primary rounded-xl px-3 py-1.5 active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="add_circle" data-weight="fill" style="font-variation-settings: 'FILL' 1;">add_circle</span>
+<span class="font-label-sm text-label-sm mt-0.5">Publier</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-low hover:text-on-surface rounded-xl active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
+<span class="font-label-sm text-label-sm mt-0.5">Publiées</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-low hover:text-on-surface rounded-xl active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-label-sm text-label-sm mt-0.5">Profil</span>
+</a>
+</nav>
+<!-- Toast Notification -->
+<div class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden bg-on-surface text-surface px-4 py-2.5 rounded-full shadow-lg font-label-md text-label-md flex items-center gap-2 transition-all" id="toast">
+<span class="material-symbols-outlined text-secondary-fixed text-lg" data-icon="check_circle">check_circle</span>
+<span id="toastMsg">Annonce publiée avec succès !</span>
+</div>
+</div>
+<script>
+    // Type selector (Vente / Location)
+    const typeBtns = document.querySelectorAll('.type-btn');
+    typeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        typeBtns.forEach(b => {
+          b.classList.remove('bg-primary', 'text-on-primary', 'shadow-sm');
+          b.classList.add('text-on-surface-variant', 'hover:text-on-surface');
+        });
+        btn.classList.add('bg-primary', 'text-on-primary', 'shadow-sm');
+        btn.classList.remove('text-on-surface-variant', 'hover:text-on-surface');
+      });
+    });
+
+    // Category chips
+    const catChips = document.querySelectorAll('.cat-chip');
+    catChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        catChips.forEach(c => {
+          c.classList.remove('bg-primary', 'text-on-primary');
+          c.classList.add('bg-surface-container-low', 'text-on-surface-variant', 'border', 'border-outline-variant/50');
+        });
+        chip.classList.add('bg-primary', 'text-on-primary');
+        chip.classList.remove('bg-surface-container-low', 'text-on-surface-variant', 'border', 'border-outline-variant/50');
+      });
+    });
+
+    // Description character counter
+    const adDesc = document.getElementById('adDesc');
+    const descCount = document.getElementById('descCount');
+    adDesc.addEventListener('input', () => {
+      descCount.textContent = `${adDesc.value.length} / 500`;
+    });
+
+    // Photo upload simulation (max 5)
+    const addPhotoBtn = document.getElementById('addPhotoBtn');
+    const photoInput = document.getElementById('photoInput');
+    const photoSlots = document.getElementById('photoSlots');
+    const photoCounter = document.getElementById('photoCounter');
+    let photos = [];
+
+    addPhotoBtn.addEventListener('click', () => {
+      if (photos.length >= 5) {
+        showToast('Maximum 5 photos autorisées');
+        return;
+      }
+      photoInput.click();
+    });
+
+    photoInput.addEventListener('change', (e) => {
+      const files = Array.from(e.target.files);
+      files.forEach(file => {
+        if (photos.length < 5) {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            photos.push(ev.target.result);
+            renderPhotos();
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+      photoInput.value = '';
+    });
+
+    function renderPhotos() {
+      photoCounter.textContent = `${photos.length} / 5`;
+      photoSlots.innerHTML = '';
+      photos.forEach((src, index) => {
+        const div = document.createElement('div');
+        div.className = 'relative aspect-square rounded-xl overflow-hidden border border-outline-variant/40 group';
+        div.innerHTML = `
+          <img src="${src}" class="w-full h-full object-cover" alt="Photo ${index + 1}">
+          <button type="button" onclick="removePhoto(${index})" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-on-surface/70 text-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-sm" data-icon="close">close</span>
+          </button>
+        `;
+        photoSlots.appendChild(div);
+      });
+
+      const remaining = Math.max(0, 2 - photos.length);
+      for (let i = 0; i < remaining; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'aspect-square rounded-xl bg-surface-container-low/60 border border-outline-variant/40 flex items-center justify-center text-outline';
+        empty.innerHTML = '<span class="material-symbols-outlined" data-icon="image">image</span>';
+        photoSlots.appendChild(empty);
+      }
+    }
+
+    window.removePhoto = function(index) {
+      photos.splice(index, 1);
+      renderPhotos();
+    };
+
+    // Publish & Reset
+    const publishBtn = document.getElementById('publishBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toastMsg');
+
+    function showToast(msg) {
+      toastMsg.textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+
+    publishBtn.addEventListener('click', () => {
+      const title = document.getElementById('adTitle').value.trim();
+      if (!title) {
+        showToast('Veuillez saisir un titre pour votre annonce');
+        return;
+      }
+      showToast('Annonce publiée avec succès !');
+    });
+
+    resetBtn.addEventListener('click', () => {
+      document.getElementById('adTitle').value = '';
+      document.getElementById('adPrice').value = '';
+      document.getElementById('adLocation').value = '';
+      adDesc.value = '';
+      descCount.textContent = '0 / 500';
+      photos = [];
+      renderPhotos();
+      showToast('Formulaire réinitialisé');
+    });
+  </script>
+</body></html>
