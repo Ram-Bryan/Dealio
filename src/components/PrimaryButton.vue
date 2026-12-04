@@ -33,10 +33,14 @@ defineEmits<{ click: [] }>()
 
 <style scoped>
 .primary-button {
-  --border-radius: var(--app-radius);
-  --background: var(--ion-color-primary);
-  height: 48px;
+  --border-radius: var(--app-radius-sm);
+  --background: var(--app-primary-container);
+  --background-activated: var(--app-primary);
+  --color: var(--ion-color-primary-contrast);
+  --box-shadow: 0 8px 20px rgba(30, 58, 138, 0.22);
+  height: 50px;
   margin: 8px 0;
   font-weight: 700;
+  letter-spacing: 0;
 }
 </style>

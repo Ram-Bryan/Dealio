@@ -1,48 +1,99 @@
 :root {
-  --ion-color-primary: #2563eb;
-  --ion-color-primary-rgb: 37, 99, 235;
+  /* ---- Ionic primary ---- */
+  --ion-color-primary: #1e3a8a;
+  --ion-color-primary-rgb: 30, 58, 138;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #1d4ed8;
-  --ion-color-primary-tint: #3b82f6;
+  --ion-color-primary-shade: #00236f;
+  --ion-color-primary-tint: #4059aa;
+
+  --ion-color-secondary: #006c49;
+  --ion-color-secondary-rgb: 0, 108, 73;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-shade: #005b3d;
+  --ion-color-secondary-tint: #1a7b5b;
+
+  --ion-color-tertiary: #f59e0b;
+  --ion-color-tertiary-rgb: 245, 158, 11;
+  --ion-color-tertiary-contrast: #3e2400;
+  --ion-color-tertiary-shade: #d88a09;
+  --ion-color-tertiary-tint: #f6a823;
 
   --ion-color-warning: #f59e0b;
-  --ion-color-success: #16a34a;
-  --ion-color-danger: #dc2626;
+  --ion-color-success: #006c49;
+  --ion-color-danger: #ba1a1a;
 
-  --ion-background-color: #f3f4f6;
-  --ion-text-color: #111827;
-  --ion-font-family: system-ui, -apple-system, 'Roboto', sans-serif;
+  --ion-background-color: #f8f9ff;
+  --ion-background-color-rgb: 248, 249, 255;
+  --ion-text-color: #0b1c30;
+  --ion-text-color-rgb: 11, 28, 48;
+  --ion-border-color: #c5c5d3;
+  --ion-font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Roboto', sans-serif;
 
-  /* custom tokens */
+  /* ---- Surfaces & text ---- */
   --app-surface: #ffffff;
-  --app-border: #e5e7eb;
-  --app-text-secondary: #6b7280;
-  --app-radius: 12px;
-  --app-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --app-surface-low: #eff4ff;
+  --app-surface-container: #e5eeff;
+  --app-surface-high: #dce9ff;
+  --app-border: rgba(197, 197, 211, 0.45);
+  --app-outline: #c5c5d3;
+  --app-text-secondary: #444651;
+  --app-text-muted: #757682;
+
+  /* ---- Brand ---- */
+  --app-primary: #00236f;
+  --app-primary-container: #1e3a8a;
+  --app-primary-soft: #dce1ff;
+  --app-secondary: #006c49;
+  --app-secondary-soft: #6cf8bb;
+  --app-tertiary: #ef9900;
+  --app-tertiary-soft: #ffddb8;
+  --app-tertiary-text: #653e00;
+  --app-error: #ba1a1a;
+  --app-error-soft: #ffdad6;
+  --app-error-text: #93000a;
+
+  /* ---- Geometry ---- */
+  --app-radius: 16px;
+  --app-radius-sm: 12px;
+  --app-radius-xs: 8px;
+  --app-radius-pill: 9999px;
   --app-space: 16px;
-  --app-field-background: #f7f8fa;
-  --app-field-background-hover: #eff4ff;
-  --app-field-border: #e5e7eb;
+
+  /* ---- Elevation ---- */
+  --app-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.03);
+  --app-shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --app-shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.12);
+
+  /* ---- Fields ---- */
+  --app-field-background: #eff4ff;
+  --app-field-background-hover: #e5eeff;
+  --app-field-border: rgba(197, 197, 211, 0.5);
   --app-field-border-hover: rgba(var(--ion-color-primary-rgb), 0.45);
-  --app-field-focus-shadow: 0 1px 5px rgba(var(--ion-color-primary-rgb), 0.12);
-  --app-skeleton-background: #e5e7eb;
-  --app-skeleton-rgb: 229, 231, 235;
-  --app-badge-background: #f2f3f6;
-  --app-badge-color: #4b5563;
-  --app-badge-category-background: rgba(255, 255, 255, 0.96);
-  --app-badge-category-color: #111827;
-  --app-badge-success-background: #ecfdf5;
-  --app-badge-success-color: #047857;
-  --app-badge-danger-background: #fef2f2;
-  --app-badge-danger-color: #b91c1c;
-  --app-button-secondary-background: #f2f3f6;
-  --app-button-secondary-pressed: #e5e7ed;
-  --app-button-secondary-color: #111827;
-  --app-button-outline-background: var(--app-surface);
-  --app-button-outline-pressed: #eff6ff;
-  --app-button-outline-color: #374151;
-  --app-button-outline-border: #d1d5db;
+  --app-field-focus-shadow: 0 0 0 3px rgba(var(--ion-color-primary-rgb), 0.12);
+
+  /* ---- Skeletons ---- */
+  --app-skeleton-background: #e5eeff;
+  --app-skeleton-rgb: 229, 238, 255;
+
+  /* ---- Badges ---- */
+  --app-badge-background: #eff4ff;
+  --app-badge-color: #444651;
+  --app-badge-category-background: #ffddb8;
+  --app-badge-category-color: #653e00;
+  --app-badge-success-background: #d9f7ea;
+  --app-badge-success-color: #005236;
+  --app-badge-danger-background: #ffdad6;
+  --app-badge-danger-color: #93000a;
+
+  /* ---- Buttons ---- */
+  --app-button-secondary-background: #eff4ff;
+  --app-button-secondary-pressed: #e5eeff;
+  --app-button-secondary-color: #0b1c30;
+  --app-button-outline-background: #ffffff;
+  --app-button-outline-pressed: #eff4ff;
+  --app-button-outline-color: #1e3a8a;
+  --app-button-outline-border: rgba(197, 197, 211, 0.65);
   --app-button-primary-outline-border: var(--ion-color-primary);
   --app-button-primary-background: var(--ion-color-primary);
   --app-button-primary-pressed: var(--ion-color-primary-shade);
@@ -50,34 +101,85 @@
 }
 
 .ion-palette-dark {
-  --ion-background-color: #111318;
-  --ion-text-color: #f1f3f7;
-  --app-surface: #1b1f27;
-  --app-border: #303641;
-  --app-text-secondary: #a4adba;
-  --app-shadow: 0 4px 18px rgba(0, 0, 0, 0.2);
-  --app-field-background: #222731;
-  --app-field-background-hover: #292f3b;
-  --app-field-border: #3a424f;
+  --ion-color-primary: #b6c4ff;
+  --ion-color-primary-rgb: 182, 196, 255;
+  --ion-color-primary-contrast: #00164e;
+  --ion-color-primary-contrast-rgb: 0, 22, 78;
+  --ion-color-primary-shade: #a0adde;
+  --ion-color-primary-tint: #c5d0ff;
+
+  --ion-color-secondary: #4edea3;
+  --ion-color-secondary-rgb: 78, 222, 163;
+  --ion-color-secondary-contrast: #002113;
+  --ion-color-secondary-shade: #45c392;
+  --ion-color-secondary-tint: #6ce3af;
+
+  --ion-color-tertiary: #ffb95f;
+  --ion-color-tertiary-rgb: 255, 185, 95;
+  --ion-color-tertiary-contrast: #2a1700;
+  --ion-color-tertiary-shade: #e0a354;
+  --ion-color-tertiary-tint: #ffc172;
+
+  --ion-color-warning: #ffb95f;
+  --ion-color-success: #4edea3;
+  --ion-color-danger: #ffb4ab;
+
+  --ion-background-color: #0b1c30;
+  --ion-background-color-rgb: 11, 28, 48;
+  --ion-text-color: #eaf1ff;
+  --ion-text-color-rgb: 234, 241, 255;
+  --ion-border-color: #2a3b53;
+
+  --app-surface: #13253c;
+  --app-surface-low: #0f2036;
+  --app-surface-container: #1a2d47;
+  --app-surface-high: #213145;
+  --app-border: rgba(117, 118, 130, 0.35);
+  --app-outline: #3a4a61;
+  --app-text-secondary: #c4cee0;
+  --app-text-muted: #94a3b8;
+
+  --app-primary: #b6c4ff;
+  --app-primary-container: #90a8ff;
+  --app-primary-soft: #1e3a8a;
+  --app-secondary: #4edea3;
+  --app-secondary-soft: #005236;
+  --app-tertiary: #ffb95f;
+  --app-tertiary-soft: #5c3800;
+  --app-tertiary-text: #ffddb8;
+  --app-error: #ffb4ab;
+  --app-error-soft: #442126;
+  --app-error-text: #ffdad6;
+
+  --app-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 4px 14px rgba(0, 0, 0, 0.22);
+  --app-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.38);
+  --app-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.46);
+
+  --app-field-background: #1a2d47;
+  --app-field-background-hover: #213145;
+  --app-field-border: #2a3b53;
   --app-field-border-hover: rgba(var(--ion-color-primary-rgb), 0.55);
-  --app-field-focus-shadow: 0 1px 5px rgba(var(--ion-color-primary-rgb), 0.2);
-  --app-skeleton-background: #303641;
-  --app-skeleton-rgb: 48, 54, 65;
-  --app-badge-background: #303641;
-  --app-badge-color: #d0d5dd;
-  --app-badge-category-background: rgba(27, 31, 39, 0.94);
-  --app-badge-category-color: #f1f3f7;
+  --app-field-focus-shadow: 0 0 0 3px rgba(var(--ion-color-primary-rgb), 0.2);
+
+  --app-skeleton-background: #213145;
+  --app-skeleton-rgb: 33, 49, 69;
+
+  --app-badge-background: #213145;
+  --app-badge-color: #c4cee0;
+  --app-badge-category-background: #5c3800;
+  --app-badge-category-color: #ffddb8;
   --app-badge-success-background: #123c2a;
   --app-badge-success-color: #86efac;
   --app-badge-danger-background: #442126;
   --app-badge-danger-color: #fca5a5;
-  --app-button-secondary-background: #292f39;
-  --app-button-secondary-pressed: #343c49;
-  --app-button-secondary-color: #f1f3f7;
-  --app-button-outline-background: #222731;
-  --app-button-outline-pressed: #2b3442;
-  --app-button-outline-color: #e1e6ee;
-  --app-button-outline-border: #526077;
+
+  --app-button-secondary-background: #213145;
+  --app-button-secondary-pressed: #2b3e59;
+  --app-button-secondary-color: #eaf1ff;
+  --app-button-outline-background: #13253c;
+  --app-button-outline-pressed: #1a2d47;
+  --app-button-outline-color: #b6c4ff;
+  --app-button-outline-border: #3a4a61;
   --app-button-primary-outline-border: var(--ion-color-primary);
   --app-button-primary-background: var(--ion-color-primary);
   --app-button-primary-pressed: var(--ion-color-primary-shade);

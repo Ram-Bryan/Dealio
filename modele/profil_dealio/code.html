@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Profil - Dealio</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface": "#0b1c30",
+            "surface-container": "#e5eeff",
+            "inverse-on-surface": "#eaf1ff",
+            "on-secondary-fixed-variant": "#005236",
+            "primary": "#00236f",
+            "primary-fixed": "#dce1ff",
+            "tertiary-fixed": "#ffddb8",
+            "surface-dim": "#cbdbf5",
+            "on-secondary-fixed": "#002113",
+            "primary-fixed-dim": "#b6c4ff",
+            "tertiary-fixed-dim": "#ffb95f",
+            "inverse-primary": "#b6c4ff",
+            "on-secondary-container": "#00714d",
+            "tertiary": "#3e2400",
+            "surface": "#f8f9ff",
+            "secondary": "#006c49",
+            "on-tertiary-container": "#ef9900",
+            "on-primary-fixed": "#00164e",
+            "on-primary": "#ffffff",
+            "on-tertiary": "#ffffff",
+            "on-error-container": "#93000a",
+            "surface-container-low": "#eff4ff",
+            "background": "#f8f9ff",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-high": "#dce9ff",
+            "on-secondary": "#ffffff",
+            "secondary-fixed": "#6ffbbe",
+            "error": "#ba1a1a",
+            "surface-container-highest": "#d3e4fe",
+            "tertiary-container": "#5c3800",
+            "on-background": "#0b1c30",
+            "inverse-surface": "#213145",
+            "on-surface-variant": "#444651",
+            "primary-container": "#1e3a8a",
+            "outline-variant": "#c5c5d3",
+            "secondary-fixed-dim": "#4edea3",
+            "error-container": "#ffdad6",
+            "surface-variant": "#d3e4fe",
+            "on-primary-fixed-variant": "#264191",
+            "surface-tint": "#4059aa",
+            "on-primary-container": "#90a8ff",
+            "on-error": "#ffffff",
+            "on-tertiary-fixed-variant": "#653e00",
+            "secondary-container": "#6cf8bb",
+            "outline": "#757682",
+            "on-tertiary-fixed": "#2a1700",
+            "surface-bright": "#f8f9ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "1rem",
+            "space-sm": "0.5rem",
+            "space-md": "0.75rem",
+            "space-xl": "1.5rem",
+            "gutter": "0.75rem",
+            "space-lg": "1rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "label-md": [
+              "Plus Jakarta Sans"
+            ],
+            "label-sm": [
+              "Plus Jakarta Sans"
+            ],
+            "body-md": [
+              "Plus Jakarta Sans"
+            ],
+            "body-lg": [
+              "Plus Jakarta Sans"
+            ],
+            "body-sm": [
+              "Plus Jakarta Sans"
+            ],
+            "headline-lg-mobile": [
+              "Plus Jakarta Sans"
+            ],
+            "headline-lg": [
+              "Plus Jakarta Sans"
+            ],
+            "headline-sm": [
+              "Plus Jakarta Sans"
+            ],
+            "headline-md": [
+              "Plus Jakarta Sans"
+            ]
+          },
+          "fontSize": {
+            "label-md": [
+              "12px",
+              {
+                "lineHeight": "16px",
+                "fontWeight": "600"
+              }
+            ],
+            "label-sm": [
+              "11px",
+              {
+                "lineHeight": "14px",
+                "fontWeight": "600"
+              }
+            ],
+            "body-md": [
+              "14px",
+              {
+                "lineHeight": "20px",
+                "fontWeight": "400"
+              }
+            ],
+            "body-lg": [
+              "16px",
+              {
+                "lineHeight": "24px",
+                "fontWeight": "400"
+              }
+            ],
+            "body-sm": [
+              "13px",
+              {
+                "lineHeight": "18px",
+                "fontWeight": "400"
+              }
+            ],
+            "headline-lg-mobile": [
+              "24px",
+              {
+                "lineHeight": "30px",
+                "fontWeight": "700"
+              }
+            ],
+            "headline-lg": [
+              "28px",
+              {
+                "lineHeight": "34px",
+                "fontWeight": "700"
+              }
+            ],
+            "headline-sm": [
+              "17px",
+              {
+                "lineHeight": "22px",
+                "fontWeight": "600"
+              }
+            ],
+            "headline-md": [
+              "20px",
+              {
+                "lineHeight": "26px",
+                "fontWeight": "600"
+              }
+            ]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col pb-24">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 bg-surface-container-lowest dark:bg-inverse-surface shadow-sm dark:shadow-none flex justify-between items-center w-full px-4 py-3">
+<div class="flex items-center gap-3">
+<h1 class="text-headline-sm font-headline-sm font-bold tracking-tight text-on-surface dark:text-inverse-on-surface">Profil</h1>
+</div>
+<button aria-label="Paramètres" class="p-2 rounded-full text-on-surface-variant hover:bg-surface-container-low active:scale-95 transition-all duration-200" onclick="showToast('Paramètres rapides')" type="button">
+<span class="material-symbols-outlined text-[22px]" data-icon="settings">settings</span>
+</button>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-md mx-auto px-margin pt-space-lg space-y-space-lg">
+<!-- User Profile Card -->
+<section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/40">
+<div class="flex items-center gap-4">
+<div class="w-16 h-16 rounded-full bg-primary-fixed text-primary flex items-center justify-center shrink-0 font-headline-md text-headline-md font-bold shadow-sm">
+          FR
+        </div>
+<div class="flex-1 min-w-0">
+<h2 class="text-headline-md font-headline-md text-on-surface truncate">Fanja Rakoto</h2>
+<div class="mt-1 space-y-0.5">
+<p class="text-body-sm font-body-sm text-on-surface-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary" data-icon="call">call</span>
+<span>+261 34 12 345 67</span>
+</p>
+<p class="text-body-sm font-body-sm text-on-surface-variant flex items-center gap-1.5 truncate">
+<span class="material-symbols-outlined text-[16px] text-primary" data-icon="mail">mail</span>
+<span class="truncate">fanja.rakoto@dealio.mg</span>
+</p>
+</div>
+</div>
+</div>
+<div class="mt-4 pt-4 border-t border-outline-variant/30">
+<button class="w-full py-2.5 px-4 rounded-xl bg-primary-fixed text-primary font-label-md text-label-md flex items-center justify-center gap-2 hover:bg-primary-fixed-dim/50 active:scale-95 transition-all duration-200" onclick="showToast('Ouverture de l\'édition du profil')" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="edit">edit</span>
+<span>Modifier le profil</span>
+</button>
+</div>
+</section>
+<!-- Settings List -->
+<section class="bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant/40 overflow-hidden divide-y divide-outline-variant/30">
+<!-- Notifications (with badge) -->
+<a class="flex items-center justify-between px-4 py-3.5 hover:bg-surface-container-low active:scale-[0.99] transition-all duration-200" href="#notifications" onclick="event.preventDefault(); showToast('Notifications')">
+<div class="flex items-center gap-3.5">
+<div class="w-9 h-9 rounded-lg bg-primary-fixed/60 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]" data-icon="notifications">notifications</span>
+</div>
+<span class="text-body-md font-body-md font-medium text-on-surface">Notifications</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 rounded-full bg-error text-on-error text-label-sm font-label-sm">3</span>
+<span class="material-symbols-outlined text-[20px] text-outline" data-icon="chevron_right">chevron_right</span>
+</div>
+</a>
+<!-- Mes favoris -->
+<a class="flex items-center justify-between px-4 py-3.5 hover:bg-surface-container-low active:scale-[0.99] transition-all duration-200" href="#favoris" onclick="event.preventDefault(); showToast('Mes favoris')">
+<div class="flex items-center gap-3.5">
+<div class="w-9 h-9 rounded-lg bg-primary-fixed/60 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]" data-icon="favorite">favorite</span>
+</div>
+<span class="text-body-md font-body-md font-medium text-on-surface">Mes favoris</span>
+</div>
+<span class="material-symbols-outlined text-[20px] text-outline" data-icon="chevron_right">chevron_right</span>
+</a>
+<!-- Mes annonces -->
+<a class="flex items-center justify-between px-4 py-3.5 hover:bg-surface-container-low active:scale-[0.99] transition-all duration-200" href="#annonces" onclick="event.preventDefault(); showToast('Mes annonces')">
+<div class="flex items-center gap-3.5">
+<div class="w-9 h-9 rounded-lg bg-primary-fixed/60 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]" data-icon="inventory_2">inventory_2</span>
+</div>
+<span class="text-body-md font-body-md font-medium text-on-surface">Mes annonces</span>
+</div>
+<span class="material-symbols-outlined text-[20px] text-outline" data-icon="chevron_right">chevron_right</span>
+</a>
+<!-- Aide & Support WhatsApp -->
+<a class="flex items-center justify-between px-4 py-3.5 hover:bg-surface-container-low active:scale-[0.99] transition-all duration-200" href="#support" onclick="event.preventDefault(); showToast('Ouverture du support WhatsApp')">
+<div class="flex items-center gap-3.5">
+<div class="w-9 h-9 rounded-lg bg-secondary-container/60 text-on-secondary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]" data-icon="support_agent">support_agent</span>
+</div>
+<span class="text-body-md font-body-md font-medium text-on-surface">Aide &amp; Support WhatsApp</span>
+</div>
+<span class="material-symbols-outlined text-[20px] text-outline" data-icon="chevron_right">chevron_right</span>
+</a>
+</section>
+<!-- Logout Button -->
+<section>
+<button class="w-full py-3.5 px-4 rounded-xl bg-error-container/50 text-error font-label-md text-label-md flex items-center justify-center gap-2 hover:bg-error-container active:scale-95 transition-all duration-200" onclick="showToast('Déconnexion en cours...')" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="logout">logout</span>
+<span>Se déconnecter</span>
+</button>
+</section>
+</main>
+<!-- BottomNavBar (5 tabs: Accueil, Favoris, Publier, Publiées, Profil active) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 py-2 bg-surface-container-lowest dark:bg-inverse-surface shadow-lg dark:shadow-none">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-3 py-1.5 hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-95 transition-all duration-200 rounded-xl" href="#accueil">
+<span class="material-symbols-outlined text-[22px]" data-icon="home">home</span>
+<span class="text-label-sm font-label-sm mt-0.5">Accueil</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-3 py-1.5 hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-95 transition-all duration-200 rounded-xl" href="#favoris">
+<span class="material-symbols-outlined text-[22px]" data-icon="favorite">favorite</span>
+<span class="text-label-sm font-label-sm mt-0.5">Favoris</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-3 py-1.5 hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-95 transition-all duration-200 rounded-xl" href="#publier">
+<span class="material-symbols-outlined text-[22px]" data-icon="add_circle">add_circle</span>
+<span class="text-label-sm font-label-sm mt-0.5">Publier</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-3 py-1.5 hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-95 transition-all duration-200 rounded-xl" href="#publiees">
+<span class="material-symbols-outlined text-[22px]" data-icon="inventory_2">inventory_2</span>
+<span class="text-label-sm font-label-sm mt-0.5">Publiées</span>
+</a>
+<a aria-current="page" class="flex flex-col items-center justify-center bg-primary-fixed dark:bg-primary-container text-primary dark:text-on-primary-container rounded-xl px-3 py-1.5 active:scale-95 transition-all duration-200" href="#profil">
+<span class="material-symbols-outlined text-[22px]" data-icon="person" data-weight="fill" style="font-variation-settings: 'FILL' 1;">person</span>
+<span class="text-label-sm font-label-sm mt-0.5">Profil</span>
+</a>
+</nav>
+<!-- Toast Feedback -->
+<div class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-inverse-surface text-inverse-on-surface px-4 py-2 rounded-full text-label-md font-label-md shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50 whitespace-nowrap" id="toast">
+</div>
+<script>
+    let toastTimeout;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2200);
+    }
+  </script>
+</body></html>

@@ -1,33 +1,37 @@
 <template>
   <ion-page>
     <ion-content class="auth-page">
-      <div class="bg-gradient" aria-hidden="true" />
+      <div class="bg-glow" aria-hidden="true" />
 
       <main class="auth-shell">
-        <header class="brand">
-          <img src="/icon-app.png" alt="Dealio" class="brand-logo" />
-          <span class="brand-name">Dealio</span>
+        <header class="top-bar">
+          <button type="button" class="app-icon-button" aria-label="Retour" @click="retour">
+            <ion-icon :icon="arrowBackOutline" />
+          </button>
+          <span class="country-label">Madagascar</span>
         </header>
+
+        <div class="auth-hero">
+          <img src="/icon-app.png" alt="Dealio" class="brand-logo" />
+          <h1>{{ mode === 'inscription' ? 'Créer un compte' : 'Connexion à Dealio' }}</h1>
+          <p>
+            {{
+              mode === 'inscription'
+                ? 'Rejoignez Dealio pour acheter, vendre et publier vos annonces en toute simplicité.'
+                : 'Retrouvez vos annonces et vos favoris en un clin d’œil.'
+            }}
+          </p>
+        </div>
 
         <Transition name="auth-card" mode="out-in">
           <section :key="mode" class="auth-card">
-            <div class="heading">
-              <h1>{{ mode === 'inscription' ? 'Créer mon compte' : 'Bon retour' }}</h1>
-              <p>
-                {{
-                  mode === 'inscription'
-                    ? 'Rejoignez Dealio en quelques secondes.'
-                    : 'Dealez les meilleurs offres.'
-                }}
-              </p>
-            </div>
-
             <FormField
               v-if="mode === 'inscription'"
               id="nom"
               v-model="nom"
               label="Nom complet"
-              placeholder="Votre nom"
+              placeholder="Ex : Rakoto Jean"
+              :icone="personOutline"
               :error="nomErreur"
             />
 
@@ -35,35 +39,37 @@
               v-if="mode === 'inscription'"
               v-model="telephone"
               v-model:indicatif="codePays"
-              label="Numéro de téléphone"
+              label="Téléphone"
               :error="telephoneErreur"
             />
 
             <FormField
               id="email"
               v-model="email"
-              label="Adresse email"
+              label="Adresse e-mail"
               type="email"
-              placeholder="adresse email"
+              placeholder="nom@exemple.com"
+              :icone="mailOutline"
               :error="emailErreur"
             />
 
-            <FormField
-              id="password"
-              v-model="motDePasse"
-              label="Mot de passe"
-              type="password"
-              placeholder="Au moins 6 caractères"
-              password-toggle
-              :error="passwordErreur"
-            />
-
-            <RouterLink
-              v-if="mode === 'connexion'"
-              class="forgot-password"
-              to="/mot-de-passe-oublie"
-              >Mot de passe oublié ?</RouterLink
-            >
+            <div class="password-block">
+              <RouterLink
+                v-if="mode === 'connexion'"
+                class="forgot-password"
+                to="/mot-de-passe-oublie"
+              >Mot de passe oublié ?</RouterLink>
+              <FormField
+                id="password"
+                v-model="motDePasse"
+                label="Mot de passe"
+                type="password"
+                placeholder="Au moins 6 caractères"
+                :icone="lockClosedOutline"
+                password-toggle
+                :error="passwordErreur"
+              />
+            </div>
 
             <ErrorAlert :message="erreurGenerale" />
 
@@ -74,7 +80,7 @@
               @click="agirEmail"
             />
 
-            <div class="separator"><span>ou</span></div>
+            <div class="separator"><span>ou continuer avec</span></div>
 
             <button
               type="button"
@@ -86,14 +92,19 @@
               <span>{{ chargementGoogle ? 'Connexion…' : 'Continuer avec Google' }}</span>
             </button>
 
-            <p class="switch-mode">
-              {{ mode === 'inscription' ? 'Vous avez déjà un compte ?' : 'Pas encore de compte ?' }}
-              <button type="button" @click="changerMode">
-                {{ mode === 'inscription' ? 'Se connecter' : 'S’inscrire' }}
-              </button>
-            </p>
+            <div class="security-badge">
+              <ion-icon :icon="shieldCheckmarkOutline" />
+              <span>Sécurisé par Firebase Auth</span>
+            </div>
           </section>
         </Transition>
+
+        <p class="switch-mode">
+          {{ mode === 'inscription' ? 'Vous avez déjà un compte ?' : 'Pas encore de compte ?' }}
+          <button type="button" @click="changerMode">
+            {{ mode === 'inscription' ? 'Se connecter' : 'S’inscrire' }}
+          </button>
+        </p>
       </main>
     </ion-content>
   </ion-page>
@@ -104,7 +115,10 @@ import { ref, watch } from 'vue'
 import type { CountryCode } from 'libphonenumber-js/max'
 import type { User } from 'firebase/auth'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { IonPage, IonContent } from '@ionic/vue'
+import { IonPage, IonContent, IonIcon } from '@ionic/vue'
+import {
+  arrowBackOutline, lockClosedOutline, mailOutline, personOutline, shieldCheckmarkOutline,
+} from 'ionicons/icons'
 import FormField from '@/components/FormField.vue'
 import TelephoneInput from '@/components/TelephoneInput.vue'
 import PrimaryButton from '@/components/PrimaryButton.vue'
@@ -136,6 +150,11 @@ const chargementGoogle = ref(false)
 watch([telephone, codePays], () => {
   telephoneErreur.value = ''
 })
+
+function retour() {
+  if (window.history.length > 1) router.back()
+  else void router.push('/accueil')
+}
 
 function changerMode() {
   mode.value = mode.value === 'inscription' ? 'connexion' : 'inscription'
@@ -247,110 +266,123 @@ async function agirGoogle() {
 
 <style scoped>
 .auth-page {
-  --background: #ffffff;
+  --background: var(--ion-background-color);
   --padding-top: 0;
   --padding-bottom: 0;
 }
 
-/* Dégradé subtil en haut, sans blobs flous */
-.bg-gradient {
+.bg-glow {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  height: 42vh;
-  background: radial-gradient(
-    ellipse at top,
-    rgba(37, 99, 235, 0.1) 0%,
-    rgba(37, 99, 235, 0.03) 40%,
-    rgba(255, 255, 255, 0) 75%
-  );
+  height: 46vh;
+  background: radial-gradient(ellipse at top, rgba(30, 58, 138, 0.12) 0%, rgba(30, 58, 138, 0.03) 42%, transparent 75%);
   pointer-events: none;
   z-index: 0;
 }
 
-/* Shell */
 .auth-shell {
   position: relative;
   z-index: 1;
-  width: min(420px, 100%);
+  width: min(430px, 100%);
   min-height: 100%;
   margin: 0 auto;
-  padding: 48px 20px 32px;
+  padding: calc(18px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
 }
 
-/* Brand aligné à gauche */
-.brand {
+.top-bar {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 36px;
+  justify-content: space-between;
+  margin-bottom: 26px;
+}
+
+.top-bar .app-icon-button {
+  border: 1px solid var(--app-border);
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow);
+}
+
+.top-bar .app-icon-button ion-icon { font-size: 20px; }
+
+.country-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--app-text-muted);
+}
+
+.auth-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 26px;
 }
 
 .brand-logo {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
   object-fit: cover;
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+  margin-bottom: 16px;
+  box-shadow: 0 10px 26px rgba(30, 58, 138, 0.24);
+  outline: 5px solid var(--app-primary-soft);
 }
 
-.brand-name {
-  font-size: 19px;
-  font-weight: 800;
-  letter-spacing: -0.4px;
-  color: #111827;
+.auth-hero h1 {
+  margin: 0 0 7px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 30px;
+  letter-spacing: -0.03em;
+  color: var(--ion-text-color);
 }
 
-/* Carte */
+.auth-hero p {
+  margin: 0;
+  max-width: 320px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--app-text-secondary);
+}
+
 .auth-card {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 2px;
+  padding: 20px;
+  border: 1px solid var(--app-border);
+  border-radius: 20px;
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-md);
 }
 
-.heading {
-  margin-bottom: 8px;
+.password-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
-.heading h1 {
-  margin: 0 0 6px;
-  font-size: 28px;
-  font-weight: 800;
-  letter-spacing: -0.9px;
-  line-height: 1.15;
-  color: #0f172a;
-}
-
-.heading p {
-  margin: 0;
-  font-size: 14px;
-  color: #6b7280;
-  line-height: 1.4;
-}
-
-/* Erreur générale */
-.general-error {
-  display: block;
-  margin: 0;
+.forgot-password {
+  align-self: flex-end;
+  margin-bottom: -2px;
+  color: var(--app-primary-container);
   font-size: 12px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: #fef2f2;
+  font-weight: 700;
+  text-decoration: none;
 }
 
-/* Séparateur "ou" — ligne des deux côtés */
 .separator {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 6px 0 4px;
-  color: #9ca3af;
+  margin: 10px 0 4px;
+  color: var(--app-text-muted);
   font-size: 12px;
-  font-weight: 500;
-  text-transform: lowercase;
+  font-weight: 600;
 }
 
 .separator::before,
@@ -358,36 +390,31 @@ async function agirGoogle() {
   content: '';
   flex: 1;
   height: 1px;
-  background: #eef0f3;
+  background: var(--app-border);
 }
 
-.separator span {
-  color: #9ca3af;
-}
-
-/* Bouton Google — cohérent avec le primaire */
 .google-button {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
   width: 100%;
-  height: 48px;
+  height: 50px;
   padding: 0 16px;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  background: #ffffff;
-  color: #111827;
-  font-size: 15px;
-  font-weight: 600;
+  border: 1.5px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-surface);
+  color: var(--ion-text-color);
+  font-family: var(--ion-font-family);
+  font-size: 14px;
+  font-weight: 700;
   cursor: pointer;
-  transition:
-    background 0.15s,
-    border-color 0.15s;
+  transition: background 0.15s, border-color 0.15s, transform 0.12s;
 }
 
 .google-button:active {
-  background: #f7f8fa;
+  transform: scale(0.98);
+  background: var(--app-surface-low);
 }
 
 .google-button:disabled {
@@ -402,43 +429,51 @@ async function agirGoogle() {
   flex-shrink: 0;
 }
 
-/* Switch mode */
-.switch-mode {
-  margin: 8px 0 0;
-  text-align: center;
-  font-size: 14px;
-  color: #6b7280;
+.security-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 7px 12px;
+  align-self: center;
+  border-radius: 999px;
+  background: var(--app-secondary-soft);
+  color: #005236;
+  font-size: 11px;
+  font-weight: 700;
 }
 
-.forgot-password {
-  align-self: flex-end;
-  margin-top: -8px;
-  color: #2563eb;
-  font-size: 13px;
-  font-weight: 700;
-  text-decoration: none;
+.ion-palette-dark .security-badge {
+  background: var(--app-secondary-soft);
+  color: var(--app-secondary);
+}
+
+.security-badge ion-icon { font-size: 16px; }
+
+.switch-mode {
+  margin: 22px 0 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--app-text-secondary);
 }
 
 .switch-mode button {
   border: 0;
   background: transparent;
-  color: #2563eb;
+  color: var(--app-primary-container);
+  font-family: var(--ion-font-family);
   font-weight: 700;
   padding: 0 4px;
   font-size: inherit;
   cursor: pointer;
 }
 
-.switch-mode button:active {
-  opacity: 0.7;
-}
+.switch-mode button:active { opacity: 0.7; }
 
-/* Transition entre les deux modes — une seule définition, propre */
 .auth-card-enter-active,
 .auth-card-leave-active {
-  transition:
-    opacity 0.22s ease,
-    transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .auth-card-enter-from {
@@ -451,16 +486,9 @@ async function agirGoogle() {
   transform: translateY(-8px);
 }
 
-/* Centrage vertical quand l'écran est assez grand */
-@media (min-height: 720px) {
+@media (min-height: 760px) {
   .auth-shell {
     justify-content: center;
-    padding-top: 32px;
-    padding-bottom: 32px;
-  }
-
-  .brand {
-    margin-bottom: 28px;
   }
 }
 </style>

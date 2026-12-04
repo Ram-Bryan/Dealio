@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Dealio — Signaler une annonce</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface": "#0b1c30",
+            "surface-container": "#e5eeff",
+            "inverse-on-surface": "#eaf1ff",
+            "on-secondary-fixed-variant": "#005236",
+            "primary": "#00236f",
+            "primary-fixed": "#dce1ff",
+            "tertiary-fixed": "#ffddb8",
+            "surface-dim": "#cbdbf5",
+            "on-secondary-fixed": "#002113",
+            "primary-fixed-dim": "#b6c4ff",
+            "tertiary-fixed-dim": "#ffb95f",
+            "inverse-primary": "#b6c4ff",
+            "on-secondary-container": "#00714d",
+            "tertiary": "#3e2400",
+            "surface": "#f8f9ff",
+            "secondary": "#006c49",
+            "on-tertiary-container": "#ef9900",
+            "on-primary-fixed": "#00164e",
+            "on-primary": "#ffffff",
+            "on-tertiary": "#ffffff",
+            "on-error-container": "#93000a",
+            "surface-container-low": "#eff4ff",
+            "background": "#f8f9ff",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-high": "#dce9ff",
+            "on-secondary": "#ffffff",
+            "secondary-fixed": "#6ffbbe",
+            "error": "#ba1a1a",
+            "surface-container-highest": "#d3e4fe",
+            "tertiary-container": "#5c3800",
+            "on-background": "#0b1c30",
+            "inverse-surface": "#213145",
+            "on-surface-variant": "#444651",
+            "primary-container": "#1e3a8a",
+            "outline-variant": "#c5c5d3",
+            "secondary-fixed-dim": "#4edea3",
+            "error-container": "#ffdad6",
+            "surface-variant": "#d3e4fe",
+            "on-primary-fixed-variant": "#264191",
+            "surface-tint": "#4059aa",
+            "on-primary-container": "#90a8ff",
+            "on-error": "#ffffff",
+            "on-tertiary-fixed-variant": "#653e00",
+            "secondary-container": "#6cf8bb",
+            "outline": "#757682",
+            "on-tertiary-fixed": "#2a1700",
+            "surface-bright": "#f8f9ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "1rem",
+            "space-sm": "0.5rem",
+            "space-md": "0.75rem",
+            "space-xl": "1.5rem",
+            "gutter": "0.75rem",
+            "space-lg": "1rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "label-md": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "headline-lg-mobile": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "30px", "fontWeight": "700" }],
+            "headline-lg": ["28px", { "lineHeight": "34px", "fontWeight": "700" }],
+            "headline-sm": ["17px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "headline-md": ["20px", { "lineHeight": "26px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen flex justify-center">
+<!-- Mobile Viewport Container -->
+<div class="relative w-full max-w-[390px] min-h-screen bg-surface overflow-hidden shadow-xl">
+<!-- Background: Fiche détaillée de l'annonce (assombrie) -->
+<div aria-hidden="true" class="min-h-screen flex flex-col select-none pointer-events-none">
+<!-- Hero Image -->
+<div class="relative h-64 w-full bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Modern luxury five-bedroom furnished villa exterior with clean white architecture, landscaped tropical garden, and sunlit swimming pool under a clear bright sky. Crisp architectural photography in a warm, welcoming light-mode marketplace aesthetic with natural daylight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDYSww73puQius6xb3kfBm6wEP0WBx495u3nbex2OR9Qd2NCLpBzbWI0deofPEl9ay3MFkgr5cUEP8Dg0I2Ybc-n1e9NlDZHsP0Er0dmExMIpbGgJMO6EA5tSVAINeWxRNSUzQkEtMKxQzUsW0O7CdQtS0ZmMX8qRsnYPt48brHcF-xzPaXAVlJETm5gmRxw0GoGnGxzSZ3Y9mNh28xLt418DWQ2nuuhcOgeOi-1rGj"/>
+<div class="absolute top-4 left-4 right-4 flex justify-between items-center">
+<div class="w-9 h-9 rounded-full bg-surface-container-lowest/90 flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-on-surface text-[20px]">arrow_back</span>
+</div>
+<div class="flex gap-2">
+<div class="w-9 h-9 rounded-full bg-surface-container-lowest/90 flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-on-surface text-[20px]">share</span>
+</div>
+<div class="w-9 h-9 rounded-full bg-surface-container-lowest/90 flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-on-surface text-[20px]">favorite</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Listing Details -->
+<div class="p-4 space-y-4 bg-surface flex-1">
+<div class="flex items-center gap-2">
+<span class="px-2.5 py-1 rounded-full bg-primary-fixed text-primary font-label-sm text-label-sm">Location</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Immobilier • Villa</span>
+</div>
+<div>
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface">Superbe Villa F5 Meublée</h1>
+<p class="font-headline-md text-headline-md text-primary mt-1">850 000 FCFA / mois</p>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">location_on</span>
+<span class="font-body-sm text-body-sm">Almadies, Dakar</span>
+</div>
+<div class="p-3 rounded-xl bg-surface-container-lowest border border-outline-variant/60 space-y-2">
+<p class="font-label-md text-label-md text-on-surface">Description</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-3">
+            Magnifique villa F5 entièrement meublée avec jardin privatif, piscine, groupe électrogène et gardiennage 24h/24. Proche des commodités.
+          </p>
+</div>
+</div>
+</div>
+<!-- Darkened Backdrop -->
+<div class="fixed inset-0 max-w-[390px] mx-auto bg-on-surface/60 backdrop-blur-[2px] z-40 transition-opacity"></div>
+<!-- Bottom-Sheet Modal: Signaler l'annonce -->
+<div aria-labelledby="report-modal-title" aria-modal="true" class="fixed bottom-0 left-0 right-0 max-w-[390px] mx-auto z-50 bg-surface-container-lowest rounded-t-xl shadow-2xl flex flex-col max-h-[90vh]" role="dialog">
+<!-- Drag Handle -->
+<div class="pt-3 pb-1 flex justify-center">
+<div class="w-10 h-1 rounded-full bg-outline-variant"></div>
+</div>
+<!-- Modal Header -->
+<div class="px-4 py-3 flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-full bg-error-container flex items-center justify-center">
+<span class="material-symbols-outlined text-on-error-container text-[18px]">flag</span>
+</div>
+<h2 class="font-headline-md text-headline-md text-on-surface" id="report-modal-title">
+            Signaler l'annonce
+          </h2>
+</div>
+<button aria-label="Fermer" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low active:scale-95 transition-all" onclick="handleCancel()" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Scrollable Content -->
+<div class="px-4 pb-6 overflow-y-auto space-y-4">
+<!-- Rappel de l'annonce concernée -->
+<div class="p-3 rounded-xl bg-surface-container-low flex items-center gap-3">
+<img class="w-12 h-12 rounded-lg object-cover shrink-0 bg-surface-container" data-alt="Thumbnail preview of a modern furnished five-bedroom villa with white facade and pool, clean bright daylight photography matching a trustworthy mobile real estate marketplace." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA1yGFu7C9zGoHdv168p1Qwyw-uH28e2Im7mnCyZxHmuzncHU6aSuUEFB0w3LgBBIhAYFhI4BG7gT2MKMGRfWiA2TiM9rg78g-3owdTLdtL5N5KrZlpaISJduAJyGYlwCAqHzsECbRmEfENhkM8erzyH0rGdkoUokQtExFnTSUf1cdwDIWVgappeX3rkUNU1lB16oJLfU8wjsAvnad1eweyygCp7nMNHM02mZM80tdW"/>
+<div class="min-w-0 flex-1">
+<p class="font-label-sm text-label-sm text-on-surface-variant">Annonce concernée</p>
+<p class="font-headline-sm text-headline-sm text-on-surface truncate">
+              Superbe Villa F5 Meublée
+            </p>
+</div>
+</div>
+<!-- Champ texte multiligne 'Motif du signalement' -->
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface" for="report-reason">
+            Motif du signalement
+          </label>
+<textarea class="w-full rounded-xl bg-surface-container-lowest border border-outline-variant px-3.5 py-3 font-body-md text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none resize-none transition-colors" id="report-reason" maxlength="500" oninput="updateCharCount(this)" placeholder="Décrivez précisément le problème rencontré avec cette annonce (arnaque, contenu inapproprié, bien déjà loué, etc.)..." rows="4"></textarea>
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant" id="char-hint">
+              Entre 5 et 500 caractères
+            </span>
+<span class="font-label-sm text-label-sm text-on-surface-variant" id="char-counter">
+              0 / 500
+            </span>
+</div>
+</div>
+<!-- Note de confidentialité -->
+<div class="p-3 rounded-lg bg-surface-container-low flex items-start gap-2.5">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0 mt-0.5">lock</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Votre signalement est strictement confidentiel. L'auteur de l'annonce ne sera pas informé de votre identité.
+          </p>
+</div>
+<!-- Action Buttons -->
+<div class="pt-2 flex items-center gap-3">
+<button class="flex-1 py-3 px-4 rounded-xl bg-surface-container-lowest border border-outline-variant font-label-md text-label-md text-on-surface hover:bg-surface-container-low active:scale-95 transition-all" onclick="handleCancel()" type="button">
+            Annuler
+          </button>
+<button class="flex-[1.4] py-3 px-4 rounded-xl bg-primary text-on-primary font-label-md text-label-md shadow-sm disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition-all" disabled="" id="submit-btn" onclick="handleSubmit()" type="button">
+            Envoyer le signalement
+          </button>
+</div>
+</div>
+</div>
+<!-- Confirmation Toast (hidden by default) -->
+<div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] hidden items-center gap-2 px-4 py-2.5 rounded-full bg-on-surface text-surface shadow-lg" id="toast">
+<span class="material-symbols-outlined text-secondary-fixed text-[18px]">check_circle</span>
+<span class="font-label-md text-label-md whitespace-nowrap" id="toast-text">Signalement envoyé</span>
+</div>
+</div>
+<script>
+    function updateCharCount(textarea) {
+      const length = textarea.value.trim().length;
+      const counter = document.getElementById('char-counter');
+      const hint = document.getElementById('char-hint');
+      const submitBtn = document.getElementById('submit-btn');
+
+      counter.textContent = `${textarea.value.length} / 500`;
+
+      if (length >= 5 && textarea.value.length <= 500) {
+        submitBtn.disabled = false;
+        hint.classList.remove('text-error');
+        hint.classList.add('text-on-surface-variant');
+      } else {
+        submitBtn.disabled = true;
+        if (textarea.value.length > 0 && length < 5) {
+          hint.classList.remove('text-on-surface-variant');
+          hint.classList.add('text-error');
+        } else {
+          hint.classList.remove('text-error');
+          hint.classList.add('text-on-surface-variant');
+        }
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toast-text');
+      toastText.textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2500);
+    }
+
+    function handleCancel() {
+      showToast('Signalement annulé');
+    }
+
+    function handleSubmit() {
+      const textarea = document.getElementById('report-reason');
+      if (textarea.value.trim().length >= 5) {
+        showToast('Signalement envoyé avec succès');
+        textarea.value = '';
+        updateCharCount(textarea);
+      }
+    }
+  </script>
+</body></html>

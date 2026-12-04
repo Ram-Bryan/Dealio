@@ -31,7 +31,8 @@
                 :model-value="email"
                 label="Adresse e-mail"
                 type="email"
-                placeholder="adresse email"
+                placeholder="nom@exemple.com"
+                :icone="mailOutline"
                 :error="erreurEmail"
                 @update:model-value="modifierEmail"
               />
@@ -120,44 +121,46 @@ async function envoyer(): Promise<void> {
 
 <style scoped>
 .reset-page {
-  --background: #f8fafc;
+  --background: var(--ion-background-color);
 }
 .reset-shell {
   width: min(100% - 32px, 440px);
   min-height: 100%;
   margin: 0 auto;
-  padding: 40px 0 32px;
+  padding: calc(28px + env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom));
 }
 .brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 28px;
+  margin-bottom: 24px;
 }
 .brand-logo {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
   object-fit: cover;
+  box-shadow: var(--app-shadow);
 }
 .brand-name {
-  color: #111827;
-  font-size: 19px;
+  color: var(--app-primary);
+  font-size: 20px;
   font-weight: 800;
+  letter-spacing: -0.03em;
 }
 .reset-card {
   padding: 22px;
-  background: #fff;
-  border: 1px solid #eef0f3;
-  border-radius: 18px;
-  box-shadow: 0 12px 34px rgba(15, 23, 42, 0.06);
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 20px;
+  box-shadow: var(--app-shadow-md);
 }
 .back-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-bottom: 24px;
-  color: #4b5563;
+  margin-bottom: 22px;
+  color: var(--app-text-secondary);
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
@@ -169,25 +172,26 @@ async function envoyer(): Promise<void> {
 .icon-circle {
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
-  color: #2563eb;
-  background: #eff6ff;
+  width: 54px;
+  height: 54px;
+  color: var(--app-primary-container);
+  background: var(--app-primary-soft);
   border-radius: 16px;
-  font-size: 24px;
+  font-size: 26px;
 }
 .heading h1,
 .confirmation h1 {
   margin: 0 0 8px;
-  color: #111827;
+  color: var(--ion-text-color);
   font-size: 24px;
-  font-weight: 800;
-  letter-spacing: -0.5px;
+  font-weight: 700;
+  line-height: 30px;
+  letter-spacing: -0.03em;
 }
 .heading p,
 .confirmation p {
   margin: 0;
-  color: #6b7280;
+  color: var(--app-text-secondary);
   font-size: 14px;
   line-height: 1.55;
 }
@@ -201,8 +205,8 @@ async function envoyer(): Promise<void> {
   gap: 14px;
 }
 .success {
-  color: #15803d;
-  background: #f0fdf4;
+  color: var(--app-secondary);
+  background: var(--app-secondary-soft);
 }
 .spam-note {
   font-size: 13px !important;
@@ -212,11 +216,11 @@ async function envoyer(): Promise<void> {
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-height: 48px;
+  min-height: 50px;
   margin-top: 8px;
-  color: #fff;
-  background: #2563eb;
-  border-radius: 12px;
+  color: var(--ion-color-primary-contrast);
+  background: var(--app-primary-container);
+  border-radius: var(--app-radius-sm);
   font-size: 14px;
   font-weight: 700;
   text-decoration: none;

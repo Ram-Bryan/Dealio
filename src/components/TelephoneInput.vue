@@ -179,17 +179,17 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.telephone-field { display: grid; gap: 7px; margin-bottom: 16px; }
-label { font-size: 14px; font-weight: 700; color: #1f2937; }
-.phone-row { display: grid; grid-template-columns: auto 1fr; align-items: center; min-height: 52px; border: 1.5px solid var(--app-field-border); border-radius: var(--app-radius); background: var(--app-field-background); box-sizing: border-box; }
+.telephone-field { display: grid; gap: 7px; margin-bottom: 14px; }
+label { font-size: 12px; font-weight: 700; letter-spacing: 0.01em; color: var(--ion-text-color); }
+.phone-row { display: grid; grid-template-columns: auto 1fr; align-items: center; min-height: 52px; border: 1.5px solid var(--app-field-border); border-radius: var(--app-radius-sm); background: var(--app-field-background); box-sizing: border-box; }
 @media (hover: hover) { .phone-row:not(.has-error):hover { background: var(--app-field-background-hover); border-color: var(--app-field-border-hover); } }
-.phone-row:focus-within { background: var(--app-field-background-hover); border-color: var(--ion-color-primary); box-shadow: var(--app-field-focus-shadow); }
-.phone-row.has-error { border-color: var(--ion-color-danger); background: #fef2f2; }
-.country-trigger { height: 52px; max-width: 190px; display: flex; align-items: center; gap: 6px; border: 0; border-right: 1px solid #eef0f3; background: transparent; padding: 0 10px; color: #111827; font-weight: 700; cursor: pointer; }
+.phone-row:focus-within { background: var(--app-surface); border-color: var(--ion-color-primary); box-shadow: var(--app-field-focus-shadow); }
+.phone-row.has-error { border-color: var(--ion-color-danger); background: var(--app-error-soft); }
+.country-trigger { height: 52px; max-width: 190px; display: flex; align-items: center; gap: 6px; border: 0; border-right: 1px solid var(--app-border); background: transparent; padding: 0 10px; color: var(--ion-text-color); font-weight: 700; cursor: pointer; }
 .country-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 600; }
 .country-code { font-size: 13px; white-space: nowrap; }
-.country-trigger ion-icon { font-size: 16px; color: #9ca3af; }
+.country-trigger ion-icon { font-size: 16px; color: var(--app-text-muted); }
 .flag { font-size: 21px; line-height: 1; }.flag.large { margin-right: 12px; font-size: 25px; }
-ion-input { --padding-start: 12px; --padding-end: 12px; --background: transparent; --border-width: 0; --highlight-height: 0; }
+ion-input { --padding-start: 12px; --padding-end: 12px; --background: transparent; --border-width: 0; --highlight-height: 0; font-size: 16px; }
 .field-error { color: var(--ion-color-danger); font-size: 12px; margin: 0; }
 </style>

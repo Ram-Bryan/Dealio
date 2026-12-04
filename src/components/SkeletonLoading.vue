@@ -7,7 +7,7 @@
     <ion-skeleton-text
       v-for="item in lignes"
       :key="item"
-      :style="{ width: item === lignes ? '70%' : '100%' }"
+      :style="{ width: item === lignes ? '68%' : '100%' }"
       animated
     />
   </div>
@@ -22,11 +22,13 @@ withDefaults(defineProps<{ lignes?: number }>(), { lignes: 3 })
 <style scoped>
 .skeleton-loading {
   display: grid;
-  gap: 8px;
+  gap: 12px;
+  padding: 4px 0;
 }
 
 ion-skeleton-text {
-  height: 16px;
-  border-radius: 8px;
+  height: 18px;
+  border-radius: var(--app-radius-xs);
+  margin: 0;
 }
 </style>
