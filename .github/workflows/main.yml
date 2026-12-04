@@ -2,7 +2,7 @@ name: Build Android
 
 on:
   push:
-    branches: [backup]
+    branches: [upgrade]
   workflow_dispatch:
 
 jobs:
