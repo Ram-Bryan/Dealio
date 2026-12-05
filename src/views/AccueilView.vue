@@ -63,6 +63,10 @@
           </button>
         </div>
 
+        <p v-if="!chargement && (filtresActifs || rechercheValidee)" class="home-results-count">
+          {{ formaterNombre(annoncesAffichees.length) }} annonce{{ annoncesAffichees.length === 1 ? '' : 's' }}
+        </p>
+
         <SkeletonLoading v-if="chargement" variant="cards" :lignes="3" />
 
         <ErrorMessage v-else-if="erreur" :message="erreur" retry-label="Réessayer" @retry="charger(true)" />
@@ -121,6 +125,7 @@ import { listerAnnonces, type FiltresAnnonces, type ResultatListe } from '@/serv
 import { useCategories } from '@/composables/useCategories'
 import { useNotificationsStore } from '@/stores/notifications'
 import { messageErreurClient } from '@/utils/errors'
+import { formaterNombre } from '@/utils/nombres'
 import type { AvecId } from '@/types/common'
 import type { Annonce } from '@/types/annonce'
 
@@ -389,6 +394,14 @@ onMounted(async () => {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+}
+
+.home-results-count {
+  margin: -8px 0 0;
+  color: var(--app-text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: right;
 }
 
 @media (min-width: 620px) {
