@@ -3,55 +3,58 @@
     <ion-content class="auth-page">
       <main class="auth-shell">
         <Transition
-          :name="transitionName"
+          name="auth-fade"
           mode="out-in"
         >
-          <AuthLoginView
-            v-if="mode === 'connexion'"
-            key="connexion"
-            :email="email"
-            :mot-de-passe="motDePasse"
-            :email-erreur="emailErreur"
-            :password-erreur="passwordErreur"
-            :erreur-generale="erreurGenerale"
-            :chargement="chargement"
-            :chargement-google="chargementGoogle"
-            @update:email="email = $event"
-            @update:mot-de-passe="motDePasse = $event"
-            @submit="agirEmail"
-            @google="agirGoogle"
-            @switch-mode="changerMode"
-            @valider-email="validerEmail"
-            @valider-mot-de-passe="validerMotDePasse"
-          />
-          <AuthSignupView
-            v-else
-            key="inscription"
-            :nom="nom"
-            :telephone="telephone"
-            :code-pays="codePays"
-            :email="email"
-            :mot-de-passe="motDePasse"
-            :nom-erreur="nomErreur"
-            :telephone-erreur="telephoneErreur"
-            :email-erreur="emailErreur"
-            :password-erreur="passwordErreur"
-            :erreur-generale="erreurGenerale"
-            :chargement="chargement"
-            :chargement-google="chargementGoogle"
-            @update:nom="nom = $event"
-            @update:telephone="telephone = $event"
-            @update:code-pays="codePays = $event"
-            @update:email="email = $event"
-            @update:mot-de-passe="motDePasse = $event"
-            @submit="agirEmail"
-            @google="agirGoogle"
-            @switch-mode="changerMode"
-            @valider-nom="validerNom"
-            @valider-telephone="validerTelephone"
-            @valider-email="validerEmail"
-            @valider-mot-de-passe="validerMotDePasse"
-          />
+          <div
+            :key="mode"
+            class="auth-transition-panel"
+          >
+            <AuthLoginView
+              v-if="mode === 'connexion'"
+              :email="email"
+              :mot-de-passe="motDePasse"
+              :email-erreur="emailErreur"
+              :password-erreur="passwordErreur"
+              :erreur-generale="erreurGenerale"
+              :chargement="chargement"
+              :chargement-google="chargementGoogle"
+              @update:email="email = $event"
+              @update:mot-de-passe="motDePasse = $event"
+              @submit="agirEmail"
+              @google="agirGoogle"
+              @switch-mode="changerMode"
+              @valider-email="validerEmail"
+              @valider-mot-de-passe="validerMotDePasse"
+            />
+            <AuthSignupView
+              v-else
+              :nom="nom"
+              :telephone="telephone"
+              :code-pays="codePays"
+              :email="email"
+              :mot-de-passe="motDePasse"
+              :nom-erreur="nomErreur"
+              :telephone-erreur="telephoneErreur"
+              :email-erreur="emailErreur"
+              :password-erreur="passwordErreur"
+              :erreur-generale="erreurGenerale"
+              :chargement="chargement"
+              :chargement-google="chargementGoogle"
+              @update:nom="nom = $event"
+              @update:telephone="telephone = $event"
+              @update:code-pays="codePays = $event"
+              @update:email="email = $event"
+              @update:mot-de-passe="motDePasse = $event"
+              @submit="agirEmail"
+              @google="agirGoogle"
+              @switch-mode="changerMode"
+              @valider-nom="validerNom"
+              @valider-telephone="validerTelephone"
+              @valider-email="validerEmail"
+              @valider-mot-de-passe="validerMotDePasse"
+            />
+          </div>
         </Transition>
       </main>
     </ion-content>
@@ -75,8 +78,6 @@ import { analyserTelephone, normaliserTelephone } from '@/utils/telephone'
 const route = useRoute()
 const router = useRouter()
 const mode = computed(() => route.name === 'inscription' ? 'inscription' : 'connexion')
-const direction = ref<'left' | 'right'>('left')
-const transitionName = computed(() => `auth-slide-${direction.value}`)
 
 const nom = ref('')
 const telephone = ref('')
@@ -94,10 +95,6 @@ const chargementGoogle = ref(false)
 
 watch([telephone, codePays], () => {
   telephoneErreur.value = ''
-})
-
-watch(() => route.name, (name) => {
-  direction.value = name === 'inscription' ? 'left' : 'right'
 })
 
 function changerMode() {
@@ -256,23 +253,18 @@ async function agirGoogle() {
   padding: calc(24px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));
 }
 
-.auth-slide-left-enter-active,
-.auth-slide-left-leave-active,
-.auth-slide-right-enter-active,
-.auth-slide-right-leave-active {
-  transition: opacity 180ms ease, transform 220ms ease;
+:global(.auth-transition-panel) {
+  width: 100%;
 }
 
-.auth-slide-left-enter-from,
-.auth-slide-right-leave-to {
-  opacity: 0;
-  transform: translateX(28px);
+:global(.auth-fade-enter-active),
+:global(.auth-fade-leave-active) {
+  transition: opacity 180ms ease;
 }
 
-.auth-slide-left-leave-to,
-.auth-slide-right-enter-from {
+:global(.auth-fade-enter-from),
+:global(.auth-fade-leave-to) {
   opacity: 0;
-  transform: translateX(-28px);
 }
 
 :deep(.separator) {
