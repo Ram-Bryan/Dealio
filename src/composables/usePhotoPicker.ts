@@ -3,7 +3,7 @@ import { Camera, CameraResultType, CameraSource } from '@capacitor/camera'
 import { Capacitor } from '@capacitor/core'
 import type { PhotoAnnonce } from '@/types/annonce'
 import { compresserImage, creerMiniature, tailleDataUrl } from '@/utils/image'
-import { demanderPermissionPhoto } from '@/utils/photoPermissions'
+import { demanderPermissionPhoto, selectionnerImageNavigateur } from '@/utils/photoPermissions'
 
 export interface PhotoPicker {
   photos: ReturnType<typeof ref<PhotoAnnonce[]>>
@@ -47,14 +47,14 @@ export function usePhotoPicker(): PhotoPicker {
   async function ajouter(source: CameraSource) {
     if (photos.value.length >= 4) throw new Error('Maximum 4 photos')
 
-    if (Capacitor.isNativePlatform()) {
-      await demanderPermissionPhoto(source === CameraSource.Camera ? 'camera' : 'photos')
-    }
-
-    if (!Capacitor.isNativePlatform() && source === CameraSource.Photos) {
-      await ajouterDepuisFichier()
+    if (!Capacitor.isNativePlatform()) {
+      const dataUrl = await selectionnerImageNavigateur(source === CameraSource.Camera ? 'camera' : 'photos')
+      if (!dataUrl) return
+      await ajouterDataUrl(dataUrl)
       return
     }
+
+    await demanderPermissionPhoto(source === CameraSource.Camera ? 'camera' : 'photos')
 
     const prise = await Camera.getPhoto({ source, resultType: CameraResultType.DataUrl, quality: 60, width: 800 })
     if (!prise.dataUrl) return

@@ -63,7 +63,7 @@ import {
 import examples from 'libphonenumber-js/mobile/examples'
 import { formaterSaisieTelephone } from '@/utils/telephone'
 import { IonModal, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonSearchbar, IonList, IonItem, IonLabel, IonIcon, IonInput } from '@ionic/vue'
-import { callOutline, chevronDownOutline } from 'ionicons/icons'
+import { chevronDownOutline } from 'ionicons/icons'
 
 interface Pays { code: CountryCode; nom: string; indicatif: string; drapeau: string; exemple: string }
 

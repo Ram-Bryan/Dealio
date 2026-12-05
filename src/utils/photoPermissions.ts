@@ -54,3 +54,28 @@ export async function demanderPermissionPhoto(source: PermissionPhoto): Promise<
       : 'Autorisez l’accès aux photos dans les réglages de votre appareil.')
   }
 }
+
+export function selectionnerImageNavigateur(source: PermissionPhoto): Promise<string | null> {
+  return new Promise((resolve) => {
+    const input = document.createElement('input')
+    input.type = 'file'
+    input.accept = 'image/jpeg,image/png,image/webp'
+    if (source === 'camera') input.capture = 'environment'
+
+    input.onchange = () => {
+      const fichier = input.files?.[0]
+      if (!fichier) {
+        resolve(null)
+        return
+      }
+
+      const lecteur = new FileReader()
+      lecteur.onload = () => resolve(typeof lecteur.result === 'string' ? lecteur.result : null)
+      lecteur.onerror = () => resolve(null)
+      lecteur.readAsDataURL(fichier)
+    }
+
+    input.oncancel = () => resolve(null)
+    input.click()
+  })
+}

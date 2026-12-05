@@ -75,7 +75,6 @@ import {
   IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle,
   IonContent, IonIcon, IonSpinner, actionSheetController,
 } from '@ionic/vue'
-import { Camera, CameraResultType, CameraSource } from '@capacitor/camera'
 import {
   cameraOutline, imagesOutline, personOutline,
 } from 'ionicons/icons'
@@ -87,7 +86,8 @@ import { mettreAJourProfil } from '@/services/utilisateurs'
 import { estAnnulation, messageErreurClient } from '@/utils/errors'
 import { analyserTelephone, formaterTelephoneNational, normaliserTelephone } from '@/utils/telephone'
 import { compresserImage } from '@/utils/image'
-import { demanderPermissionPhoto } from '@/utils/photoPermissions'
+import { demanderPermissionPhoto, selectionnerImageNavigateur } from '@/utils/photoPermissions'
+import { Camera, CameraResultType, CameraSource } from '@capacitor/camera'
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -144,9 +144,19 @@ function numeroComplet(): string {
 async function choisir(source: CameraSource) {
   erreur.value = ''
   try {
-    if (Capacitor.isNativePlatform()) {
-      await demanderPermissionPhoto(source === CameraSource.Camera ? 'camera' : 'photos')
+    if (!Capacitor.isNativePlatform()) {
+      const dataUrl = await selectionnerImageNavigateur(source === CameraSource.Camera ? 'camera' : 'photos')
+      if (!dataUrl) return
+
+      const photo = await compresserImage(dataUrl, 640)
+      if (photo.length >= 400000) {
+        throw new Error('La photo est trop volumineuse. Choisissez une image plus légère.')
+      }
+      photoProfil.value = photo
+      return
     }
+
+    await demanderPermissionPhoto(source === CameraSource.Camera ? 'camera' : 'photos')
     const resultat = await Camera.getPhoto({
       source,
       resultType: CameraResultType.DataUrl,
