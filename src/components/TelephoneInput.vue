@@ -3,7 +3,6 @@
     <label :for="inputId">{{ label }}</label>
     <div class="phone-row" :class="{ 'has-error': Boolean(error) }">
       <button type="button" class="country-trigger" :aria-label="`Pays : ${paysSelectionne.nom} ${paysSelectionne.indicatif}. Choisir le pays`" @click="ouvrirPays">
-        <ion-icon :icon="callOutline" class="phone-icon" />
         <span class="flag">{{ paysSelectionne.drapeau }}</span>
         <span class="country-code">{{ paysSelectionne.indicatif }}</span>
         <ion-icon :icon="chevronDownOutline" class="chevron" />

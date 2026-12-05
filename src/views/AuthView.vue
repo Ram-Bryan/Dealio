@@ -77,7 +77,7 @@
             <p>Rejoignez Dealio, vendez et trouvez en quelques secondes.</p>
           </section>
 
-          <form class="signup-card" novalidate @submit.prevent="agirEmail">
+          <form class="signup-form" novalidate @submit.prevent="agirEmail">
             <FormField
               id="nom"
               v-model="nom"
@@ -94,6 +94,7 @@
               v-model:indicatif="codePays"
               label="Téléphone"
               :error="telephoneErreur"
+              hide-icon
               @blur="validerTelephone"
             />
 
@@ -124,12 +125,14 @@
 
             <ErrorAlert :message="erreurGenerale" />
 
-            <PrimaryButton
-              type="submit"
-              label="Créer mon compte"
-              :loading="chargement"
-              :disabled="chargement || chargementGoogle"
-            />
+            <div class="submit-spacer">
+              <PrimaryButton
+                type="submit"
+                label="Créer mon compte"
+                :loading="chargement"
+                :disabled="chargement || chargementGoogle"
+              />
+            </div>
 
             <div class="separator"><span>ou</span></div>
 
@@ -137,14 +140,9 @@
               <img class="google-icon" src="/google-logo.svg" alt="">
               <span>{{ chargementGoogle ? 'Connexion…' : "S'inscrire avec Google" }}</span>
             </button>
-
-            <div class="secure-pill">
-              <ion-icon :icon="shieldCheckmarkOutline" />
-              Sécurisé par Firebase Auth
-            </div>
           </form>
 
-          <p class="switch-mode">
+          <p class="switch-mode switch-mode--signup">
             Vous avez déjà un compte ?
             <button type="button" @click="changerMode">Se connecter</button>
           </p>
@@ -159,12 +157,11 @@ import { ref, watch } from 'vue'
 import type { CountryCode } from 'libphonenumber-js/max'
 import type { User } from 'firebase/auth'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { IonPage, IonContent, IonIcon } from '@ionic/vue'
+import { IonPage, IonContent } from '@ionic/vue'
 import {
   lockClosedOutline,
   mailOutline,
   personOutline,
-  shieldCheckmarkOutline,
 } from 'ionicons/icons'
 import FormField from '@/components/FormField.vue'
 import TelephoneInput from '@/components/TelephoneInput.vue'
@@ -348,11 +345,11 @@ async function agirGoogle() {
 .auth-shell {
   display: flex;
   flex-direction: column;
-  justify-content: center;        
+  justify-content: center;
   width: min(440px, 100%);
-  min-height: 100%;               
+  min-height: 100%;
   margin: 0 auto;
-  padding: calc(32px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));
+  padding: calc(24px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));
 }
 
 /* ============================ CONNEXION ============================ */
@@ -407,7 +404,7 @@ async function agirGoogle() {
   display: flex;
   align-items: center;
   gap: 9px;
-  margin-bottom: 22px;
+  margin-bottom: 18px;
   color: var(--app-primary);
   font-size: 21px;
   font-weight: 800;
@@ -423,7 +420,7 @@ async function agirGoogle() {
 }
 
 .signup-head {
-  margin: 6px 0 18px;
+  margin: 4px 0 14px;
 }
 
 .signup-head h1 {
@@ -442,32 +439,13 @@ async function agirGoogle() {
   line-height: 1.55;
 }
 
-.signup-card {
-  padding: 20px 16px;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-xl);
-  background: var(--app-surface);
-  box-shadow: var(--app-shadow-card);
+/* Formulaire sans card */
+.signup-form {
+  display: block;
 }
 
-.secure-pill {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  width: fit-content;
-  min-height: 34px;
-  margin: 18px auto 0;
-  padding: 0 16px;
-  border-radius: var(--app-radius-pill);
-  background: var(--app-accent-soft);
-  color: var(--app-accent-strong);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.secure-pill ion-icon {
-  font-size: 17px;
+.submit-spacer {
+  margin-top: 12px;
 }
 
 /* ============================ COMMUNS ============================ */
@@ -528,11 +506,15 @@ async function agirGoogle() {
 }
 
 .switch-mode {
-  margin: 24px 0 0;
+  margin: 20px 0 0;
   color: var(--app-text-secondary);
   font-size: 14px;
   font-weight: 500;
   text-align: center;
+}
+
+.switch-mode--signup {
+  margin-top: 16px;
 }
 
 .switch-mode button {
