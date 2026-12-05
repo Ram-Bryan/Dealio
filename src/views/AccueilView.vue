@@ -105,13 +105,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import type { DocumentSnapshot } from 'firebase/firestore'
 import {
   IonPage, IonHeader, IonToolbar, IonContent, IonIcon,
   IonRefresher, IonRefresherContent,
-  IonInfiniteScroll, IonInfiniteScrollContent,
+  IonInfiniteScroll, IonInfiniteScrollContent, onIonViewWillEnter,
 } from '@ionic/vue'
 import {
   notificationsOutline, optionsOutline, searchOutline,
@@ -224,7 +224,7 @@ async function reinitialiserFiltres() {
   await charger(true)
 }
 
-onMounted(async () => {
+onIonViewWillEnter(async () => {
   await Promise.all([charger(true), chargerCategories()])
 })
 </script>
@@ -416,4 +416,4 @@ onMounted(async () => {
     grid-template-columns: 1fr;
   }
 }
-</style>  
+</style>

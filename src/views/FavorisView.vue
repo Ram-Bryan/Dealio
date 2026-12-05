@@ -70,9 +70,9 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { IonPage, IonHeader, IonToolbar, IonContent, IonIcon } from '@ionic/vue'
+import { IonPage, IonHeader, IonToolbar, IonContent, IonIcon, onIonViewWillEnter } from '@ionic/vue'
 import { heart, heartOutline, locationOutline } from 'ionicons/icons'
 import SkeletonLoading from '@/components/SkeletonLoading.vue'
 import EmptyState from '@/components/EmptyState.vue'
@@ -125,7 +125,7 @@ function ouvrir(id: string): void {
   void router.push(`/annonces/${id}`)
 }
 
-onMounted(async () => {
+onIonViewWillEnter(async () => {
   await Promise.all([charger(), chargerCategories()])
 })
 </script>

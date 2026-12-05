@@ -4,7 +4,8 @@
       <!-- Chargement -->
       <div v-if="chargement" class="detail-skeleton" aria-label="Chargement de l’annonce" aria-busy="true">
         <div class="skeleton-hero">
-          <button type="button" class="icon-button icon-button--glass detail-back-button skeleton-back" aria-label="Retour" @click="retour">
+          <button type="button" class="icon-button icon-button--glass detail-back-button skeleton-back"
+            aria-label="Retour" @click="retour">
             <ion-icon :icon="arrowBackOutline" />
           </button>
           <ion-skeleton-text animated />
@@ -31,85 +32,65 @@
       <template v-else-if="data">
         <!-- Galerie -->
         <section class="hero" aria-label="Photos de l'annonce">
-          <img
-            class="hero-image"
-            :src="photoHero?.donnees || placeholder"
-            :alt="`Photo de l'annonce ${data.annonce.titre}`"
-            @touchstart.passive="commencerBalayage"
-            @touchend="terminerBalayage"
-          >
+          <img class="hero-image" :src="photoHero?.donnees || placeholder"
+            :alt="`Photo de l'annonce ${data.annonce.titre}`" @touchstart.passive="commencerBalayage"
+            @touchmove.passive="suivreBalayage" @touchend="terminerBalayage">
           <div class="hero-shade" aria-hidden="true" />
 
           <div class="hero-top">
-            <button type="button" class="icon-button icon-button--glass detail-back-button" aria-label="Retour" @click="retour">
+            <button type="button" class="icon-button icon-button--glass detail-back-button" aria-label="Retour"
+              @click="retour">
               <ion-icon :icon="arrowBackOutline" />
             </button>
-            <button
-              v-if="!proprietaire"
-              type="button"
-              class="icon-button icon-button--glass report-button"
-              aria-label="Signaler l'annonce"
-              @click="modal = true"
-            >
+            <button v-if="!proprietaire" type="button" class="icon-button icon-button--glass report-button"
+              aria-label="Signaler l'annonce" @click="modal = true">
               <ion-icon :icon="flagOutline" />
             </button>
           </div>
 
           <div v-if="photosTriees.length > 1" class="hero-pagination">
             <span class="dots" aria-hidden="true">
-              <span
-                v-for="(photo, index) in photosTriees"
-                :key="photo.ordre ?? index"
-                class="dot"
-                :class="{ 'dot--active': index === photoIndex }"
-              />
+              <span v-for="(photo, index) in photosTriees" :key="photo.ordre ?? index" class="dot"
+                :class="{ 'dot--active': index === photoIndex }" />
             </span>
             <span class="counter">{{ formaterNombre(photoIndex + 1) }}/{{ formaterNombre(photosTriees.length) }}</span>
           </div>
         </section>
 
-        <!-- Miniatures -->
+
+        <!-- Miniatures centrées -->
         <div v-if="photosTriees.length > 1" class="gallery-strip" aria-label="Choisir une photo">
-          <button
-            v-for="(photo, index) in photosTriees"
-            :key="photo.ordre ?? index"
-            type="button"
-            class="thumbnail"
-            :class="{ 'thumbnail--active': index === photoIndex }"
-            :aria-label="`Afficher la photo ${index + 1}`"
-            :aria-pressed="index === photoIndex"
-            @click="selectionnerPhoto(photo, index)"
-          >
+          <button v-for="(photo, index) in photosTriees" :key="photo.ordre ?? index" type="button" class="thumbnail"
+            :class="{ 'thumbnail--active': index === photoIndex }" :aria-label="`Afficher la photo ${index + 1}`"
+            :aria-pressed="index === photoIndex" @click="selectionnerPhoto(photo, index)">
             <img :src="photo.donnees" alt="" loading="lazy">
           </button>
         </div>
 
+
         <main class="detail-main">
           <div class="detail-title-row">
             <h1 class="detail-title">{{ data.annonce.titre }}</h1>
-            <BoutonFavori
-              :annonce-id="data.annonce.id"
-              :titre="data.annonce.titre"
-              :prix="data.annonce.prix"
-              :periodicite="data.annonce.periodicite"
-              :ville-nom="data.annonce.localisation.villeNom"
-              :miniature="data.annonce.miniature"
-              :type-transaction="data.annonce.typeTransaction"
-              :categorie-id="data.annonce.categorieId"
-            />
+            <BoutonFavori :annonce-id="data.annonce.id" :titre="data.annonce.titre" :prix="data.annonce.prix"
+              :periodicite="data.annonce.periodicite" :ville-nom="data.annonce.localisation.villeNom"
+              :miniature="data.annonce.miniature" :type-transaction="data.annonce.typeTransaction"
+              :categorie-id="data.annonce.categorieId" />
           </div>
 
           <p class="detail-price">
-            {{ formaterPrix(data.annonce.prix) }}<small v-if="data.annonce.periodicite">/{{ data.annonce.periodicite }}</small>
+            {{ formaterPrix(data.annonce.prix) }}<small v-if="data.annonce.periodicite">/{{ data.annonce.periodicite
+              }}</small>
           </p>
 
-          <div class="detail-submeta">
+          <div class="detail-meta">
             <p class="detail-location">
               <ion-icon :icon="locationOutline" aria-hidden="true" />
               <span>{{ data.annonce.localisation.villeNom }}</span>
             </p>
             <time class="detail-publication">{{ datePublication }}</time>
           </div>
+
+
 
           <!-- Bento caractéristiques -->
           <section class="spec-grid" aria-label="Caractéristiques de l'annonce">
@@ -134,42 +115,54 @@
             <p>{{ data.annonce.description }}</p>
           </section>
 
+          <!-- Actions propriétaire, sous la description -->
+          <div v-if="proprietaire" class="owner-actions">
+            <RouterLink :to="`/annonces/${data.annonce.id}/modifier`" class="app-btn app-btn--ghost owner-action">
+              <ion-icon :icon="createOutline" aria-hidden="true" />
+              Modifier
+            </RouterLink>
+            <button v-if="data.annonce.statut === 'publie'" type="button" class="app-btn app-btn--primary owner-action"
+              @click="conclureAnnonce">
+              <ion-icon :icon="checkmarkDoneOutline" aria-hidden="true" />
+              {{ data.annonce.typeTransaction === 'vente' ? 'Vendu' : 'Loué' }}
+            </button>
+            <button v-else type="button" class="app-btn app-btn--primary owner-action" @click="republierAnnonce">
+              <ion-icon :icon="refreshOutline" aria-hidden="true" />
+              Republier
+            </button>
+          </div>
+
           <!-- Propriétaire -->
           <section v-if="!proprietaire" class="content-card owner-card">
-            <div class="owner-main">
+            <span class="owner-section-title">Proprietaire</span>
+            <div class="owner-head">
               <div class="owner-avatar">
-                <img
-                  v-if="profile?.urlPhoto && !photoContactErreur"
-                  :src="profile.urlPhoto"
-                  alt=""
-                  @error="photoContactErreur = true"
-                >
+                <img v-if="profile?.urlPhoto && !photoContactErreur" :src="profile.urlPhoto" alt=""
+                  @error="photoContactErreur = true">
                 <span v-else>{{ initialeProprietaire }}</span>
               </div>
-              <div class="owner-copy">
-                <strong>{{ profile?.nom || data.annonce.proprietaireNom }}</strong>
+              <div class="owner-identity">
+                <strong class="owner-name">{{ profile?.nom || data.annonce.proprietaireNom }}</strong>
+
+
+
+                <div v-if="email || telephone" class="owner-links">
+                  <a v-if="telephone" :href="`tel:${telephone}`" class="owner-link">
+                    <ion-icon :icon="callOutline" aria-hidden="true" />
+                    <span class="owner-link-text">{{ formaterTelephone(telephone) }}</span>
+                  </a>
+                  <a v-if="email" :href="`mailto:${email}`" class="owner-link">
+                    <ion-icon :icon="mailOutline" aria-hidden="true" />
+                    <span class="owner-link-text">{{ email }}</span>
+                  </a>
+                </div>
               </div>
             </div>
 
-            <div v-if="telephone || email" class="owner-contact">
-              <p v-if="telephone">
-                <ion-icon :icon="callOutline" aria-hidden="true" />
-                <a :href="`tel:${telephone}`">{{ formaterTelephone(telephone) }}</a>
-              </p>
-              <p v-if="email">
-                <ion-icon :icon="mailOutline" aria-hidden="true" />
-                <a :href="`mailto:${email}`">{{ email }}</a>
-              </p>
-            </div>
-
-            <button
-              type="button"
-              class="app-btn app-btn--primary contact-open-button"
-              :disabled="!telephone && !email"
-              @click="contactModalOuvert = true"
-            >
+            <button type="button" class="app-btn app-btn--primary contact-open-button" :disabled="!telephone && !email"
+              @click="contactModalOuvert = true">
               <ion-icon :icon="chatbubbleEllipsesOutline" aria-hidden="true" />
-              {{ telephone || email ? 'Contacter' : 'Contact indisponible' }}
+              {{ telephone || email ? 'Contacter le propriétaire' : 'Contact indisponible' }}
             </button>
           </section>
         </main>
@@ -186,47 +179,10 @@
       </template>
     </ion-content>
 
-    <!-- Barre d'action fixe -->
-    <footer v-if="data && proprietaire && !photoZoom" class="detail-dock">
-        <RouterLink
-          :to="`/annonces/${data.annonce.id}/modifier`"
-          class="app-btn app-btn--ghost dock-btn"
-        >Modifier</RouterLink>
-        <button
-          v-if="data.annonce.statut === 'publie'"
-          type="button"
-          class="app-btn app-btn--primary dock-btn"
-          @click="conclureAnnonce"
-        >
-          <ion-icon :icon="checkmarkDoneOutline" aria-hidden="true" />
-          {{ data.annonce.typeTransaction === 'vente' ? 'Vendue' : 'Louée' }}
-        </button>
-        <button
-          v-else
-          type="button"
-          class="app-btn app-btn--primary dock-btn"
-          @click="republierAnnonce"
-        >
-          <ion-icon :icon="refreshOutline" aria-hidden="true" />
-          Republier
-        </button>
-    </footer>
+    <ModalSignalement v-if="modal && data" :annonce-id="data.annonce.id" @close="modal = false" />
 
-    <ModalSignalement
-      v-if="modal && data"
-      :annonce-id="data.annonce.id"
-      @close="modal = false"
-    />
-
-    <ion-modal
-      :is-open="contactModalOuvert"
-      class="contact-modal"
-      :breakpoints="[0, 0.55, 0.8]"
-      :initial-breakpoint="0.55"
-      :handle="true"
-      handle-behavior="cycle"
-      @did-dismiss="contactModalOuvert = false"
-    >
+    <ion-modal :is-open="contactModalOuvert" class="contact-modal" :breakpoints="[0, 0.42, 0.62]"
+      :initial-breakpoint="0.42" :handle="true" handle-behavior="cycle" @did-dismiss="contactModalOuvert = false">
       <ion-content class="contact-sheet-content" :scroll-y="false">
         <section class="contact-sheet">
           <h2>Contacter le propriétaire</h2>
@@ -240,13 +196,7 @@
             </span>
             <ion-icon class="contact-option-arrow" :icon="chevronForwardOutline" aria-hidden="true" />
           </a>
-          <a
-            v-if="telephone"
-            class="contact-option"
-            :href="whatsappHref"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <a v-if="telephone" class="contact-option" :href="whatsappHref" target="_blank" rel="noopener noreferrer">
             <span class="contact-option-icon contact-option-icon--whatsapp">
               <ion-icon :icon="logoWhatsapp" aria-hidden="true" />
             </span>
@@ -280,7 +230,7 @@ import {
 } from '@ionic/vue'
 import {
   arrowBackOutline, callOutline, chatbubbleEllipsesOutline, checkmarkDoneOutline,
-  chevronForwardOutline, closeOutline, flagOutline, locationOutline,
+  chevronForwardOutline, closeOutline, createOutline, flagOutline, locationOutline,
   logoWhatsapp, mailOutline, pricetagsOutline, refreshOutline, swapHorizontalOutline,
 } from 'ionicons/icons'
 import { lireAnnonce, formaterPrix, formaterDateRelative, changerStatut } from '@/services/annonces'
@@ -314,6 +264,7 @@ const contactModalOuvert = ref(false)
 const photoZoom = ref<PhotoAnnonce | null>(null)
 const photoIndex = ref(0)
 const touchStartX = ref<number | null>(null)
+const touchDeltaX = ref(0)
 const photoContactErreur = ref(false)
 
 const proprietaire = computed(() => auth.utilisateur?.uid === data.value?.annonce.proprietaireId)
@@ -338,7 +289,7 @@ const initialeProprietaire = computed(() =>
 const datePublication = computed(() => formaterDateRelative(data.value?.annonce.publieLe) || 'Récemment')
 
 async function charger() {
-  chargement.value = true
+  chargement.value = true 
   erreur.value = ''
   photoContactErreur.value = false
   try {
@@ -375,15 +326,26 @@ function fermerZoom() { photoZoom.value = null }
 
 function commencerBalayage(event: TouchEvent): void {
   touchStartX.value = event.changedTouches[0]?.clientX ?? null
+  touchDeltaX.value = 0
+}
+
+function suivreBalayage(event: TouchEvent): void {
+  if (touchStartX.value === null) return
+  const x = event.changedTouches[0]?.clientX ?? touchStartX.value
+  touchDeltaX.value = x - touchStartX.value
 }
 
 function terminerBalayage(event: TouchEvent): void {
   const depart = touchStartX.value
+  const delta = touchDeltaX.value
   touchStartX.value = null
+  touchDeltaX.value = 0
   if (depart === null || photosTriees.value.length < 2) return
 
-  const difference = event.changedTouches[0]?.clientX - depart
-  if (difference === undefined || Math.abs(difference) < 48) return
+  const difference = event.changedTouches[0]?.clientX !== undefined
+    ? event.changedTouches[0].clientX - depart
+    : delta
+  if (Math.abs(difference) < 48) return
 
   const direction = difference < 0 ? 1 : -1
   photoIndex.value = (photoIndex.value + direction + photosTriees.value.length) % photosTriees.value.length
@@ -453,6 +415,7 @@ async function republierAnnonce() {
   object-position: center;
   touch-action: pan-y;
   cursor: zoom-in;
+  user-select: none;
 }
 
 .hero-shade {
@@ -526,29 +489,32 @@ async function republierAnnonce() {
   backdrop-filter: blur(6px);
 }
 
-/* Miniatures */
+/* Miniatures centrées sous le hero */
 .gallery-strip {
   display: flex;
-  gap: 9px;
+  justify-content: center;
+  gap: 8px;
   overflow-x: auto;
-  padding: 12px 16px 2px;
+  padding: 12px 16px 0;
   scrollbar-width: none;
   background: var(--app-bg);
 }
 
-.gallery-strip::-webkit-scrollbar { display: none; }
+.gallery-strip::-webkit-scrollbar {
+  display: none;
+}
 
 .thumbnail {
-  flex: 0 0 68px;
-  width: 68px;
-  height: 58px;
+  flex: 0 0 62px;
+  width: 62px;
+  height: 54px;
   padding: 0;
   overflow: hidden;
   border: 2px solid transparent;
   border-radius: var(--app-radius-md);
   background: var(--app-field-background);
   cursor: pointer;
-  opacity: 0.7;
+  opacity: 0.65;
   transition: border-color 160ms ease, opacity 160ms ease, transform 160ms ease;
 }
 
@@ -593,14 +559,6 @@ async function republierAnnonce() {
   line-height: 1.25;
 }
 
-.detail-submeta {
-  display: grid;
-  justify-items: start;
-  gap: 4px;
-  min-width: 0;
-  margin-bottom: 14px;
-}
-
 .detail-price {
   margin: 0 0 10px;
   color: var(--app-primary);
@@ -614,6 +572,16 @@ async function republierAnnonce() {
   color: var(--app-text-secondary);
   font-size: 15px;
   font-weight: 700;
+}
+
+/* Lieu et date empilés, tous alignés à gauche sur le titre/prix */
+.detail-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  margin: 0 0 14px;
 }
 
 .detail-location {
@@ -640,11 +608,11 @@ async function republierAnnonce() {
 }
 
 .detail-publication {
-  padding-left: 23px;
+  margin: 6px 0 0;
   color: var(--app-text-muted);
   font-size: 11px;
   font-weight: 600;
-  white-space: nowrap;
+  line-height: 1.4;
 }
 
 /* Bento */
@@ -726,31 +694,58 @@ async function republierAnnonce() {
   white-space: pre-line;
 }
 
-/* Propriétaire */
-.owner-main {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+/* Actions propriétaire, sous la description */
+.owner-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 4px 0 16px;
 }
 
+.owner-action {
+  min-height: 50px;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: var(--app-radius-md);
+}
+
+.owner-section-title {
+  display: block;
+  color: var(--app-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+/* Propriétaire — coordonnées directes sous le nom */
 .owner-card {
   display: grid;
   gap: 16px;
+}
+
+.owner-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
 }
 
 .owner-avatar {
   position: relative;
   display: grid;
   place-items: center;
-  width: 54px;
-  height: 54px;
-  flex: 0 0 54px;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
   overflow: hidden;
   border-radius: 50%;
   background: var(--app-primary-soft);
   color: var(--app-primary);
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 800;
+  border: 1px solid var(--app-border);
 }
 
 .owner-avatar img {
@@ -761,88 +756,83 @@ async function republierAnnonce() {
   object-fit: cover;
 }
 
-.owner-copy {
+.owner-identity {
   display: grid;
-  flex: 1;
-  gap: 3px;
+  gap: 6px;
   min-width: 0;
+  flex: 1;
 }
 
-.owner-copy strong {
+.owner-name {
   overflow: hidden;
   color: var(--app-text);
   font-size: 16px;
   font-weight: 800;
+  line-height: 1.25;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.owner-contact {
-  display: grid;
-  gap: 8px;
+/* Coordonnées en clair, sous le nom */
+.owner-links {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  /* espace entre chaque contact (téléphone / email) */
   min-width: 0;
-  padding: 12px;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-md);
-  background: var(--app-bg);
+  margin-top: 8px;
+  /* espace entre le nom et le premier contact */
 }
 
-.owner-contact p {
-  display: flex;
+.owner-link {
+  display: flex;            /* flex pour aligner icône + texte */
   align-items: center;
-  gap: 9px;
-  min-width: 0;
-  margin: 0;
+  gap: 7px;
+  min-width: 0;             /* indispensable pour que l'enfant puisse rétrécir */
   color: var(--app-text-secondary);
   font-size: 13px;
-}
-
-.owner-contact ion-icon {
-  flex: 0 0 auto;
-  color: var(--app-primary);
-  font-size: 17px;
-}
-
-.owner-contact a {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--app-text);
   font-weight: 600;
   text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.owner-link ion-icon {
+  flex: 0 0 auto;           /* l'icône ne rétrécit pas */
+  color: var(--app-primary);
+  font-size: 15px;
+}
+
+.owner-link-text {
+  min-width: 0;             /* autorise la troncature */
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.owner-link span,
+.owner-link {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.owner-link:active {
+  color: var(--app-primary);
 }
 
 .contact-open-button {
   width: 100%;
   min-height: 50px;
-}
-
-/* ------------------------------------------------------------------ */
-/* Dock d'action                                                       */
-/* ------------------------------------------------------------------ */
-.detail-dock {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  padding: 11px 16px calc(11px + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--app-border);
-  background: var(--app-surface);
-  box-shadow: var(--app-shadow-dock);
-}
-
-.dock-btn {
-  flex: 1;
-  min-height: 52px;
   font-size: 15px;
+  font-weight: 700;
 }
 
-.dock-btn--wide {
-  flex: 1 1 100%;
-}
-
+/* ------------------------------------------------------------------ */
+/* Modal contact                                                       */
+/* ------------------------------------------------------------------ */
 .contact-modal {
   --border-radius: var(--app-radius-xl) var(--app-radius-xl) 0 0;
+  --backdrop-opacity: 0.4;
 }
 
 .contact-sheet-content {
@@ -858,7 +848,7 @@ async function republierAnnonce() {
 }
 
 .contact-sheet h2 {
-  margin: 0 0 6px;
+  margin: 6px 0 12px;
   color: var(--app-text);
   font-size: 18px;
   font-weight: 800;
@@ -926,10 +916,6 @@ async function republierAnnonce() {
   font-size: 18px;
 }
 
-.dock-btn ion-icon {
-  font-size: 20px;
-}
-
 /* ------------------------------------------------------------------ */
 /* Squelette / erreur                                                  */
 /* ------------------------------------------------------------------ */
@@ -965,10 +951,27 @@ async function republierAnnonce() {
   border-radius: 7px;
 }
 
-.sk--short { width: 40%; height: 12px; }
-.sk--title { width: 82%; height: 25px; }
-.sk--price { width: 56%; height: 30px; margin-bottom: 22px; }
-.sk--block { width: 100%; height: 150px; margin-top: 8px; }
+.sk--short {
+  width: 40%;
+  height: 12px;
+}
+
+.sk--title {
+  width: 82%;
+  height: 25px;
+}
+
+.sk--price {
+  width: 56%;
+  height: 30px;
+  margin-bottom: 22px;
+}
+
+.sk--block {
+  width: 100%;
+  height: 150px;
+  margin-top: 8px;
+}
 
 .skeleton-grid {
   display: grid;
@@ -1032,16 +1035,37 @@ async function republierAnnonce() {
   backdrop-filter: blur(8px);
 }
 
-.lightbox-close ion-icon { font-size: 23px; }
+.lightbox-close ion-icon {
+  font-size: 23px;
+}
 
 .lightbox-enter-active,
-.lightbox-leave-active { transition: opacity 0.26s ease; }
+.lightbox-leave-active {
+  transition: opacity 0.26s ease;
+}
+
 .lightbox-enter-from,
-.lightbox-leave-to { opacity: 0; }
+.lightbox-leave-to {
+  opacity: 0;
+}
 
 @media (max-width: 360px) {
-  .detail-title { font-size: 21px; }
-  .detail-price { font-size: 24px; }
-  .spec-copy strong { font-size: 12px; }
+  .detail-title {
+    font-size: 21px;
+  }
+
+  .detail-price {
+    font-size: 24px;
+  }
+
+  .spec-copy strong {
+    font-size: 12px;
+  }
+
+  .thumbnail {
+    flex: 0 0 56px;
+    width: 56px;
+    height: 48px;
+  }
 }
 </style>

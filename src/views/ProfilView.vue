@@ -268,7 +268,7 @@ async function supprimerCompteAction() {
 .identity-copy {
   display: grid;
   flex: 1;
-  gap: 5px;
+  gap: 10px;         /* espace entre nom, téléphone et email */
   min-width: 0;
   padding-top: 3px;
 }
