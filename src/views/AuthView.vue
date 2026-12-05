@@ -2,65 +2,17 @@
   <ion-page>
     <ion-content class="auth-page">
       <main class="auth-shell">
-        <header class="auth-top">
-          <button type="button" class="icon-button" aria-label="Retour" @click="quitter">
-            <ion-icon :icon="arrowBackOutline" />
-          </button>
-
-          <div v-if="mode === 'inscription'" class="mini-brand">
-            <img src="/icon-app.png" alt="" class="mini-logo">
-            <span>Dealio</span>
-          </div>
-          <span v-else class="auth-country">Madagascar</span>
-        </header>
-
         <!-- ============================ CONNEXION ============================ -->
         <template v-if="mode === 'connexion'">
           <section class="login-head">
             <div class="login-logo">
               <img src="/icon-app.png" alt="Dealio">
             </div>
-            <h1>Connexion à Dealio</h1>
-            <p>Retrouvez vos annonces et messages en un clin d'œil</p>
+            <h1>Bon retour sur Dealio</h1>
+            <p>Dealez les meilleures offres autour de vous.</p>
           </section>
 
-          <div class="auth-toggle" role="tablist" aria-label="Méthode de connexion">
-            <button
-              type="button"
-              role="tab"
-              class="auth-toggle__button"
-              :class="{ 'auth-toggle__button--active': methode === 'telephone' }"
-              :aria-selected="methode === 'telephone'"
-              @click="methode = 'telephone'"
-            >
-              <ion-icon :icon="callOutline" />
-              Téléphone (+261)
-            </button>
-            <button
-              type="button"
-              role="tab"
-              class="auth-toggle__button"
-              :class="{ 'auth-toggle__button--active': methode === 'email' }"
-              :aria-selected="methode === 'email'"
-              @click="methode = 'email'"
-            >
-              <ion-icon :icon="mailOutline" />
-              E-mail
-            </button>
-          </div>
-
-          <div v-if="methode === 'telephone'" class="phone-soon">
-            <div class="phone-soon__icon">
-              <ion-icon :icon="informationCircleOutline" />
-            </div>
-            <h2>La connexion par téléphone arrive bientôt</h2>
-            <p>Pour le moment, utilisez votre adresse e-mail pour accéder à votre compte Dealio.</p>
-            <button type="button" class="app-btn app-btn--soft app-btn--block" @click="methode = 'email'">
-              Continuer avec l'e-mail
-            </button>
-          </div>
-
-          <form v-else class="login-form" novalidate @submit.prevent="agirEmail">
+          <form class="login-form" novalidate @submit.prevent="agirEmail">
             <FormField
               id="email"
               v-model="email"
@@ -115,9 +67,14 @@
 
         <!-- ============================ INSCRIPTION ============================ -->
         <template v-else>
+          <header class="signup-brand">
+            <img src="/icon-app.png" alt="" class="signup-logo">
+            <span>Dealio</span>
+          </header>
+
           <section class="signup-head">
             <h1>Créer un compte</h1>
-            <p>Rejoignez Dealio pour acheter, vendre et publier vos annonces en toute simplicité.</p>
+            <p>Rejoignez Dealio, vendez et trouvez en quelques secondes.</p>
           </section>
 
           <form class="signup-card" novalidate @submit.prevent="agirEmail">
@@ -204,8 +161,10 @@ import type { User } from 'firebase/auth'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { IonPage, IonContent, IonIcon } from '@ionic/vue'
 import {
-  arrowBackOutline, callOutline, informationCircleOutline, lockClosedOutline,
-  mailOutline, personOutline, shieldCheckmarkOutline,
+  lockClosedOutline,
+  mailOutline,
+  personOutline,
+  shieldCheckmarkOutline,
 } from 'ionicons/icons'
 import FormField from '@/components/FormField.vue'
 import TelephoneInput from '@/components/TelephoneInput.vue'
@@ -220,7 +179,6 @@ import { analyserTelephone, normaliserTelephone } from '@/utils/telephone'
 const route = useRoute()
 const router = useRouter()
 const mode = ref(route.name === 'inscription' ? 'inscription' : 'connexion')
-const methode = ref<'telephone' | 'email'>('email')
 
 const nom = ref('')
 const telephone = ref('')
@@ -239,11 +197,6 @@ const chargementGoogle = ref(false)
 watch([telephone, codePays], () => {
   telephoneErreur.value = ''
 })
-
-function quitter() {
-  if (window.history.length > 1) router.back()
-  else void router.replace('/accueil')
-}
 
 function changerMode() {
   mode.value = mode.value === 'inscription' ? 'connexion' : 'inscription'
@@ -389,64 +342,34 @@ async function agirGoogle() {
   --background: var(--app-bg);
   --padding-top: 0;
   --padding-bottom: 0;
+  --overflow: auto;
 }
 
 .auth-shell {
   display: flex;
   flex-direction: column;
+  justify-content: center;        
   width: min(440px, 100%);
-  min-height: 100%;
+  min-height: 100%;               
   margin: 0 auto;
-  padding: calc(14px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));
+  padding: calc(32px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));
 }
 
-.auth-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 44px;
-  margin-bottom: 18px;
-}
+/* ============================ CONNEXION ============================ */
 
-.auth-country {
-  color: var(--app-text-secondary);
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.mini-brand {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: var(--app-primary);
-  font-size: 21px;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-}
-
-.mini-logo {
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
-  object-fit: cover;
-  box-shadow: 0 5px 14px rgba(30, 58, 138, 0.22);
-}
-
-/* Connexion */
 .login-head {
   display: grid;
   justify-items: center;
-  margin: 14px 0 26px;
+  margin: 12px 0 28px;
   text-align: center;
 }
 
 .login-logo {
-  width: 82px;
-  height: 82px;
-  margin-bottom: 18px;
+  width: 86px;
+  height: 86px;
+  margin-bottom: 20px;
   overflow: hidden;
-  border-radius: 22px;
+  border-radius: 24px;
   box-shadow: 0 14px 34px rgba(30, 58, 138, 0.26);
 }
 
@@ -467,101 +390,38 @@ async function agirGoogle() {
 }
 
 .login-head p {
-  max-width: 310px;
+  max-width: 320px;
   margin: 0;
   color: var(--app-text-secondary);
   font-size: 14px;
   line-height: 1.5;
 }
 
-.auth-toggle {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  padding: 4px;
-  margin-bottom: 22px;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-md);
-  background: var(--app-surface-muted);
-}
-
-.auth-toggle__button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 11px;
-  background: transparent;
-  color: var(--app-text-secondary);
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 180ms ease, color 180ms ease, box-shadow 180ms ease;
-}
-
-.auth-toggle__button ion-icon {
-  font-size: 19px;
-}
-
-.auth-toggle__button--active {
-  background: var(--app-surface);
-  color: var(--app-primary);
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
-}
-
 .login-form {
   display: block;
 }
 
-.phone-soon {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  padding: 24px 18px;
+/* ============================ INSCRIPTION ============================ */
+
+.signup-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
   margin-bottom: 22px;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-lg);
-  background: var(--app-surface);
-  box-shadow: var(--app-shadow-card);
-  text-align: center;
-}
-
-.phone-soon__icon {
-  display: grid;
-  place-items: center;
-  width: 54px;
-  height: 54px;
-  border-radius: 18px;
-  background: var(--app-primary-soft);
   color: var(--app-primary);
-  font-size: 25px;
-}
-
-.phone-soon h2 {
-  margin: 4px 0 0;
-  font-size: 17px;
+  font-size: 21px;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.04em;
 }
 
-.phone-soon p {
-  max-width: 300px;
-  margin: 0 0 8px;
-  color: var(--app-text-secondary);
-  font-size: 13px;
-  line-height: 1.55;
+.signup-logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  object-fit: cover;
+  box-shadow: 0 5px 14px rgba(30, 58, 138, 0.22);
 }
 
-.phone-soon .app-btn {
-  min-height: 46px;
-  font-size: 14px;
-}
-
-/* Inscription */
 .signup-head {
   margin: 6px 0 18px;
 }
@@ -610,7 +470,8 @@ async function agirGoogle() {
   font-size: 17px;
 }
 
-/* Communs */
+/* ============================ COMMUNS ============================ */
+
 .separator {
   display: flex;
   align-items: center;
@@ -691,10 +552,6 @@ async function agirGoogle() {
   .login-head h1,
   .signup-head h1 {
     font-size: 26px;
-  }
-
-  .auth-toggle__button {
-    font-size: 12px;
   }
 }
 </style>
