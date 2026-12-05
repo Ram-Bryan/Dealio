@@ -1,80 +1,154 @@
 <template>
   <ion-page>
-    <ion-header>
-      <ion-toolbar>
-        <ion-title>Annonces</ion-title>
-        <ion-buttons slot="end">
-          <ion-button aria-label="Filtres" @click="ouvrirFiltres = true">
-            <ion-icon :icon="optionsOutline" slot="icon-only" />
-          </ion-button>
-        </ion-buttons>
-      </ion-toolbar>
-    </ion-header>
-
-    <ion-content class="accueil-content">
+    <ion-content class="accueil-content" :fullscreen="true">
       <ion-refresher slot="fixed" @ion-refresh="rafraichir">
         <ion-refresher-content />
       </ion-refresher>
 
-      <main class="accueil-main">
-        <SkeletonLoading v-if="chargement" :lignes="5" />
+      <!-- ═════════ HEADER STICKY M3 ═════════ -->
+      <header class="accueil-header">
+        <div class="accueil-header__top">
+          <div class="accueil-brand">
+            <img src="/icon-app.png" alt="" class="accueil-brand__logo" />
+            <span class="accueil-brand__name">Dealio</span>
+          </div>
 
-        <ErrorMessage v-else-if="erreur" :message="erreur" />
+          <button
+            type="button"
+            class="accueil-notif"
+            aria-label="Notifications"
+            @click="router.push('/notifications')"
+          >
+            <ion-icon :icon="notificationsOutline" />
+            <span v-if="notifications.nombre > 0" class="accueil-notif__dot" />
+          </button>
+        </div>
+
+        <!-- Search bar M3 -->
+        <div class="accueil-search">
+          <ion-icon :icon="searchOutline" class="accueil-search__icon" />
+          <input
+            v-model="recherche"
+            type="text"
+            class="accueil-search__input"
+            placeholder="Rechercher à Madagascar (villa, 4x4, iPhone…)"
+          />
+          <button
+            type="button"
+            class="accueil-search__filter"
+            aria-label="Ouvrir les filtres"
+            @click="ouvrirFiltres = true"
+          >
+            <ion-icon :icon="optionsOutline" />
+          </button>
+        </div>
+
+        <!-- Chips catégorie -->
+        <div class="accueil-chips">
+          <button
+            type="button"
+            class="chip"
+            :class="{ 'chip--active': !filtres.typeTransaction }"
+            @click="filtrerType(undefined)"
+          >
+            Tout
+          </button>
+          <button
+            type="button"
+            class="chip"
+            :class="{ 'chip--active': filtres.typeTransaction === 'vente' }"
+            @click="filtrerType('vente')"
+          >
+            Vente
+          </button>
+          <button
+            type="button"
+            class="chip"
+            :class="{ 'chip--active': filtres.typeTransaction === 'location' }"
+            @click="filtrerType('location')"
+          >
+            Location
+          </button>
+        </div>
+      </header>
+
+      <!-- ═════════ CONTENU ═════════ -->
+      <main class="accueil-main">
+        <!-- Titre -->
+        <div class="accueil-title-row">
+          <h1 class="accueil-title">À la une</h1>
+          <span class="accueil-location">
+            <ion-icon :icon="locationOutline" />
+            Madagascar
+          </span>
+        </div>
+
+        <SkeletonLoading v-if="chargement" variant="card" :lignes="3" />
+
+        <ErrorMessage
+          v-else-if="erreur"
+          :message="erreur"
+          retry-label="Réessayer"
+          @retry="charger(true)"
+        />
 
         <EmptyState
           v-else-if="!annonces.length"
           titre="Aucune annonce"
           message="Il n'y a encore aucune annonce à découvrir."
           action-label="Créer une annonce"
+          :icon-name="searchOutline"
           @action="router.push('/publier')"
         />
 
-        <div v-else class="grid">
+        <div v-else class="accueil-grid">
           <article
-            v-for="annonce in annonces"
+            v-for="(annonce, index) in annonces"
             :key="annonce.id"
-            class="card"
+            class="annonce-card"
+            :style="{ animationDelay: `${index * 60}ms` }"
             @click="router.push(`/annonces/${annonce.id}`)"
           >
-            <!-- Image -->
-            <div class="card-media">
-              <img :src="annonce.miniature || placeholder" :alt="annonce.titre" loading="lazy">
-              <div class="media-overlay" aria-hidden="true" />
+            <div class="annonce-card__media">
+              <img
+                :src="annonce.miniature || placeholder"
+                :alt="annonce.titre"
+                loading="lazy"
+              />
+              <div class="annonce-card__overlay" aria-hidden="true" />
 
-              <span class="badge-type app-badge app-badge--category">
+              <span
+                class="annonce-card__badge"
+                :class="annonce.typeTransaction === 'location'
+                  ? 'annonce-card__badge--location'
+                  : 'annonce-card__badge--vente'"
+              >
                 {{ TYPES_TRANSACTION[annonce.typeTransaction].libelle }}
               </span>
+
+              <div class="annonce-card__fav" @click.stop>
+                <BoutonFavori
+                  :annonce-id="annonce.id"
+                  :titre="annonce.titre"
+                  :prix="annonce.prix"
+                  :periodicite="annonce.periodicite"
+                  :ville-nom="annonce.localisation.villeNom"
+                  :miniature="annonce.miniature"
+                />
+              </div>
             </div>
 
-            <!-- Body -->
-            <div class="card-body">
-              <!-- Ligne : infos à gauche, favori à droite -->
-              <div class="card-head">
-                <div class="title-block">
-                  <h3 class="card-title">{{ annonce.titre }}</h3>
+            <div class="annonce-card__body">
+              <p class="annonce-card__meta">{{ annonce.localisation.villeNom }}</p>
 
-                  <div class="price-block">
-                    <span class="price-value">{{ formaterPrix(annonce.prix) }}</span>
-                    <span v-if="annonce.periodicite" class="price-period">/{{ annonce.periodicite }}</span>
-                  </div>
+              <h3 class="annonce-card__title">{{ annonce.titre }}</h3>
 
-                  <div class="card-location">{{ annonce.localisation.villeNom }}</div>
-                </div>
-
-                <div class="card-favorite" @click.stop>
-                  <BoutonFavori
-                    :annonce-id="annonce.id"
-                    :titre="annonce.titre"
-                    :prix="annonce.prix"
-                    :periodicite="annonce.periodicite"
-                    :ville-nom="annonce.localisation.villeNom"
-                    :miniature="annonce.miniature"
-                  />
-                </div>
-              </div>
-
-              <!-- Description tronquée -->
-              <p class="card-description">{{ annonce.description }}</p>
+              <p class="annonce-card__price">
+                {{ formaterPrix(annonce.prix) }}
+                <span v-if="annonce.periodicite" class="annonce-card__period">
+                  / {{ annonce.periodicite }}
+                </span>
+              </p>
             </div>
           </article>
         </div>
@@ -83,15 +157,15 @@
           <ion-infinite-scroll-content />
         </ion-infinite-scroll>
       </main>
-    </ion-content>
 
-    <ModalFiltres
-      :is-open="ouvrirFiltres"
-      :filtres="filtres"
-      @close="ouvrirFiltres = false"
-      @appliquer="appliquerFiltres"
-      @reinitialiser="reinitialiserFiltres"
-    />
+      <ModalFiltres
+        :is-open="ouvrirFiltres"
+        :filtres="filtres"
+        @close="ouvrirFiltres = false"
+        @appliquer="appliquerFiltres"
+        @reinitialiser="reinitialiserFiltres"
+      />
+    </ion-content>
   </ion-page>
 </template>
 
@@ -99,35 +173,56 @@
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import {
-  IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton,
-  IonIcon, IonContent,
-  IonRefresher, IonRefresherContent,
-  IonInfiniteScroll, IonInfiniteScrollContent,
+  IonPage,
+  IonContent,
+  IonIcon,
+  IonRefresher,
+  IonRefresherContent,
+  IonInfiniteScroll,
+  IonInfiniteScrollContent,
 } from '@ionic/vue'
-import { optionsOutline } from 'ionicons/icons'
+import {
+  optionsOutline,
+  notificationsOutline,
+  searchOutline,
+  locationOutline,
+} from 'ionicons/icons'
 import SkeletonLoading from '@/components/SkeletonLoading.vue'
 import ErrorMessage from '@/components/ErrorMessage.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import BoutonFavori from '@/components/BoutonFavori.vue'
 import ModalFiltres from '@/components/ModalFiltres.vue'
 import placeholder from '@/assets/images/placeholder-annonce.svg'
-import { listerAnnonces, formaterPrix, type FiltresAnnonces, type ResultatListe } from '@/services/annonces'
+import {
+  listerAnnonces,
+  formaterPrix,
+  type FiltresAnnonces,
+  type ResultatListe,
+} from '@/services/annonces'
 import { TYPES_TRANSACTION } from '@/constants/typesTransaction'
+import { useNotificationsStore } from '@/stores/notifications'
 import { messageErreurClient } from '@/utils/errors'
 import type { AvecId } from '@/types/common'
 import type { Annonce } from '@/types/annonce'
 
 const router = useRouter()
+const notifications = useNotificationsStore()
+
 const annonces = ref<AvecId<Annonce>[]>([])
 const chargement = ref(true)
 const erreur = ref('')
 const fin = ref(false)
-let curseur: any = null
+const recherche = ref('')
 const ouvrirFiltres = ref(false)
 const filtres = ref<FiltresAnnonces>({})
 
+let curseur: any = null
+
 async function charger(reset = false) {
-  if (reset) { curseur = null; annonces.value = [] }
+  if (reset) {
+    curseur = null
+    annonces.value = []
+  }
   chargement.value = reset
   erreur.value = ''
   try {
@@ -141,8 +236,24 @@ async function charger(reset = false) {
     chargement.value = false
   }
 }
-async function chargerPlus(e: any) { await charger(false); e.target.complete() }
-async function rafraichir(e: any) { await charger(true); e.target.complete() }
+
+async function chargerPlus(e: any) {
+  await charger(false)
+  e.target.complete()
+}
+
+async function rafraichir(e: any) {
+  await charger(true)
+  e.target.complete()
+}
+
+async function filtrerType(type: 'vente' | 'location' | undefined) {
+  filtres.value = {
+    ...filtres.value,
+    ...(type ? { typeTransaction: type } : { typeTransaction: undefined }),
+  }
+  await charger(true)
+}
 
 async function appliquerFiltres(nouveauxFiltres: FiltresAnnonces) {
   filtres.value = nouveauxFiltres
@@ -160,150 +271,379 @@ onMounted(() => charger(true))
 </script>
 
 <style scoped>
-/* ---------- Page ---------- */
+/* ═════════════════════════════════════════════════════════════════════════
+   PAGE
+   ═════════════════════════════════════════════════════════════════════════ */
+
 .accueil-content {
-  --background: #f7f8fa;
+  --background: var(--md-surface);
 }
+
+/* ═════════════════════════════════════════════════════════════════════════
+   HEADER STICKY
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.accueil-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: calc(env(safe-area-inset-top) + 14px) 16px 12px;
+  background: color-mix(in srgb, var(--md-surface-container-lowest) 94%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--md-outline-variant);
+}
+
+.accueil-header__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.accueil-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.accueil-brand__logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  object-fit: cover;
+  box-shadow: var(--app-elevation-1);
+}
+
+.accueil-brand__name {
+  font: var(--typescale-title-lg);
+  color: var(--md-primary);
+  letter-spacing: -0.02em;
+}
+
+.accueil-notif {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--md-surface-container-low);
+  color: var(--md-on-surface);
+  cursor: pointer;
+  transition:
+    background var(--duration-short) var(--ease-standard),
+    transform var(--duration-short) var(--ease-emphasized);
+  -webkit-tap-highlight-color: transparent;
+}
+.accueil-notif:active { transform: scale(0.92); }
+.accueil-notif ion-icon { font-size: 22px; }
+
+.accueil-notif__dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--md-error);
+  border: 2px solid var(--md-surface-container-lowest);
+  animation: m3-scale-in var(--duration-medium) var(--ease-emphasized) both;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   SEARCH BAR
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.accueil-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 6px 0 14px;
+  background: var(--md-surface-container-low);
+  border: 1px solid transparent;
+  border-radius: var(--app-radius-sm);
+  transition:
+    background var(--duration-short) var(--ease-standard),
+    border-color var(--duration-short) var(--ease-standard);
+}
+.accueil-search:focus-within {
+  background: var(--md-surface-container-lowest);
+  border-color: var(--md-primary);
+}
+
+.accueil-search__icon {
+  font-size: 20px;
+  color: var(--md-on-surface-variant);
+  flex-shrink: 0;
+}
+
+.accueil-search__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: var(--typescale-body-md);
+  color: var(--md-on-surface);
+  padding: 0;
+}
+.accueil-search__input::placeholder {
+  color: var(--md-on-surface-variant);
+  opacity: 0.7;
+}
+
+.accueil-search__filter {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--md-surface-container-lowest);
+  color: var(--md-primary);
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: var(--app-elevation-1);
+  transition: transform var(--duration-short) var(--ease-emphasized);
+}
+.accueil-search__filter:active { transform: scale(0.92); }
+.accueil-search__filter ion-icon { font-size: 18px; }
+
+/* ═════════════════════════════════════════════════════════════════════════
+   CHIPS
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.accueil-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 2px;
+  margin: 0 -16px;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+.accueil-chips::-webkit-scrollbar { display: none; }
+
+.chip {
+  flex: 0 0 auto;
+  height: 34px;
+  padding: 0 16px;
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--app-radius-pill);
+  background: var(--md-surface-container-lowest);
+  color: var(--md-on-surface-variant);
+  font: var(--typescale-label-md);
+  cursor: pointer;
+  transition:
+    background var(--duration-short) var(--ease-standard),
+    color var(--duration-short) var(--ease-standard),
+    border-color var(--duration-short) var(--ease-standard),
+    transform var(--duration-short) var(--ease-emphasized);
+  -webkit-tap-highlight-color: transparent;
+}
+.chip:active { transform: scale(0.96); }
+
+.chip--active {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  border-color: transparent;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   MAIN
+   ═════════════════════════════════════════════════════════════════════════ */
+
 .accueil-main {
-  padding: 16px 16px 100px;
+  padding: 20px 16px calc(120px + env(safe-area-inset-bottom));
   max-width: 720px;
   margin: 0 auto;
 }
 
-/* ---------- Grille ---------- */
-.grid {
+.accueil-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.accueil-title {
+  margin: 0;
+  font: var(--typescale-headline-sm);
+  color: var(--md-on-surface);
+  letter-spacing: -0.02em;
+}
+
+.accueil-location {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: var(--typescale-label-md);
+  color: var(--md-primary);
+}
+.accueil-location ion-icon { font-size: 14px; }
+
+/* ═════════════════════════════════════════════════════════════════════════
+   GRID
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.accueil-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 16px;
-  margin-top: 0;
-}
-@media (min-width: 600px) {
-  .grid { grid-template-columns: repeat(2, 1fr); }
+  gap: 14px;
 }
 
-/* ---------- Carte ---------- */
-.card {
-  background: #ffffff;
-  border: 1px solid #eef0f3;
-  border-radius: 20px;
+@media (min-width: 640px) {
+  .accueil-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   CARD
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.annonce-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
+  border-radius: var(--app-radius-md);
+  background: var(--md-surface-container-lowest);
+  box-shadow: var(--app-elevation-1);
   cursor: pointer;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-  transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.15s;
   -webkit-tap-highlight-color: transparent;
-}
-.card:active {
-  transform: scale(0.98);
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
-  border-color: #e0e3e8;
+  animation: m3-fade-up var(--duration-emphasized) var(--ease-emphasized) both;
+  transition:
+    transform var(--duration-medium) var(--ease-emphasized),
+    box-shadow var(--duration-medium) var(--ease-standard);
 }
 
-/* Média */
-.card-media {
+.annonce-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--app-elevation-3);
+}
+.annonce-card:active {
+  transform: scale(0.98);
+  box-shadow: var(--app-elevation-1);
+}
+
+/* ─── MEDIA ─── */
+.annonce-card__media {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 10;
-  background: #f2f3f6;
+  background: var(--md-surface-container);
   overflow: hidden;
 }
-.card-media img {
+
+.annonce-card__media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+  transition: transform var(--duration-long) var(--ease-emphasized);
 }
-.media-overlay {
+.annonce-card:hover .annonce-card__media img {
+  transform: scale(1.04);
+}
+
+.annonce-card__overlay {
   position: absolute;
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(0, 0, 0, 0.10) 0%,
-    rgba(0, 0, 0, 0) 30%,
-    rgba(0, 0, 0, 0) 75%,
-    rgba(0, 0, 0, 0.20) 100%
+    rgba(0, 0, 0, 0.14) 0%,
+    rgba(0, 0, 0, 0) 32%,
+    rgba(0, 0, 0, 0) 70%,
+    rgba(0, 0, 0, 0.18) 100%
   );
   pointer-events: none;
 }
-.badge-type { position: absolute; top: 12px; left: 12px; padding: 5px 10px; text-transform: uppercase; letter-spacing: 0.3px; backdrop-filter: blur(8px); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08); }
 
-/* Body */
-.card-body {
-  padding: 16px;
+/* ─── BADGE ─── */
+.annonce-card__badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 5px 11px;
+  border-radius: var(--app-radius-pill);
+  font: var(--typescale-label-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: var(--app-elevation-1);
 }
 
-/* Ligne : infos à gauche, favori à droite */
-.card-head {
+.annonce-card__badge--vente {
+  background: var(--md-tertiary-container);
+  color: var(--md-on-tertiary-container);
+}
+
+.annonce-card__badge--location {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+
+/* ─── FAV ─── */
+.annonce-card__fav {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+/* ─── BODY ─── */
+.annonce-card__body {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-.title-block {
-  flex: 1;
-  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
 }
 
-/* Titre gras grand */
-.card-title {
-  margin: 0 0 6px;
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -0.4px;
-  line-height: 1.2;
-  color: #0f172a;
+.annonce-card__meta {
+  margin: 0;
+  font: var(--typescale-label-sm);
+  color: var(--md-on-surface-variant);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+
+.annonce-card__title {
+  margin: 0;
+  font: var(--typescale-title-md);
+  color: var(--md-on-surface);
+  letter-spacing: -0.01em;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  line-height: 1.3;
 }
 
-/* Prix petit + périodicité */
-.price-block {
-  display: flex;
-  align-items: baseline;
-  gap: 3px;
-  margin-bottom: 4px;
-}
-.price-value {
-  font-size: 15px;
+.annonce-card__price {
+  margin: 2px 0 0;
+  font: var(--typescale-title-lg);
+  color: var(--md-primary);
+  letter-spacing: -0.02em;
   font-weight: 700;
-  letter-spacing: -0.2px;
-  color: #0f172a;
-  line-height: 1.2;
-  white-space: nowrap;
 }
-.price-period {
-  font-size: 12px;
+
+.annonce-card__period {
+  font: var(--typescale-label-md);
+  color: var(--md-on-surface-variant);
   font-weight: 500;
-  color: #9ca3af;
-  line-height: 1.2;
-}
-
-/* Lieu */
-.card-location {
-  font-size: 12px;
-  color: #6b7280;
-  font-weight: 500;
-  opacity: 0.75;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Favori à droite */
-.card-favorite {
-  flex-shrink: 0;
-}
-
-/* Description tronquée — espace supplémentaire avant */
-.card-description {
-  margin: 16px 0 0;
-  font-size: 13px;
-  line-height: 1.5;
-  color: #6b7280;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  margin-left: 2px;
 }
 </style>

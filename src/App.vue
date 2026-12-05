@@ -1,21 +1,36 @@
 <template>
   <ion-app>
-    <main v-if="horsConnexion" class="offline-page">
-      <section class="offline-card" role="alert">
-        <div class="offline-icon" aria-hidden="true">!</div>
-        <p class="offline-kicker">Connexion interrompue</p>
-        <h1>Pas de réseau,<br />pas de Dealio</h1>
-        <p class="offline-text">
-          Vérifiez votre connexion internet. Les bonnes affaires vous attendent.
+    <main v-if="horsConnexion" class="offline">
+      <section class="offline__card" role="alert">
+        <div class="offline__badge" aria-hidden="true">
+          <span class="offline__badge-dot" />
+          <span class="offline__badge-text">Dealio</span>
+        </div>
+
+        <div class="offline__illustration">
+          <div class="offline__pulse" aria-hidden="true" />
+          <div class="offline__icon">
+            <ion-icon :icon="wifiOffOutline" />
+          </div>
+        </div>
+
+        <h1 class="offline__title">Vous êtes hors ligne</h1>
+        <p class="offline__text">
+          Impossible de joindre les serveurs Dealio. Vérifiez votre connexion Wi-Fi
+          ou vos données mobiles pour continuer à explorer les annonces.
         </p>
-        <ion-button
-          expand="block"
+
+        <PrimaryButton
+          label="Réessayer"
+          :loading="verificationConnexion"
           :disabled="verificationConnexion"
+          :icon="refreshOutline"
           @click="reessayer"
-        >
-          <ion-spinner v-if="verificationConnexion" name="crescent" />
-          <span v-else>Réessayer</span>
-        </ion-button>
+        />
+
+        <p class="offline__hint">
+          Astuce : Activez puis désactivez le mode avion si le problème persiste.
+        </p>
       </section>
     </main>
     <ion-router-outlet v-else />
@@ -25,7 +40,9 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue'
 import { Network } from '@capacitor/network'
-import { IonApp, IonButton, IonRouterOutlet, IonSpinner } from '@ionic/vue'
+import { IonApp, IonIcon, IonRouterOutlet } from '@ionic/vue'
+import { refreshOutline } from 'ionicons/icons'
+import PrimaryButton from '@/components/PrimaryButton.vue'
 
 const horsConnexion = ref(!navigator.onLine)
 const verificationConnexion = ref(false)
@@ -57,56 +74,109 @@ async function reessayer(): Promise<void> {
 </script>
 
 <style scoped>
-.offline-page {
-  min-height: 100%;
-  display: grid;
-  place-items: center;
+.offline {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 24px;
-  background: radial-gradient(circle at top, #eff6ff 0, #ffffff 42%, #f8fafc 100%);
+  background: var(--md-surface);
 }
-.offline-card {
-  width: min(390px, 100%);
+
+.offline__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: min(400px, 100%);
+  padding: 32px 24px 28px;
   text-align: center;
+  animation: m3-fade-up var(--duration-emphasized) var(--ease-emphasized) both;
 }
-.offline-icon {
-  width: 72px;
-  height: 72px;
-  margin: 0 auto 20px;
+
+/* ═════════ BADGE DEALIO ═════════ */
+.offline__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 10px;
+  border-radius: var(--app-radius-pill);
+  background: var(--md-surface-container-lowest);
+  border: 1px solid var(--md-outline-variant);
+  box-shadow: var(--app-elevation-1);
+  margin-bottom: 8px;
+}
+
+.offline__badge-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--md-primary);
+}
+
+.offline__badge-text {
+  font: var(--typescale-title-md);
+  color: var(--md-primary);
+  letter-spacing: -0.01em;
+}
+
+/* ═════════ ILLUSTRATION + PULSE ═════════ */
+.offline__illustration {
+  position: relative;
   display: grid;
   place-items: center;
-  border-radius: 24px;
-  background: #2563eb;
-  color: #fff;
-  font-size: 34px;
-  font-weight: 900;
-  box-shadow: 0 16px 38px rgba(37, 99, 235, 0.22);
+  width: 140px;
+  height: 140px;
+  margin: 8px 0;
 }
-.offline-kicker {
-  margin: 0 0 8px;
-  color: #2563eb;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+
+.offline__pulse {
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: var(--md-primary-container);
+  opacity: 0.6;
+  animation: m3-pulse-ring 2.6s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
 }
-.offline-card h1 {
+
+.offline__icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  background: var(--md-surface-container-lowest);
+  border: 1px solid var(--md-outline-variant);
+  box-shadow: var(--app-elevation-2);
+  color: var(--md-primary);
+}
+
+.offline__icon ion-icon {
+  font-size: 42px;
+}
+
+/* ═════════ TEXTE ═════════ */
+.offline__title {
   margin: 0;
-  color: #0f172a;
-  font-size: 32px;
-  line-height: 1.08;
-  letter-spacing: -1.2px;
+  font: var(--typescale-headline-md);
+  color: var(--md-on-surface);
+  letter-spacing: -0.02em;
 }
-.offline-text {
+
+.offline__text {
+  margin: 0;
   max-width: 320px;
-  margin: 14px auto 22px;
-  color: #64748b;
-  font-size: 15px;
+  font: var(--typescale-body-md);
+  color: var(--md-on-surface-variant);
   line-height: 1.55;
 }
-ion-button {
-  height: 50px;
-  --border-radius: 12px;
-  --background: #2563eb;
-  font-weight: 800;
+
+.offline__hint {
+  margin: 4px 0 0;
+  font: var(--typescale-label-md);
+  font-weight: 400;
+  color: var(--md-outline);
+  max-width: 300px;
 }
 </style>

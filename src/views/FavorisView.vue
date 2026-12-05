@@ -1,50 +1,71 @@
 <template>
   <ion-page>
-    <ion-header>
-      <ion-toolbar><ion-title>Favoris</ion-title></ion-toolbar>
+    <ion-header class="app-header">
+      <ion-toolbar>
+        <ion-title>Favoris</ion-title>
+      </ion-toolbar>
     </ion-header>
+
     <ion-content class="favoris-content">
       <main class="favoris-main">
-        <SkeletonLoading v-if="favoris.chargement" />
+        <SkeletonLoading v-if="favoris.chargement" variant="list" :lignes="4" />
 
-        <ErrorAlert v-else-if="erreur" :message="erreur" />
+        <ErrorMessage
+          v-else-if="erreur"
+          :message="erreur"
+          retry-label="Réessayer"
+          @retry="charger"
+        />
 
         <EmptyState
           v-else-if="!favoris.favoris.length"
           titre="Aucun favori"
-          message="Ajoutez des annonces pour les retrouver ici."
+          message="Explorez les annonces et appuyez sur le cœur pour les sauvegarder ici."
           action-label="Voir les annonces"
+          :icon-name="heartOutline"
           @action="router.push('/accueil')"
         />
 
-        <div v-else class="favoris-list">
+        <TransitionGroup
+          v-else
+          name="favori"
+          tag="div"
+          class="favoris-list"
+        >
           <article
             v-for="favori in favoris.favoris"
             :key="favori.id"
             class="favori-card"
             @click="router.push(`/annonces/${favori.id}`)"
           >
-            <ion-thumbnail class="favori-thumbnail">
-              <img :src="favori.miniature || placeholder" :alt="favori.titre">
-            </ion-thumbnail>
-
-            <div class="favori-copy">
-              <h2>{{ favori.titre }}</h2>
-              <p class="favori-price">{{ formaterPrix(favori.prix) }}{{ favori.periodicite ? ` / ${favori.periodicite}` : '' }}</p>
-              <p class="favori-city">{{ favori.villeNom }}</p>
+            <div class="favori-card__media">
+              <img :src="favori.miniature || placeholder" :alt="favori.titre" />
             </div>
 
-            <ion-button
-              fill="clear"
-              color="danger"
-              class="favori-remove"
+            <div class="favori-card__body">
+              <h2 class="favori-card__title">{{ favori.titre }}</h2>
+              <p class="favori-card__price">
+                {{ formaterPrix(favori.prix) }}
+                <span v-if="favori.periodicite" class="favori-card__period">
+                  / {{ favori.periodicite }}
+                </span>
+              </p>
+              <p class="favori-card__city">
+                <ion-icon :icon="locationOutline" />
+                {{ favori.villeNom }}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              class="favori-card__remove"
               aria-label="Retirer des favoris"
               @click.stop="retirer(favori.id)"
             >
-              Retirer
-            </ion-button>
+              <ion-icon :icon="heartDislikeOutline" />
+            </button>
           </article>
-        </div>
+        </TransitionGroup>
       </main>
     </ion-content>
   </ion-page>
@@ -53,10 +74,15 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonThumbnail, IonButton } from '@ionic/vue'
+import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonIcon } from '@ionic/vue'
+import {
+  heartOutline,
+  heartDislikeOutline,
+  locationOutline,
+} from 'ionicons/icons'
 import SkeletonLoading from '@/components/SkeletonLoading.vue'
 import EmptyState from '@/components/EmptyState.vue'
-import ErrorAlert from '@/components/ErrorAlert.vue'
+import ErrorMessage from '@/components/ErrorMessage.vue'
 import { useFavorisStore } from '@/stores/favoris'
 import { formaterPrix } from '@/services/annonces'
 import { messageErreurClient } from '@/utils/errors'
@@ -87,31 +113,155 @@ onMounted(charger)
 </script>
 
 <style scoped>
-.favoris-content { --background: #f7f8fa; }
-.favoris-main { max-width: 680px; margin: 0 auto; padding: 16px 16px 100px; }
-.favoris-list { display: grid; gap: 12px; }
+.favoris-content {
+  --background: var(--md-surface);
+}
+
+.favoris-main {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 20px 16px calc(120px + env(safe-area-inset-bottom));
+}
+
+.favoris-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ═════════ CARD ═════════ */
 .favori-card {
   display: grid;
-  grid-template-columns: 92px minmax(0, 1fr) auto;
+  grid-template-columns: 96px 1fr auto;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   padding: 10px;
-  border: 1px solid #edf0f4;
-  border-radius: 16px;
-  background: #fff;
+  border-radius: var(--app-radius-md);
+  background: var(--md-surface-container-lowest);
+  box-shadow: var(--app-elevation-1);
   cursor: pointer;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--duration-medium) var(--ease-emphasized),
+    box-shadow var(--duration-medium) var(--ease-standard);
 }
-.favori-thumbnail { --size: 92px; width: 92px; height: 92px; border-radius: 12px; overflow: hidden; }
-.favori-thumbnail img { width: 100%; height: 100%; object-fit: cover; }
-.favori-copy { min-width: 0; }
-.favori-copy h2 { margin: 0 0 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; color: #111827; }
-.favori-price { margin: 0 0 4px; font-weight: 700; color: #2563eb; }
-.favori-city { margin: 0; color: #6b7280; font-size: 13px; }
-.favori-remove { --padding-start: 8px; --padding-end: 8px; font-size: 12px; }
+
+.favori-card:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--app-elevation-2);
+}
+.favori-card:active {
+  transform: scale(0.98);
+  box-shadow: var(--app-elevation-1);
+}
+
+.favori-card__media {
+  width: 96px;
+  height: 96px;
+  border-radius: var(--app-radius-sm);
+  overflow: hidden;
+  background: var(--md-surface-container);
+  flex-shrink: 0;
+}
+.favori-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.favori-card__body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.favori-card__title {
+  margin: 0;
+  font: var(--typescale-title-md);
+  color: var(--md-on-surface);
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.favori-card__price {
+  margin: 0;
+  font: var(--typescale-title-md);
+  color: var(--md-primary);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.favori-card__period {
+  font: var(--typescale-label-md);
+  color: var(--md-on-surface-variant);
+  font-weight: 500;
+}
+
+.favori-card__city {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: var(--typescale-label-md);
+  color: var(--md-on-surface-variant);
+}
+.favori-card__city ion-icon { font-size: 14px; }
+
+/* ═════════ REMOVE ═════════ */
+.favori-card__remove {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--md-error);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background var(--duration-short) var(--ease-standard),
+    transform var(--duration-short) var(--ease-emphasized);
+}
+.favori-card__remove:hover { background: var(--md-error-container); }
+.favori-card__remove:active { transform: scale(0.9); }
+.favori-card__remove ion-icon { font-size: 22px; }
+
+/* ═════════ RESPONSIVE ═════════ */
 @media (max-width: 420px) {
-  .favori-card { grid-template-columns: 78px minmax(0, 1fr); }
-  .favori-thumbnail { --size: 78px; width: 78px; height: 78px; }
-  .favori-remove { grid-column: 2; justify-self: start; height: 32px; margin: -8px 0 -4px -8px; }
+  .favori-card {
+    grid-template-columns: 80px 1fr auto;
+    gap: 12px;
+  }
+  .favori-card__media { width: 80px; height: 80px; }
+}
+
+/* ═════════ TRANSITION RETRAIT ═════════ */
+.favori-move,
+.favori-enter-active,
+.favori-leave-active {
+  transition:
+    opacity var(--duration-medium) var(--ease-standard),
+    transform var(--duration-medium) var(--ease-emphasized);
+}
+
+.favori-enter-from {
+  opacity: 0;
+  transform: translateY(-12px);
+}
+
+.favori-leave-to {
+  opacity: 0;
+  transform: translateX(-24px) scale(0.96);
+}
+
+.favori-leave-active {
+  position: absolute;
+  width: calc(100% - 32px);
 }
 </style>

@@ -1,54 +1,88 @@
 <template>
   <ion-page>
-    <ion-header class="profile-header">
+    <ion-header class="app-header">
       <ion-toolbar>
         <ion-title>Profil</ion-title>
       </ion-toolbar>
     </ion-header>
 
-    <ion-content class="profile-content">
-      <main class="profile-main">
-        <section class="identity-card">
-          <div class="avatar">
-            <img v-if="photoProfil && !photoErreur" :src="photoProfil" alt="" @error="photoErreur = true">
+    <ion-content class="profil-content">
+      <main class="profil-main">
+        <!-- ═════════ IDENTITÉ ═════════ -->
+        <section class="identity">
+          <div class="identity__avatar">
+            <img
+              v-if="photoProfil && !photoErreur"
+              :src="photoProfil"
+              alt=""
+              @error="photoErreur = true"
+            />
             <span v-else>{{ initiale }}</span>
           </div>
-          <div class="identity-copy">
-            <h1>{{ auth.profil?.nom || auth.utilisateur?.displayName || 'Utilisateur' }}</h1>
-            <p>Compte Dealio</p>
+
+          <div class="identity__body">
+            <h1 class="identity__name">
+              {{ auth.profil?.nom || auth.utilisateur?.displayName || 'Utilisateur' }}
+            </h1>
+            <p class="identity__role">Compte Dealio</p>
           </div>
-          <ion-button class="edit-button" fill="outline" router-link="/profil/modifier">
+
+          <button
+            type="button"
+            class="identity__edit"
+            @click="router.push('/profil/modifier')"
+          >
+            <ion-icon :icon="pencilOutline" />
             Modifier
-          </ion-button>
+          </button>
         </section>
 
-        <section class="details-card">
-          <h2>Informations</h2>
+        <!-- ═════════ INFORMATIONS ═════════ -->
+        <section class="profil-section">
+          <h2 class="profil-section__title">Informations</h2>
 
-          <div class="detail-row">
-            <div class="detail-icon"><ion-icon :icon="mailOutline" /></div>
-            <div>
-              <span>Email</span>
-              <strong :class="{ 'detail-missing': !emailProfil }">{{ emailProfil || 'Veuillez ajouter un email' }}</strong>
+          <div class="profil-row">
+            <div class="profil-row__icon">
+              <ion-icon :icon="mailOutline" />
+            </div>
+            <div class="profil-row__body">
+              <span class="profil-row__label">Email</span>
+              <strong
+                class="profil-row__value"
+                :class="{ 'profil-row__value--missing': !emailProfil }"
+              >
+                {{ emailProfil || 'Veuillez ajouter un email' }}
+              </strong>
             </div>
           </div>
 
-          <div class="detail-row">
-            <div class="detail-icon"><ion-icon :icon="callOutline" /></div>
-            <div>
-              <span>Téléphone</span>
-              <strong :class="{ 'detail-missing': !telephoneProfil }">{{ telephoneProfil || 'Veuillez ajouter un téléphone' }}</strong>
+          <div class="profil-row">
+            <div class="profil-row__icon">
+              <ion-icon :icon="callOutline" />
+            </div>
+            <div class="profil-row__body">
+              <span class="profil-row__label">Téléphone</span>
+              <strong
+                class="profil-row__value"
+                :class="{ 'profil-row__value--missing': !telephoneProfil }"
+              >
+                {{ telephoneProfil || 'Veuillez ajouter un téléphone' }}
+              </strong>
             </div>
           </div>
         </section>
 
-        <section class="preferences-card">
-          <h2>Préférences</h2>
-          <div class="preference-row">
-            <div class="preference-icon"><ion-icon :icon="moonOutline" /></div>
-            <div class="preference-copy">
-              <strong>Mode sombre</strong>
-              <span>Une apparence plus douce, partout dans Dealio</span>
+        <!-- ═════════ PRÉFÉRENCES ═════════ -->
+        <section class="profil-section">
+          <h2 class="profil-section__title">Préférences</h2>
+
+          <div class="preference">
+            <div class="profil-row__icon">
+              <ion-icon :icon="moonOutline" />
+            </div>
+            <div class="preference__body">
+              <strong class="preference__title">Mode sombre</strong>
+              <span class="preference__desc">Une apparence plus douce, partout dans Dealio</span>
             </div>
             <ion-toggle
               :checked="theme.modeSombre"
@@ -58,22 +92,34 @@
           </div>
         </section>
 
-        <section class="actions-card">
-          <div class="notification-action">
-            <ion-button expand="block" fill="outline" router-link="/notifications">
-              <ion-icon slot="start" :icon="notificationsOutline" />
-              Notifications
-            </ion-button>
-            <span v-if="notifications.nombre > 0" class="notification-badge" />
-          </div>
-          <ion-button expand="block" fill="clear" color="danger" @click="deconnecter">
-            <ion-icon slot="start" :icon="logOutOutline" />
-            Se déconnecter
-          </ion-button>
-          <ion-button expand="block" fill="clear" color="danger" @click="demanderSuppression">
-            <ion-icon slot="start" :icon="trashOutline" />
-            Supprimer mon compte
-          </ion-button>
+        <!-- ═════════ NOTIFICATIONS ═════════ -->
+        <section class="profil-section">
+          <button
+            type="button"
+            class="profil-action"
+            @click="router.push('/notifications')"
+          >
+            <div class="profil-row__icon">
+              <ion-icon :icon="notificationsOutline" />
+            </div>
+            <span class="profil-action__label">Notifications</span>
+            <span v-if="notifications.nombre > 0" class="profil-action__badge">
+              {{ notifications.nombre }}
+            </span>
+            <ion-icon :icon="chevronForwardOutline" class="profil-action__chevron" />
+          </button>
+        </section>
+
+        <!-- ═════════ ACTIONS DANGER ═════════ -->
+        <section class="profil-section profil-section--danger">
+          <button type="button" class="profil-danger" @click="deconnecter">
+            <ion-icon :icon="logOutOutline" />
+            <span>Se déconnecter</span>
+          </button>
+          <button type="button" class="profil-danger" @click="demanderSuppression">
+            <ion-icon :icon="trashOutline" />
+            <span>Supprimer mon compte</span>
+          </button>
         </section>
       </main>
     </ion-content>
@@ -83,8 +129,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonIcon, IonToggle, alertController, loadingController, toastController } from '@ionic/vue'
-import { mailOutline, callOutline, notificationsOutline, logOutOutline, moonOutline, trashOutline } from 'ionicons/icons'
+import {
+  IonPage, IonHeader, IonToolbar, IonTitle, IonContent,
+  IonIcon, IonToggle, alertController, loadingController, toastController,
+} from '@ionic/vue'
+import {
+  mailOutline, callOutline, notificationsOutline, logOutOutline,
+  moonOutline, trashOutline, pencilOutline, chevronForwardOutline,
+} from 'ionicons/icons'
 import { useAuthStore } from '@/stores/auth'
 import { useNotificationsStore } from '@/stores/notifications'
 import { useThemeStore } from '@/stores/theme'
@@ -95,7 +147,12 @@ const auth = useAuthStore()
 const notifications = useNotificationsStore()
 const theme = useThemeStore()
 const router = useRouter()
-const initiale = computed(() => (auth.profil?.nom || auth.utilisateur?.displayName || auth.utilisateur?.email || 'U').charAt(0).toUpperCase())
+
+const initiale = computed(() =>
+  (auth.profil?.nom || auth.utilisateur?.displayName || auth.utilisateur?.email || 'U')
+    .charAt(0)
+    .toUpperCase(),
+)
 const emailProfil = computed(() => auth.utilisateur?.email || auth.profil?.email || '')
 const telephoneProfil = computed(() => auth.profil?.telephone || '')
 const photoProfil = computed(() => auth.profil?.urlPhoto || auth.utilisateur?.photoURL || '')
@@ -112,11 +169,7 @@ async function demanderSuppression() {
     message: 'Votre compte et toutes vos annonces seront supprimés définitivement.',
     buttons: [
       { text: 'Annuler', role: 'cancel' },
-      {
-        text: 'Supprimer',
-        role: 'destructive',
-        handler: () => { void supprimerCompteAction() },
-      },
+      { text: 'Supprimer', role: 'destructive', handler: () => { void supprimerCompteAction() } },
     ],
   })
   await alerte.present()
@@ -132,7 +185,6 @@ async function supprimerCompteAction() {
   try {
     await supprimerCompte()
     await chargement.dismiss()
-
     const toast = await toastController.create({
       message: 'Compte supprimé avec succès.',
       duration: 2500,
@@ -155,37 +207,261 @@ async function supprimerCompteAction() {
 </script>
 
 <style scoped>
-.profile-header ion-toolbar { --background:var(--app-surface); --border-width:0 0 1px 0; --border-color:var(--app-border); }
-.profile-content { --background:var(--ion-background-color); }
-.profile-main { width:min(680px,100%); margin:auto; padding:16px 14px 24px; }
-.identity-card { display:flex; align-items:center; gap:14px; background:var(--app-surface); border:1px solid var(--app-border); border-radius:20px; padding:16px; box-shadow:var(--app-shadow); color:var(--ion-text-color); }
-.avatar { position:relative; box-sizing:border-box; width:68px; height:68px; aspect-ratio:1; flex:0 0 68px; overflow:hidden; border-radius:50%; background:linear-gradient(135deg,#2563eb,#60a5fa); color:white; display:grid; place-items:center; font-size:26px; font-weight:800; box-shadow:0 8px 18px rgba(37,99,235,.18); }
-.avatar img { position:absolute; inset:0; display:block; width:100%; height:100%; min-width:100%; min-height:100%; object-fit:cover; object-position:center; }
-.identity-copy { min-width:0; flex:1; }.identity-copy h1 { margin:0 0 3px; font-size:20px; }.identity-copy p { margin:0; color:var(--app-text-secondary); font-size:13px; }
-.edit-button { height:38px; --border-radius:10px; --border-color:var(--app-border); --color:var(--ion-color-primary); font-size:12px; margin:0; }
-.details-card,.preferences-card,.actions-card { background:var(--app-surface); border:1px solid var(--app-border); border-radius:20px; padding:16px; margin-top:12px; box-shadow:var(--app-shadow); color:var(--ion-text-color); }
-.details-card h2,.preferences-card h2 { margin:0 0 12px; font-size:16px; }
-.detail-row { display:flex; align-items:center; gap:12px; min-height:64px; border-top:1px solid var(--app-border); }.detail-row:first-of-type { border-top:0; }
-.detail-icon { width:40px; height:40px; border-radius:12px; background:#eff6ff; color:#2563eb; display:grid; place-items:center; }.detail-icon ion-icon { font-size:20px; }
-.detail-row div:last-child { min-width:0; }.detail-row span { display:block; color:var(--app-text-secondary); font-size:11px; }.detail-row strong { display:block; margin-top:3px; font-size:14px; word-break:break-word; }
-.preference-row { display:flex; align-items:center; gap:12px; min-height:56px; border-top:1px solid var(--app-border); padding-top:12px; }
-.preference-icon { width:40px; height:40px; flex:0 0 40px; border-radius:12px; background:#eff6ff; color:#2563eb; display:grid; place-items:center; }.preference-icon ion-icon { font-size:20px; }
-.preference-copy { display:grid; gap:3px; flex:1; min-width:0; }.preference-copy strong { font-size:14px; }.preference-copy span { color:var(--app-text-secondary); font-size:12px; }
-.preference-row ion-toggle { flex:0 0 auto; --track-background:var(--app-border); --track-background-checked:var(--ion-color-primary); }
-.actions-card ion-button { height:48px; --border-radius:12px; margin:0 0 8px; }.actions-card ion-button:last-child { margin-bottom:0; }
-.detail-missing { color: #dc2626; }
-.notification-action { position: relative; }
-.notification-badge {
-  position: absolute;
-  top: 50%;
-  left: 12px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #ef4444;
-  border: 2px solid var(--app-surface);
-  transform: translateY(-50%);
-  box-shadow: 0 3px 10px rgba(239, 68, 68, 0.32);
-  pointer-events: none;
+.profil-content {
+  --background: var(--md-surface);
 }
+
+.profil-main {
+  width: min(680px, 100%);
+  margin: 0 auto;
+  padding: 20px 16px calc(120px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ═════════ IDENTITÉ ═════════ */
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px;
+  border-radius: var(--app-radius-md);
+  background: var(--md-surface-container-lowest);
+  box-shadow: var(--app-elevation-1);
+}
+
+.identity__avatar {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--md-primary), var(--md-primary-fixed-dim));
+  color: var(--md-on-primary);
+  font: var(--typescale-headline-sm);
+  font-weight: 700;
+}
+
+.identity__avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.identity__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.identity__name {
+  margin: 0;
+  font: var(--typescale-title-lg);
+  color: var(--md-on-surface);
+  letter-spacing: -0.02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.identity__role {
+  margin: 0;
+  font: var(--typescale-body-sm);
+  color: var(--md-on-surface-variant);
+}
+
+.identity__edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--app-radius-pill);
+  background: transparent;
+  color: var(--md-primary);
+  font: var(--typescale-label-md);
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background var(--duration-short) var(--ease-standard),
+    border-color var(--duration-short) var(--ease-standard);
+}
+.identity__edit:hover {
+  background: var(--md-surface-container-low);
+  border-color: var(--md-outline);
+}
+.identity__edit ion-icon { font-size: 16px; }
+
+/* ═════════ SECTIONS ═════════ */
+.profil-section {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 0;
+  border-radius: var(--app-radius-md);
+  background: var(--md-surface-container-lowest);
+  box-shadow: var(--app-elevation-1);
+  overflow: hidden;
+}
+
+.profil-section__title {
+  padding: 14px 20px 8px;
+  margin: 0;
+  font: var(--typescale-label-md);
+  color: var(--md-on-surface-variant);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+
+/* ═════════ LIGNE INFO ═════════ */
+.profil-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--md-outline-variant);
+}
+.profil-row:first-of-type { border-top: 0; }
+
+.profil-row__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+.profil-row__icon ion-icon { font-size: 20px; }
+
+.profil-row__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.profil-row__label {
+  font: var(--typescale-label-md);
+  color: var(--md-on-surface-variant);
+}
+
+.profil-row__value {
+  font: var(--typescale-body-md);
+  font-weight: 500;
+  color: var(--md-on-surface);
+  overflow-wrap: anywhere;
+}
+
+.profil-row__value--missing {
+  color: var(--md-error);
+}
+
+/* ═════════ PRÉFÉRENCE ═════════ */
+.preference {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--md-outline-variant);
+}
+
+.preference__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.preference__title {
+  font: var(--typescale-body-md);
+  font-weight: 600;
+  color: var(--md-on-surface);
+}
+
+.preference__desc {
+  font: var(--typescale-body-sm);
+  color: var(--md-on-surface-variant);
+}
+
+/* ═════════ ACTION ═════════ */
+.profil-action {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 20px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: background var(--duration-short) var(--ease-standard);
+}
+.profil-action:active { background: var(--md-surface-container-low); }
+
+.profil-action__label {
+  flex: 1;
+  text-align: left;
+  font: var(--typescale-body-md);
+  font-weight: 500;
+  color: var(--md-on-surface);
+}
+
+.profil-action__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: var(--app-radius-pill);
+  background: var(--md-error);
+  color: var(--md-on-error);
+  font: var(--typescale-label-sm);
+  font-weight: 700;
+}
+
+.profil-action__chevron {
+  font-size: 18px;
+  color: var(--md-on-surface-variant);
+  flex-shrink: 0;
+}
+
+/* ═════════ DANGER ═════════ */
+.profil-section--danger {
+  gap: 0;
+}
+
+.profil-danger {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 16px 20px;
+  border: 0;
+  border-top: 1px solid var(--md-outline-variant);
+  background: transparent;
+  color: var(--md-error);
+  font: var(--typescale-body-md);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--duration-short) var(--ease-standard);
+}
+.profil-danger:first-child { border-top: 0; }
+.profil-danger:active { background: var(--md-error-container); }
+.profil-danger ion-icon { font-size: 20px; flex-shrink: 0; }
 </style>

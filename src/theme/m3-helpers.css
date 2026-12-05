@@ -1,0 +1,258 @@
+/* ============================================================================
+   Dealio v3 — M3 Helper Classes
+   Classes utilitaires Material 3 prêtes à l'emploi.
+   ============================================================================ */
+
+/* ═════════════════════════════════════════════════════════════════════════
+   TYPESCALE — classes sémantiques
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.text-display-lg   { font: var(--typescale-display-lg); letter-spacing: -0.02em; }
+.text-display-md   { font: var(--typescale-display-md); letter-spacing: -0.02em; }
+.text-display-sm   { font: var(--typescale-display-sm); letter-spacing: -0.02em; }
+.text-headline-lg  { font: var(--typescale-headline-lg); letter-spacing: -0.02em; }
+.text-headline-md  { font: var(--typescale-headline-md); letter-spacing: -0.02em; }
+.text-headline-sm  { font: var(--typescale-headline-sm); letter-spacing: -0.01em; }
+.text-title-lg     { font: var(--typescale-title-lg); }
+.text-title-md     { font: var(--typescale-title-md); }
+.text-title-sm     { font: var(--typescale-title-sm); }
+.text-body-lg      { font: var(--typescale-body-lg); }
+.text-body-md      { font: var(--typescale-body-md); }
+.text-body-sm      { font: var(--typescale-body-sm); }
+.text-label-lg     { font: var(--typescale-label-lg); }
+.text-label-md     { font: var(--typescale-label-md); }
+.text-label-sm     { font: var(--typescale-label-sm); }
+
+/* ═════════════════════════════════════════════════════════════════════════
+   ELEVATION — classes réutilisables
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.m3-elevation-0 { box-shadow: var(--app-elevation-0); }
+.m3-elevation-1 { box-shadow: var(--app-elevation-1); }
+.m3-elevation-2 { box-shadow: var(--app-elevation-2); }
+.m3-elevation-3 { box-shadow: var(--app-elevation-3); }
+.m3-elevation-4 { box-shadow: var(--app-elevation-4); }
+.m3-elevation-5 { box-shadow: var(--app-elevation-5); }
+
+/* ═════════════════════════════════════════════════════════════════════════
+   CARDS
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.m3-card {
+  background: var(--md-surface-container-lowest);
+  border-radius: var(--app-radius-md);
+  box-shadow: var(--app-elevation-1);
+  color: var(--md-on-surface);
+  overflow: hidden;
+}
+
+.m3-card--filled {
+  background: var(--md-surface-container);
+  box-shadow: none;
+}
+
+.m3-card--outlined {
+  background: var(--md-surface-container-lowest);
+  box-shadow: none;
+  border: 1px solid var(--md-outline-variant);
+}
+
+.m3-card--interactive {
+  cursor: pointer;
+  transition:
+    transform var(--duration-medium) var(--ease-emphasized),
+    box-shadow var(--duration-medium) var(--ease-standard);
+  -webkit-tap-highlight-color: transparent;
+}
+.m3-card--interactive:hover  { transform: translateY(-2px); box-shadow: var(--app-elevation-3); }
+.m3-card--interactive:active { transform: scale(0.98); box-shadow: var(--app-elevation-1); }
+
+/* ═════════════════════════════════════════════════════════════════════════
+   CHIPS
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.m3-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--app-radius-pill);
+  background: var(--md-surface-container-lowest);
+  color: var(--md-on-surface-variant);
+  font: var(--typescale-label-md);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--duration-short) var(--ease-standard),
+    color var(--duration-short) var(--ease-standard),
+    border-color var(--duration-short) var(--ease-standard),
+    transform var(--duration-short) var(--ease-emphasized);
+  -webkit-tap-highlight-color: transparent;
+}
+.m3-chip:active { transform: scale(0.96); }
+
+.m3-chip--active {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  border-color: transparent;
+}
+
+.m3-chip--tonal {
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+  border-color: transparent;
+}
+
+.m3-chip--outlined {
+  background: transparent;
+  border-color: var(--md-outline);
+  color: var(--md-on-surface);
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   BADGES
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.m3-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 22px;
+  padding: 3px 9px;
+  border-radius: var(--app-radius-pill);
+  font: var(--typescale-label-sm);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.m3-badge--primary {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+.m3-badge--secondary {
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+}
+.m3-badge--tertiary {
+  background: var(--md-tertiary-container);
+  color: var(--md-on-tertiary-container);
+}
+.m3-badge--error {
+  background: var(--md-error-container);
+  color: var(--md-on-error-container);
+}
+.m3-badge--neutral {
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface-variant);
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   FAB (Floating Action Button)
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.m3-fab {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 0;
+  border-radius: var(--app-radius-md);
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  box-shadow: var(--app-elevation-3);
+  cursor: pointer;
+  transition:
+    box-shadow var(--duration-medium) var(--ease-standard),
+    transform var(--duration-short) var(--ease-emphasized);
+  -webkit-tap-highlight-color: transparent;
+}
+.m3-fab:hover  { box-shadow: var(--app-elevation-4); }
+.m3-fab:active { transform: scale(0.94); box-shadow: var(--app-elevation-2); }
+
+.m3-fab--primary {
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   DIVIDER
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.m3-divider {
+  height: 1px;
+  background: var(--md-outline-variant);
+  border: 0;
+  margin: 16px 0;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   SEGMENTED CONTROL (M3)
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.m3-segmented {
+  display: inline-flex;
+  background: var(--md-surface-container-low);
+  border-radius: var(--app-radius-sm);
+  padding: 3px;
+  gap: 2px;
+}
+
+.m3-segmented__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--md-on-surface-variant);
+  font: var(--typescale-label-md);
+  cursor: pointer;
+  transition:
+    background var(--duration-short) var(--ease-standard),
+    color var(--duration-short) var(--ease-standard);
+}
+.m3-segmented__button--active {
+  background: var(--md-surface-container-lowest);
+  color: var(--md-primary);
+  box-shadow: var(--app-elevation-1);
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   SKELETON M3
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.m3-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--md-surface-container) 0%,
+    var(--md-surface-container-high) 50%,
+    var(--md-surface-container) 100%
+  );
+  background-size: 200% 100%;
+  border-radius: var(--app-radius-sm);
+  animation: m3-shimmer 1.6s ease-in-out infinite;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   RIPPLE (pour boutons custom)
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.m3-ripple-host {
+  position: relative;
+  overflow: hidden;
+}
+.m3-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0);
+  animation: m3-ripple 500ms var(--ease-standard);
+}

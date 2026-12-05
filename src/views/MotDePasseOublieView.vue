@@ -1,63 +1,66 @@
 <template>
   <ion-page>
-    <ion-content class="reset-page">
+    <ion-content class="reset-page" :fullscreen="true">
       <main class="reset-shell">
-        <header class="brand">
-          <img src="/icon-app.png" alt="" class="brand-logo" />
-          <span class="brand-name">Dealio</span>
+        <header class="reset-brand">
+          <img src="/icon-app.png" alt="" class="reset-brand__logo" />
+          <span class="reset-brand__name">Dealio</span>
         </header>
 
         <section v-if="pret" class="reset-card">
-          <RouterLink class="back-link" to="/connexion">
+          <RouterLink class="reset-back" to="/connexion">
             <ion-icon :icon="arrowBackOutline" aria-hidden="true" />
             Retour à la connexion
           </RouterLink>
 
-          <div v-if="!envoye" class="content">
-            
-            <div class="heading">
-              <h1>Mot de passe oublié ?</h1>
-              <p>
-                Saisissez l’adresse e-mail de votre compte. Nous vous enverrons un lien pour en
-                choisir un nouveau.
+          <div v-if="!envoye" class="reset-content">
+            <div class="reset-heading">
+              <h1 class="reset-heading__title">Mot de passe oublié ?</h1>
+              <p class="reset-heading__text">
+                Saisissez l'adresse e-mail de votre compte. Nous vous enverrons un lien
+                pour en choisir un nouveau.
               </p>
             </div>
 
-            <form class="form" novalidate @submit.prevent="envoyer">
+            <form class="reset-form" novalidate @submit.prevent="envoyer">
               <FormField
                 id="reset-email"
                 :model-value="email"
                 label="Adresse e-mail"
                 type="email"
-                placeholder="adresse email"
+                placeholder="adresse@email.com"
+                :leading-icon="mailOutline"
                 :error="erreurEmail"
                 @update:model-value="modifierEmail"
                 @blur="validerEmail"
               />
 
-              <ErrorAlert :message="erreurGenerale" />
+              <ErrorMessage :message="erreurGenerale" />
 
               <PrimaryButton
                 type="submit"
                 label="Envoyer le lien"
+                size="lg"
                 :loading="chargement"
                 :disabled="chargement"
               />
             </form>
           </div>
 
-          <section v-else class="confirmation" role="status" aria-live="polite">
-            <div class="icon-circle success">
+          <div v-else class="reset-confirm" role="status" aria-live="polite">
+            <div class="reset-confirm__icon">
               <ion-icon :icon="checkmarkCircleOutline" aria-hidden="true" />
             </div>
-            <h1>Vérifiez votre boîte e-mail</h1>
-            <p>
-              Si un compte correspond à cette adresse, un lien de réinitialisation vient d’être
-              envoyé.
+            <h1 class="reset-confirm__title">Vérifiez votre boîte e-mail</h1>
+            <p class="reset-confirm__text">
+              Si un compte correspond à cette adresse, un lien de réinitialisation
+              vient d'être envoyé.
             </p>
-            <p class="spam-note">Pensez à vérifier vos courriers indésirables.</p>
-            <RouterLink class="primary-link" to="/connexion">Retourner à la connexion</RouterLink>
-          </section>
+            <p class="reset-confirm__hint">Pensez à vérifier vos courriers indésirables.</p>
+            <RouterLink class="reset-confirm__btn" to="/connexion">
+              Retour à la connexion
+            </RouterLink>
+          </div>
         </section>
       </main>
     </ion-content>
@@ -72,11 +75,15 @@ import {
   onIonViewDidLeave,
   onIonViewWillEnter,
 } from '@ionic/vue'
-import { arrowBackOutline, checkmarkCircleOutline } from 'ionicons/icons'
+import {
+  arrowBackOutline,
+  checkmarkCircleOutline,
+  mailOutline,
+} from 'ionicons/icons'
 import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
-import ErrorAlert from '@/components/ErrorAlert.vue'
+import ErrorMessage from '@/components/ErrorMessage.vue'
 import FormField from '@/components/FormField.vue'
 import PrimaryButton from '@/components/PrimaryButton.vue'
 import { envoyerLienReinitialisationMotDePasse } from '@/services/auth'
@@ -125,7 +132,7 @@ async function envoyer(): Promise<void> {
   } catch (error) {
     erreurGenerale.value = messageErreurClient(
       error,
-      'Impossible d’envoyer le lien. Vérifiez votre connexion puis réessayez.',
+      'Impossible d\'envoyer le lien. Vérifiez votre connexion puis réessayez.',
     )
   } finally {
     chargement.value = false
@@ -151,105 +158,144 @@ onIonViewDidLeave(reinitialiser)
 
 <style scoped>
 .reset-page {
-  --background: #f8fafc;
+  --background: var(--md-surface);
 }
+
 .reset-shell {
   width: min(100% - 32px, 440px);
-  min-height: 100%;
+  min-height: 100dvh;
   margin: 0 auto;
-  padding: 40px 0 32px;
+  padding: calc(env(safe-area-inset-top) + 40px) 0 calc(32px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
 }
-.brand {
+
+/* ═════════ BRAND ═════════ */
+.reset-brand {
   display: flex;
   align-items: center;
   gap: 10px;
   margin-bottom: 28px;
 }
-.brand-logo {
+
+.reset-brand__logo {
   width: 36px;
   height: 36px;
   border-radius: 10px;
   object-fit: cover;
+  box-shadow: var(--app-elevation-1);
 }
-.brand-name {
-  color: #111827;
-  font-size: 19px;
-  font-weight: 800;
+
+.reset-brand__name {
+  font: var(--typescale-title-lg);
+  color: var(--md-primary);
+  letter-spacing: -0.02em;
 }
+
+/* ═════════ CARD ═════════ */
 .reset-card {
-  padding: 22px;
-  background: #fff;
-  border: 1px solid #eef0f3;
-  border-radius: 18px;
-  box-shadow: 0 12px 34px rgba(15, 23, 42, 0.06);
+  padding: 24px 22px;
+  border-radius: var(--app-radius-lg);
+  background: var(--md-surface-container-lowest);
+  box-shadow: var(--app-elevation-2);
 }
-.back-link {
+
+.reset-back {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   margin-bottom: 24px;
-  color: #4b5563;
-  font-size: 13px;
-  font-weight: 600;
+  color: var(--md-on-surface-variant);
+  font: var(--typescale-label-md);
+  font-weight: 500;
   text-decoration: none;
+  transition: color var(--duration-short) var(--ease-standard);
 }
-.content {
-  display: grid;
-  gap: 18px;
+.reset-back:hover { color: var(--md-primary); }
+.reset-back ion-icon { font-size: 16px; }
+
+/* ═════════ CONTENT ═════════ */
+.reset-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
-.icon-circle {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  color: #2563eb;
-  background: #eff6ff;
-  border-radius: 16px;
-  font-size: 24px;
-}
-.heading h1,
-.confirmation h1 {
+
+.reset-heading__title {
   margin: 0 0 8px;
-  color: #111827;
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: -0.5px;
+  font: var(--typescale-headline-md);
+  color: var(--md-on-surface);
+  letter-spacing: -0.025em;
 }
-.heading p,
-.confirmation p {
+
+.reset-heading__text {
   margin: 0;
-  color: #6b7280;
-  font-size: 14px;
+  font: var(--typescale-body-md);
+  color: var(--md-on-surface-variant);
   line-height: 1.55;
 }
-.form {
+
+.reset-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ═════════ CONFIRMATION ═════════ */
+.reset-confirm {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  animation: m3-fade-up var(--duration-emphasized) var(--ease-emphasized) both;
+}
+
+.reset-confirm__icon {
   display: grid;
-  gap: 8px;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+  animation: m3-scale-in var(--duration-emphasized) var(--ease-emphasized) both;
 }
-.confirmation {
-  display: grid;
-  justify-items: start;
-  gap: 14px;
+.reset-confirm__icon ion-icon { font-size: 28px; }
+
+.reset-confirm__title {
+  margin: 0;
+  font: var(--typescale-headline-md);
+  color: var(--md-on-surface);
+  letter-spacing: -0.025em;
 }
-.success {
-  color: #15803d;
-  background: #f0fdf4;
+
+.reset-confirm__text {
+  margin: 0;
+  font: var(--typescale-body-md);
+  color: var(--md-on-surface-variant);
+  line-height: 1.55;
 }
-.spam-note {
-  font-size: 13px !important;
+
+.reset-confirm__hint {
+  margin: 0;
+  font: var(--typescale-label-md);
+  color: var(--md-on-surface-variant);
+  font-weight: 400;
 }
-.primary-link {
+
+.reset-confirm__btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-height: 48px;
-  margin-top: 8px;
-  color: #fff;
-  background: #2563eb;
-  border-radius: 12px;
-  font-size: 14px;
-  font-weight: 700;
+  height: 48px;
+  margin-top: 12px;
+  border-radius: var(--app-radius-md);
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  font: var(--typescale-label-lg);
   text-decoration: none;
+  transition: transform var(--duration-short) var(--ease-emphasized);
 }
+.reset-confirm__btn:active { transform: scale(0.98); }
 </style>

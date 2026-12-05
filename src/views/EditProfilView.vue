@@ -1,6 +1,6 @@
 <template>
   <ion-page>
-    <ion-header class="edit-profile-header">
+    <ion-header class="app-header">
       <ion-toolbar>
         <ion-buttons slot="start">
           <ion-back-button default-href="/profil" text="" />
@@ -9,25 +9,28 @@
       </ion-toolbar>
     </ion-header>
 
-    <ion-content class="edit-profile-content">
-      <main class="edit-profile-main">
-        <ErrorAlert :message="erreur" />
+    <ion-content class="edit-content">
+      <main class="edit-main">
+        <ErrorMessage :message="erreur" />
 
-        <section class="profile-card">
-          <div class="avatar-wrap">
+        <section class="edit-card">
+          <div class="edit-avatar-wrap">
             <button
-              class="avatar-preview"
               type="button"
+              class="edit-avatar"
               :disabled="chargement"
               aria-label="Choisir une photo de profil"
               @click="photoSheetOuvert = true"
             >
-              <img v-if="photoProfil" :src="photoProfil" alt="">
+              <img v-if="photoProfil" :src="photoProfil" alt="" />
               <span v-else>{{ initiale }}</span>
             </button>
-            <span class="avatar-edit-icon" aria-hidden="true"><ion-icon :icon="cameraOutline" /></span>
+            <span class="edit-avatar__badge" aria-hidden="true">
+              <ion-icon :icon="cameraOutline" />
+            </span>
           </div>
-          <div class="form-card">
+
+          <div class="edit-form">
             <FormField
               id="nom"
               v-model="nom"
@@ -47,23 +50,21 @@
           </div>
         </section>
 
-        <ion-action-sheet
-          :is-open="photoSheetOuvert"
-          header="Photo de profil"
-          :buttons="photoSheetButtons"
-          @did-dismiss="photoSheetOuvert = false"
+        <PrimaryButton
+          label="Enregistrer"
+          size="lg"
+          :loading="chargement"
+          :disabled="chargement"
+          @click="enregistrer"
         />
-
-        <!-- Bouton Enregistrer, directement dans le flux -->
-        <div class="save-block">
-          <PrimaryButton
-            label="Enregistrer"
-            :loading="chargement"
-            :disabled="chargement"
-            @click="enregistrer"
-          />
-        </div>
       </main>
+
+      <ion-action-sheet
+        :is-open="photoSheetOuvert"
+        header="Photo de profil"
+        :buttons="photoSheetButtons"
+        @did-dismiss="photoSheetOuvert = false"
+      />
     </ion-content>
   </ion-page>
 </template>
@@ -73,13 +74,16 @@ import { computed, onMounted, ref, watch } from 'vue'
 import type { CountryCode } from 'libphonenumber-js/max'
 import { useRouter } from 'vue-router'
 import { Capacitor } from '@capacitor/core'
-import { IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonContent, IonIcon, IonActionSheet } from '@ionic/vue'
+import {
+  IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton,
+  IonTitle, IonContent, IonIcon, IonActionSheet,
+} from '@ionic/vue'
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera'
 import { cameraOutline, imageOutline } from 'ionicons/icons'
 import FormField from '@/components/FormField.vue'
 import TelephoneInput from '@/components/TelephoneInput.vue'
 import PrimaryButton from '@/components/PrimaryButton.vue'
-import ErrorAlert from '@/components/ErrorAlert.vue'
+import ErrorMessage from '@/components/ErrorMessage.vue'
 import { useAuthStore } from '@/stores/auth'
 import { mettreAJourProfil } from '@/services/utilisateurs'
 import { estAnnulation, messageErreurClient } from '@/utils/errors'
@@ -103,7 +107,9 @@ watch([telephone, codePays], () => {
   telephoneErreur.value = ''
 })
 
-const initiale = computed(() => (nom.value || auth.profil?.nom || auth.utilisateur?.email || 'U').charAt(0).toUpperCase())
+const initiale = computed(() =>
+  (nom.value || auth.profil?.nom || auth.utilisateur?.email || 'U').charAt(0).toUpperCase(),
+)
 
 onMounted(() => {
   nom.value = auth.profil?.nom || auth.utilisateur?.displayName || ''
@@ -133,7 +139,6 @@ async function selectionnerPhoto(source: CameraSource) {
       width: 640,
     })
     if (!resultat.dataUrl) return
-
     const photo = await compresserImage(resultat.dataUrl, 640)
     if (photo.length >= 400000) throw new Error('La photo est trop volumineuse. Choisissez une image plus légère.')
     photoProfil.value = photo
@@ -143,8 +148,16 @@ async function selectionnerPhoto(source: CameraSource) {
 }
 
 const photoSheetButtons = [
-  { text: 'Choisir dans la galerie', icon: imageOutline, handler: () => { void selectionnerPhoto(CameraSource.Photos) } },
-  { text: 'Prendre une photo', icon: cameraOutline, handler: () => { void selectionnerPhoto(CameraSource.Camera) } },
+  {
+    text: 'Choisir dans la galerie',
+    icon: imageOutline,
+    handler: () => { void selectionnerPhoto(CameraSource.Photos) },
+  },
+  {
+    text: 'Prendre une photo',
+    icon: cameraOutline,
+    handler: () => { void selectionnerPhoto(CameraSource.Camera) },
+  },
 ]
 
 async function enregistrer() {
@@ -175,7 +188,7 @@ async function enregistrer() {
     auth.profil = profilMisAJour
     await router.replace('/profil')
   } catch (e) {
-    erreur.value = messageErreurClient(e, 'Impossible d’enregistrer les modifications')
+    erreur.value = messageErreurClient(e, 'Impossible d\'enregistrer les modifications')
   } finally {
     chargement.value = false
   }
@@ -192,91 +205,83 @@ function validerTelephone(): void {
 </script>
 
 <style scoped>
-.edit-profile-content {
-  --background: #f5f7fb;
+.edit-content {
+  --background: var(--md-surface);
 }
-.edit-profile-main {
-  width: min(680px, 100%);
-  margin: auto;
-  padding: 16px 14px 32px;
-}
-.general-error { display: block; margin-bottom: 12px; }
 
-.profile-card {
-  display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
-  align-items: start;
-  gap: 18px;
-  background: var(--app-surface);
-  border: 1px solid var(--app-border);
-  border-radius: 18px;
-  padding: 18px;
-  margin-bottom: 16px;
+.edit-main {
+  width: min(640px, 100%);
+  margin: 0 auto;
+  padding: 20px 16px calc(120px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
-.avatar-wrap {
+
+.edit-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px;
+  border-radius: var(--app-radius-md);
+  background: var(--md-surface-container-lowest);
+  box-shadow: var(--app-elevation-1);
+}
+
+/* ═════════ AVATAR ═════════ */
+.edit-avatar-wrap {
   position: relative;
-  width: 68px;
-  height: 68px;
-  flex: 0 0 68px;
-  margin-top: 5px;
+  display: flex;
+  justify-content: center;
 }
-.avatar-preview {
+
+.edit-avatar {
   position: relative;
   display: grid;
   place-items: center;
-  box-sizing: border-box;
-  aspect-ratio: 1;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
+  width: 96px;
+  height: 96px;
   padding: 0;
   border: 0;
-  cursor: pointer;
-  appearance: none;
   border-radius: 50%;
-  background: linear-gradient(135deg, #2563eb, #60a5fa);
-  color: white;
-  font-size: 24px;
-  font-weight: 800;
-  box-shadow: 0 8px 18px rgba(37,99,235,.18);
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--md-primary), var(--md-primary-fixed-dim));
+  color: var(--md-on-primary);
+  font: var(--typescale-headline-md);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--app-elevation-2);
+  transition: transform var(--duration-short) var(--ease-emphasized);
 }
-.avatar-preview img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; min-width: 100%; min-height: 100%; object-fit: cover; object-position: center; }
-.avatar-preview:focus-visible { outline: 3px solid var(--ion-color-primary); outline-offset: 3px; }
-.avatar-edit-icon {
+.edit-avatar:active { transform: scale(0.96); }
+.edit-avatar img {
   position: absolute;
-  right: -2px;
-  bottom: -2px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.edit-avatar__badge {
+  position: absolute;
+  right: calc(50% - 48px - 4px);
+  bottom: 0;
   display: grid;
   place-items: center;
-  width: 25px;
-  height: 25px;
-  border: 2px solid var(--app-surface);
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  background: var(--ion-color-primary);
-  color: white;
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  border: 2px solid var(--md-surface-container-lowest);
   pointer-events: none;
 }
-.avatar-edit-icon ion-icon { font-size: 13px; }
-.form-card {
-  min-width: 0;
-  padding: 0;
-}
-.form-card :deep(.telephone-field) { margin-bottom: 0; }
+.edit-avatar__badge ion-icon { font-size: 14px; }
 
-@media (max-width: 440px) {
-  .profile-card { grid-template-columns: 1fr; gap: 16px; }
-  .avatar-wrap { justify-self: center; margin: 0; }
-  .form-card { width: 100%; }
-}
-
-/* Bloc du bouton Enregistrer, juste au-dessus de "Supprimer mon compte" */
-.save-block {
-  margin-top: 16px;
-}
-.save-block :deep(ion-button) {
-  margin: 0;
-  height: 48px;
-  font-weight: 700;
-  --border-radius: 12px;
+/* ═════════ FORM ═════════ */
+.edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 </style>

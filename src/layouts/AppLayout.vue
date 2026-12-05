@@ -3,32 +3,65 @@
     <ion-tabs>
       <ion-router-outlet />
 
-      <ion-tab-bar slot="bottom">
-        <ion-tab-button tab="accueil" href="/accueil">
-          <ion-icon :icon="homeOutline" />
-          <ion-label>Accueil</ion-label>
+      <ion-tab-bar slot="bottom" class="tab-bar">
+        <ion-tab-button tab="accueil" href="/accueil" class="tab-btn">
+          <div class="tab-inner">
+            <div class="tab-icon-wrap">
+              <span class="tab-pill" aria-hidden="true" />
+              <ion-icon :icon="homeOutline" class="tab-icon" />
+            </div>
+            <ion-label class="tab-label">Accueil</ion-label>
+          </div>
         </ion-tab-button>
 
-        <ion-tab-button tab="favoris" href="/favoris">
-          <ion-icon :icon="heartOutline" />
-          <ion-label>Favoris</ion-label>
+        <ion-tab-button tab="favoris" href="/favoris" class="tab-btn">
+          <div class="tab-inner">
+            <div class="tab-icon-wrap">
+              <span class="tab-pill" aria-hidden="true" />
+              <ion-icon :icon="heartOutline" class="tab-icon" />
+            </div>
+            <ion-label class="tab-label">Favoris</ion-label>
+          </div>
         </ion-tab-button>
 
-        <ion-tab-button tab="publier" href="/publier" class="publish-tab" aria-label="Publier une annonce">
-          <span class="publish-circle">
-            <ion-icon :icon="add" />
-          </span>
+        <ion-tab-button
+          tab="publier"
+          href="/publier"
+          class="tab-btn tab-btn--fab"
+          aria-label="Publier une annonce"
+        >
+          <div class="tab-inner">
+            <button type="button" class="publish-fab" aria-hidden="true" tabindex="-1">
+              <ion-icon :icon="add" class="publish-fab__icon" />
+            </button>
+            <ion-label class="tab-label tab-label--fab">Publier</ion-label>
+          </div>
         </ion-tab-button>
 
-        <ion-tab-button tab="mes-annonces" href="/mes-annonces">
-          <ion-icon :icon="listOutline" />
-          <ion-label>Publiées</ion-label>
+        <ion-tab-button tab="mes-annonces" href="/mes-annonces" class="tab-btn">
+          <div class="tab-inner">
+            <div class="tab-icon-wrap">
+              <span class="tab-pill" aria-hidden="true" />
+              <ion-icon :icon="listOutline" class="tab-icon" />
+            </div>
+            <ion-label class="tab-label">Publiées</ion-label>
+          </div>
         </ion-tab-button>
 
-        <ion-tab-button tab="profil" href="/profil">
-          <ion-icon :icon="personOutline" />
-          <ion-label>Profil</ion-label>
-          <ion-badge v-if="badgeProfil" color="danger" class="dot" aria-label="Profil ou notifications à voir" />
+        <ion-tab-button tab="profil" href="/profil" class="tab-btn">
+          <div class="tab-inner">
+            <div class="tab-icon-wrap">
+              <span class="tab-pill" aria-hidden="true" />
+              <ion-icon :icon="personOutline" class="tab-icon" />
+              <ion-badge
+                v-if="badgeProfil"
+                color="danger"
+                class="tab-dot"
+                aria-label="Profil ou notifications à voir"
+              />
+            </div>
+            <ion-label class="tab-label">Profil</ion-label>
+          </div>
         </ion-tab-button>
       </ion-tab-bar>
     </ion-tabs>
@@ -51,8 +84,6 @@ import { computed } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useNotificationsStore } from '@/stores/notifications'
 
-// Si le texte est coupé sur ton téléphone, remplace par 'Publiées'
-
 const auth = useAuthStore()
 const notifications = useNotificationsStore()
 
@@ -64,61 +95,215 @@ const badgeProfil = computed(() => {
 </script>
 
 <style scoped>
-ion-tab-bar {
-  --background: var(--app-surface);
-  --border: 1px solid var(--app-border);
-  --color: var(--app-text-secondary);
-  --color-selected: var(--ion-color-primary);
-  padding-bottom: env(safe-area-inset-bottom);
+/* ═════════════════════════════════════════════════════════════════════════
+   TAB BAR M3
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.tab-bar {
+  --background: var(--md-surface-container-lowest);
+  --border: none;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  overflow: visible;
+  box-shadow: 0 -2px 12px rgba(11, 28, 48, 0.06);
+  border-top: 1px solid var(--md-outline-variant);
 }
 
-/* 5 colonnes strictement égales : un label long n'élargit plus son bouton */
-ion-tab-button {
+@media (prefers-color-scheme: dark) {
+  .tab-bar {
+    box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.35);
+  }
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   TAB BUTTON
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.tab-btn {
+  --color: var(--md-on-surface-variant);
+  --color-selected: var(--md-on-secondary-container);
+  --padding-top: 0;
+  --padding-bottom: 0;
+  --padding-start: 0;
+  --padding-end: 0;
   flex: 1 1 0;
   min-width: 0;
   max-width: none;
+  overflow: visible;
+  transition: --color var(--duration-short) var(--ease-standard);
 }
 
-ion-tab-button ion-icon {
-  font-size: 24px;
+.tab-btn::part(native) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  overflow: visible;
 }
 
-ion-tab-button ion-label {
+.tab-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 2px 0;
+  width: 100%;
+  pointer-events: none;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   ICÔNE + PILL INDICATOR
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.tab-icon-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 32px;
+}
+
+.tab-pill {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 0;
+  height: 32px;
+  border-radius: var(--app-radius-pill);
+  background: var(--md-secondary-container);
+  opacity: 0;
+  transform: scaleX(0.4);
+  transition:
+    width var(--duration-medium) var(--ease-emphasized),
+    opacity var(--duration-medium) var(--ease-standard),
+    transform var(--duration-medium) var(--ease-emphasized);
+  pointer-events: none;
+}
+
+.tab-btn.tab-selected .tab-pill {
+  width: 56px;
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+.tab-icon {
+  position: relative;
+  z-index: 1;
+  font-size: 22px;
+  transition: color var(--duration-short) var(--ease-standard);
+}
+
+.tab-btn.tab-selected .tab-icon {
+  color: var(--md-on-secondary-container);
+  animation: m3-icon-bounce var(--duration-medium) var(--ease-emphasized);
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   LABEL
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.tab-label {
   max-width: 100%;
-  margin-top: 2px;
+  font: var(--typescale-label-sm);
+  color: var(--md-on-surface-variant);
+  margin: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font-size: 11px;
+  transition: color var(--duration-short) var(--ease-standard);
 }
 
-/* Bouton Publier : cercle plein, dans le flux, centré dans la colonne 3 */
-.publish-circle {
+.tab-btn.tab-selected .tab-label {
+  color: var(--md-on-secondary-container);
+  font-weight: 600;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   FAB CENTRAL (Publier)
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.tab-btn--fab::part(native) {
+  overflow: visible;
+}
+
+.tab-btn--fab .tab-inner {
+  gap: 4px;
+  padding-top: 0;
+  transform: translateY(-14px);
+}
+
+.publish-fab {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--ion-color-primary);
-  color: var(--ion-color-primary-contrast);
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--app-radius-md);
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  box-shadow:
+    0 4px 10px rgba(30, 58, 138, 0.22),
+    0 2px 4px rgba(30, 58, 138, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  pointer-events: none;
+  transition:
+    transform var(--duration-short) var(--ease-emphasized),
+    box-shadow var(--duration-medium) var(--ease-standard),
+    background var(--duration-short) var(--ease-standard);
 }
 
-.publish-circle ion-icon {
+.tab-btn--fab.tab-selected .publish-fab {
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  box-shadow:
+    0 6px 14px rgba(30, 58, 138, 0.32),
+    0 3px 6px rgba(30, 58, 138, 0.22);
+}
+
+.tab-btn--fab:active .publish-fab {
+  transform: scale(0.94);
+}
+
+.publish-fab__icon {
   font-size: 26px;
 }
 
-/* Point rouge (sans chiffre) */
-.dot {
-  min-width: 0;
-  width: 9px;
-  height: 9px;
-  padding: 0;
-  border-radius: 50%;
+.tab-label--fab {
+  transform: translateY(14px);
+  margin-top: 0;
 }
 
+.tab-btn--fab.tab-selected .tab-label--fab {
+  color: var(--md-primary);
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   BADGE (point rouge)
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.tab-dot {
+  position: absolute;
+  top: 4px;
+  right: 12px;
+  min-width: 0;
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--md-surface-container-lowest);
+  z-index: 2;
+  animation: m3-scale-in var(--duration-medium) var(--ease-emphasized) both;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   RESPONSIVE
+   ═════════════════════════════════════════════════════════════════════════ */
+
 @media (max-width: 360px) {
-  ion-tab-button ion-label {
-    font-size: 10px;
-  }
+  .tab-label { font-size: 10px; }
+  .tab-icon { font-size: 20px; }
+  .publish-fab { width: 48px; height: 48px; }
 }
 </style>

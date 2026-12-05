@@ -1,40 +1,43 @@
 <template>
   <ion-page>
-    <ion-header>
-      <ion-toolbar><ion-title>Notifications</ion-title></ion-toolbar>
+    <ion-header class="app-header">
+      <ion-toolbar>
+        <ion-title>Notifications</ion-title>
+      </ion-toolbar>
     </ion-header>
 
-    <ion-content class="notifications-content">
-      <main class="notifications-main">
-        <SkeletonLoading v-if="notifications.chargement" />
+    <ion-content class="notif-content">
+      <main class="notif-main">
+        <SkeletonLoading v-if="notifications.chargement" variant="list" :lignes="4" />
 
         <EmptyState
           v-else-if="!notifications.notifications.length"
           titre="Aucune notification"
-          message="Vous serez informé lorsqu’une annonce est signalée."
+          message="Vous serez informé lorsqu'une annonce est signalée."
+          :icon-name="notificationsOffOutline"
         />
 
-        <section v-else class="notification-list" aria-label="Liste des signalements">
+        <section v-else class="notif-list" aria-label="Liste des notifications">
           <article
             v-for="notification in notifications.notifications"
             :key="notification.id"
-            class="notification-card"
+            class="notif-card"
             role="button"
             tabindex="0"
             @click="ouvrirAnnonce(notification.annonceId)"
             @keydown.enter="ouvrirAnnonce(notification.annonceId)"
           >
-            <div class="notification-icon" aria-hidden="true">
+            <div class="notif-card__icon" aria-hidden="true">
               <ion-icon :icon="flagOutline" />
             </div>
 
-            <div class="notification-copy">
-              <span class="notification-label">Annonce signalée</span>
-              <h2>{{ notification.annonceTitre }}</h2>
-              <p>{{ formaterDate(notification.creeLe) }}</p>
+            <div class="notif-card__body">
+              <span class="notif-card__label">Annonce signalée</span>
+              <h2 class="notif-card__title">{{ notification.annonceTitre }}</h2>
+              <p class="notif-card__date">{{ formaterDate(notification.creeLe) }}</p>
             </div>
 
-            <ion-icon :icon="chevronForwardOutline" class="notification-chevron" aria-hidden="true" />
+            <ion-icon :icon="chevronForwardOutline" class="notif-card__chevron" aria-hidden="true" />
           </article>
         </section>
       </main>
@@ -48,7 +51,11 @@ import { useRouter } from 'vue-router'
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonIcon, onIonViewWillEnter,
 } from '@ionic/vue'
-import { chevronForwardOutline, flagOutline } from 'ionicons/icons'
+import {
+  chevronForwardOutline,
+  flagOutline,
+  notificationsOffOutline,
+} from 'ionicons/icons'
 import SkeletonLoading from '@/components/SkeletonLoading.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import { useNotificationsStore } from '@/stores/notifications'
@@ -78,80 +85,98 @@ function formaterDate(valeur: unknown): string {
 </script>
 
 <style scoped>
-.notifications-content {
-  --background: #f7f8fa;
+.notif-content {
+  --background: var(--md-surface);
 }
-.notifications-main {
+
+.notif-main {
   width: min(680px, 100%);
   margin: 0 auto;
-  padding: 16px 16px 100px;
+  padding: 20px 16px calc(120px + env(safe-area-inset-bottom));
 }
-.notification-list {
-  display: grid;
-  gap: 12px;
+
+.notif-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
-.notification-card {
+
+/* ═════════ CARD ═════════ */
+.notif-card {
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) 24px;
+  grid-template-columns: 48px 1fr auto;
   align-items: center;
   gap: 14px;
-  min-height: 92px;
   padding: 16px;
-  border: 1px solid #fecaca;
-  border-radius: 18px;
-  background: linear-gradient(135deg, #fff7f7 0%, #ffeded 100%);
-  box-shadow: 0 6px 18px rgba(185, 28, 28, 0.08);
+  border-radius: var(--app-radius-md);
+  background: var(--md-surface-container-lowest);
+  box-shadow: var(--app-elevation-1);
   cursor: pointer;
-  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
   -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--duration-medium) var(--ease-emphasized),
+    box-shadow var(--duration-medium) var(--ease-standard);
 }
-.notification-card:active {
-  transform: scale(0.985);
-  box-shadow: 0 3px 10px rgba(185, 28, 28, 0.10);
+
+.notif-card:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--app-elevation-2);
 }
-.notification-card:focus-visible {
-  outline: 3px solid rgba(239, 68, 68, 0.22);
+.notif-card:active {
+  transform: scale(0.99);
+  box-shadow: var(--app-elevation-1);
+}
+
+.notif-card:focus-visible {
+  outline: 2px solid var(--md-primary);
   outline-offset: 2px;
 }
-.notification-icon {
-  width: 48px;
-  height: 48px;
+
+.notif-card__icon {
   display: grid;
   place-items: center;
-  border-radius: 14px;
-  color: #b91c1c;
-  background: rgba(239, 68, 68, 0.12);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--md-error-container);
+  color: var(--md-on-error-container);
+  flex-shrink: 0;
 }
-.notification-icon ion-icon {
-  font-size: 24px;
-}
-.notification-copy {
+.notif-card__icon ion-icon { font-size: 24px; }
+
+.notif-card__body {
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
-.notification-label {
-  display: block;
-  margin-bottom: 4px;
-  color: #dc2626;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.55px;
+
+.notif-card__label {
+  font: var(--typescale-label-sm);
+  color: var(--md-error);
   text-transform: uppercase;
-}
-.notification-copy h2 {
-  margin: 0 0 6px;
-  color: #7f1d1d;
-  font-size: 17px;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
-.notification-copy p {
-  margin: 0;
-  color: #9f5252;
-  font-size: 12px;
+  letter-spacing: 0.06em;
   font-weight: 600;
 }
-.notification-chevron {
-  color: #b91c1c;
+
+.notif-card__title {
+  margin: 0;
+  font: var(--typescale-title-md);
+  color: var(--md-on-surface);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.notif-card__date {
+  margin: 0;
+  font: var(--typescale-label-md);
+  color: var(--md-on-surface-variant);
+  font-weight: 400;
+}
+
+.notif-card__chevron {
   font-size: 20px;
+  color: var(--md-on-surface-variant);
+  flex-shrink: 0;
 }
 </style>

@@ -1,40 +1,192 @@
-/* Styles transversaux : à garder petit */
-.ion-palette-dark ion-content {
-  --background: var(--ion-background-color) !important;
-  color: var(--ion-text-color);
+/* ============================================================================
+   Dealio v3 — Global Styles (M3)
+   Base + utilitaires transversaux. Tokens M3 uniquement.
+   ============================================================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
-.ion-palette-dark ion-toolbar {
+html,
+body {
+  font-family: var(--font-family-base);
+  background: var(--app-bg);
+  color: var(--app-text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition:
+    background-color var(--duration-medium) var(--ease-standard),
+    color var(--duration-medium) var(--ease-standard);
+}
+
+ion-app,
+ion-page {
+  background: var(--app-bg);
+}
+
+ion-content {
+  --background: var(--app-bg);
+  color: var(--app-text);
+  font-family: var(--font-family-base);
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   TYPOGRAPHIE
+   ═════════════════════════════════════════════════════════════════════════ */
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-family-base);
+  color: var(--app-text);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.app-title {
+  margin: 0;
+  font: var(--typescale-headline-lg);
+  letter-spacing: -0.03em;
+  color: var(--app-text);
+}
+
+.app-subtitle {
+  margin: 6px 0 0;
+  color: var(--app-text-secondary);
+  font: var(--typescale-body-md);
+}
+
+.muted { color: var(--app-text-secondary); }
+
+.ellipsis {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   HEADERS
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.app-header ion-toolbar,
+ion-header.app-header ion-toolbar {
   --background: var(--app-surface);
+  --border-width: 0 0 1px 0;
   --border-color: var(--app-border);
-  color: var(--ion-text-color);
+  --min-height: 58px;
+  --color: var(--app-text);
+  padding-top: env(safe-area-inset-top);
+}
+
+.app-header ion-title {
+  font: var(--typescale-title-lg);
+  letter-spacing: -0.02em;
+  color: var(--app-text);
+}
+
+.app-header ion-back-button,
+.app-header ion-button {
+  --color: var(--app-text);
+}
+
+.app-header--transparent ion-toolbar {
+  --background: transparent;
+  --border-width: 0;
+}
+
+.page-main {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+}
+
+.page-main--tab {
+  padding-bottom: calc(104px + env(safe-area-inset-bottom));
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   SURFACES
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.surface-card {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-lg);
+  box-shadow: var(--app-elevation-1);
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 12px;
+}
+.section-heading h2 {
+  margin: 0;
+  font: var(--typescale-headline-sm);
+  letter-spacing: -0.02em;
+}
+
+.section-label {
+  margin: 0 0 8px;
+  color: var(--app-text-secondary);
+  font: var(--typescale-label-md);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   PILLS & BADGES
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 4px 10px;
+  border-radius: var(--app-radius-pill);
+  background: var(--app-surface-muted);
+  color: var(--app-text-secondary);
+  font: var(--typescale-label-md);
+  line-height: 1;
+  white-space: nowrap;
+}
+.pill ion-icon { font-size: 15px; }
+
+.pill--primary { background: var(--app-primary-soft); color: var(--app-primary); }
+.pill--success { background: var(--app-accent-soft); color: var(--app-accent-strong); }
+
+.pill--count {
+  min-width: 24px;
+  padding: 4px 8px;
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+  font: var(--typescale-label-sm);
 }
 
 .app-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   background: var(--app-badge-background);
   color: var(--app-badge-color);
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-ion-skeleton-text {
-  --background: var(--app-skeleton-background);
-  --background-rgb: var(--app-skeleton-rgb);
+  font: var(--typescale-label-sm);
 }
 
 .app-badge--category {
   background: var(--app-badge-category-background);
   color: var(--app-badge-category-color);
   text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .app-badge--status {
-  border-radius: 6px;
+  border-radius: var(--app-radius-pill);
   font-size: 10px;
   text-transform: uppercase;
 }
@@ -49,116 +201,233 @@ ion-skeleton-text {
   color: var(--app-badge-danger-color);
 }
 
+.badge-sale { background: var(--app-amber-soft); color: var(--app-amber); }
+.badge-rent { background: var(--app-badge-category-background); color: var(--app-badge-category-color); }
+.badge-conclu { background: var(--app-badge-background); color: var(--app-badge-color); }
+
+/* ═════════════════════════════════════════════════════════════════════════
+   CHIPS (filtres horizontaux)
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.chip-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0 4px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.chip-row::-webkit-scrollbar { display: none; }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-pill);
+  background: var(--app-surface);
+  color: var(--app-text);
+  font: var(--typescale-label-md);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--duration-short) var(--ease-standard),
+    border-color var(--duration-short) var(--ease-standard),
+    color var(--duration-short) var(--ease-standard),
+    transform var(--duration-short) var(--ease-emphasized);
+  -webkit-tap-highlight-color: transparent;
+}
+.chip:active { transform: scale(0.96); }
+
+.chip--active {
+  border-color: transparent;
+  background: var(--app-primary);
+  color: var(--app-button-primary-color);
+  box-shadow: var(--app-elevation-1);
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   BOUTONS IONIC
+   ═════════════════════════════════════════════════════════════════════════ */
+
+ion-button {
+  --border-radius: var(--app-radius-md);
+  font-family: var(--font-family-base);
+  font: var(--typescale-label-lg);
+  letter-spacing: 0;
+  text-transform: none;
+}
+ion-button::part(native) {
+  border-radius: var(--app-radius-md);
+  transition:
+    transform var(--duration-short) var(--ease-emphasized),
+    background-color var(--duration-short) var(--ease-standard);
+}
+ion-button:active::part(native) { transform: scale(0.98); }
+
+/* ═════════════════════════════════════════════════════════════════════════
+   BOUTONS APP (.app-btn)
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.app-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--app-radius-md);
+  font-family: inherit;
+  font: var(--typescale-label-lg);
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform var(--duration-short) var(--ease-emphasized),
+    background var(--duration-short) var(--ease-standard),
+    box-shadow var(--duration-medium) var(--ease-standard);
+  -webkit-tap-highlight-color: transparent;
+}
+.app-btn:active { transform: scale(0.97); }
+.app-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+.app-btn--primary {
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  box-shadow: var(--app-elevation-1);
+}
+.app-btn--primary:hover { box-shadow: var(--app-elevation-2); }
+
+.app-btn--soft {
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+}
+
+.app-btn--ghost {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  color: var(--app-text);
+}
+
+.app-btn--danger {
+  background: var(--app-danger-surface);
+  color: var(--app-danger);
+}
+
+.app-btn--success {
+  background: var(--app-accent-soft);
+  color: var(--app-accent-strong);
+}
+
+.app-btn--block { width: 100%; }
+
+/* ═════════════════════════════════════════════════════════════════════════
+   ION-BUTTON VARIANTS
+   ═════════════════════════════════════════════════════════════════════════ */
+
 ion-button.app-button-secondary {
   --background: var(--app-button-secondary-background);
   --background-activated: var(--app-button-secondary-pressed);
   --color: var(--app-button-secondary-color);
 }
-
 ion-button.app-button-outline {
   --background: var(--app-button-outline-background);
   --background-activated: var(--app-button-outline-pressed);
   --border-color: var(--app-button-outline-border);
   --color: var(--app-button-outline-color);
 }
-
 ion-button.app-button-primary {
   --background: var(--app-button-primary-background);
   --background-activated: var(--app-button-primary-pressed);
   --color: var(--app-button-primary-color);
 }
 
-.ion-palette-dark .detail-header ion-toolbar {
-  --background: transparent;
-}
+/* ═════════════════════════════════════════════════════════════════════════
+   ICON BUTTON
+   ═════════════════════════════════════════════════════════════════════════ */
 
-.ion-palette-dark :is(
-  .card,
-  .favori-card,
-  .notification-card,
-  .profile-card,
-  .form-card,
-  .reset-card,
-  .google-button,
-  .action-bar,
-  .identity-card,
-  .details-card,
-  .preferences-card,
-  .actions-card
-) {
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--app-border);
+  border-radius: 50%;
   background: var(--app-surface);
-  border-color: var(--app-border);
-  color: var(--ion-text-color);
+  color: var(--app-text);
+  cursor: pointer;
+  transition:
+    background var(--duration-short) var(--ease-standard),
+    transform var(--duration-short) var(--ease-emphasized);
+  -webkit-tap-highlight-color: transparent;
+}
+.icon-button:active { transform: scale(0.94); }
+.icon-button ion-icon { font-size: 21px; }
+
+.icon-button--glass {
+  border-color: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--app-text);
+  box-shadow: var(--app-elevation-1);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
-.ion-palette-dark :is(
-  .brand-name,
-  .heading h1,
-  .confirmation h1,
-  .card-title,
-  .price-value,
-  .favori-copy h2,
-  .notification-copy h2,
-  .profile-card-copy h2,
-  .title-block h1,
-  .info-row,
-  .description,
-  .section-header h2,
-  .field label,
-  .country-trigger,
-  .detail-row strong,
-  .identity-copy h1,
-  .preference-copy strong,
-  .google-button,
-  .btn-secondary
-) {
-  color: var(--ion-text-color);
+.icon-button--danger {
+  background: var(--app-danger-surface);
+  border-color: transparent;
+  color: var(--app-danger);
 }
 
-.ion-palette-dark :is(.quick-info, .contact-section, .divider, .notification-card) {
-  border-color: var(--app-border);
+/* ═════════════════════════════════════════════════════════════════════════
+   FORMULAIRES
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.field-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 7px;
+}
+.field-label label,
+.field > label {
+  color: var(--app-text);
+  font: var(--typescale-label-lg);
+  letter-spacing: 0;
+}
+.field-label .label-action {
+  color: var(--app-primary);
+  font: var(--typescale-label-md);
+  text-decoration: none;
+}
+.field { margin-bottom: 16px; }
+
+.field-error {
+  margin: 6px 0 0;
+  color: var(--app-danger);
+  font: var(--typescale-label-md);
 }
 
-.ion-palette-dark .notification-card {
-  background: linear-gradient(135deg, #301f22 0%, #382326 100%);
+.field-hint {
+  margin: 6px 0 0;
+  color: var(--app-text-muted);
+  font: var(--typescale-label-md);
+  font-weight: 400;
 }
 
-.ion-palette-dark :is(.card-media, .hero, .thumbnail, .photo-card, .add-photo) {
-  background-color: var(--app-field-background);
-}
-
-.ion-palette-dark .success-toast {
-  --background: #123226;
-  --color: #a7f3d0;
-  --border-color: #235d45;
-}
-
-.ellipsis {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.ratio-4-3 {
-  aspect-ratio: 4 / 3;
-  width: 100%;
-  object-fit: cover;
-}
-
-.success-toast {
-  --background: #ecfdf5;
-  --color: #166534;
-  --border-radius: 14px;
-  --border-style: solid;
-  --border-width: 1px;
-  --border-color: #bbf7d0;
-  --box-shadow: 0 10px 30px rgba(22, 101, 52, 0.18);
-  font-weight: 700;
-}
-
-/* Shared interaction states for form fields and their visual wrappers. */
+/* Focus states transversaux */
 :is(.input-wrap, .phone-row, .ville-control, .categorie-select-wrap, .select-wrap, .price-input) {
-  transition: background-color 200ms cubic-bezier(0.4, 0, 0.2, 1), border-color 200ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    background-color var(--duration-short) var(--ease-standard),
+    border-color var(--duration-short) var(--ease-standard),
+    box-shadow var(--duration-short) var(--ease-standard);
 }
 
 @media (hover: hover) {
@@ -170,13 +439,13 @@ ion-button.app-button-primary {
 
 :is(.input-wrap, .phone-row, .ville-control, .categorie-select-wrap, .select-wrap, .price-input):focus-within:not(.has-error) {
   background-color: var(--app-field-background-hover);
-  border-color: var(--ion-color-primary);
+  border-color: var(--app-primary);
   box-shadow: var(--app-field-focus-shadow);
 }
 
 :is(.input-wrap, .phone-row, .ville-control, .categorie-select-wrap, .select-wrap, .price-input):has(:disabled) {
   cursor: not-allowed;
-  background-color: #f3f4f6;
+  opacity: 0.6;
 }
 
 ion-input,
@@ -185,49 +454,21 @@ ion-select,
 input,
 textarea,
 select {
-  --highlight-color-focused: var(--ion-color-primary);
+  --highlight-color-focused: var(--app-primary);
   --border-color: var(--app-field-border);
   --border-radius: var(--app-radius);
   --highlight-height: 1.5px;
-  transition: background-color 200ms cubic-bezier(0.4, 0, 0.2, 1), border-color 200ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  font-family: var(--font-family-base);
+  transition:
+    background-color var(--duration-short) var(--ease-standard),
+    border-color var(--duration-short) var(--ease-standard),
+    box-shadow var(--duration-short) var(--ease-standard);
 }
 
 ion-input { cursor: text; }
 ion-textarea { cursor: text; }
 ion-select, select { cursor: pointer; }
 
-@media (hover: hover) {
-  ion-input:not(:disabled):not(.has-error):hover,
-  ion-textarea:not(:disabled):not(.has-error):hover,
-  ion-select:not(:disabled):hover,
-  input:not(:disabled):hover,
-  textarea:not(:disabled):hover,
-  select:not(:disabled):hover {
-    --background: var(--app-field-background-hover);
-    --border-color: var(--app-field-border-hover);
-  }
-}
-
-ion-input:focus-within,
-ion-textarea:focus-within,
-ion-select:focus-within,
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible {
-  --border-color: var(--ion-color-primary);
-  --highlight-color-focused: var(--ion-color-primary);
-  --background: var(--app-field-background-hover);
-}
-
-ion-textarea:focus-within { border-color: var(--ion-color-primary); }
-@media (hover: hover) {
-  ion-textarea:not(:disabled):not(.has-error):hover { border-color: var(--app-field-border-hover); }
-}
-
-.field > ion-input:focus-within,
-.field > ion-textarea:focus-within {
-  box-shadow: var(--app-field-focus-shadow);
-}
 ion-input:disabled,
 ion-textarea:disabled,
 ion-select:disabled,
@@ -235,37 +476,107 @@ input:disabled,
 textarea:disabled,
 select:disabled {
   cursor: not-allowed;
-  opacity: 0.56;
-}
-
-ion-input:disabled:hover,
-ion-textarea:disabled:hover,
-ion-select:disabled:hover,
-input:disabled:hover,
-textarea:disabled:hover,
-select:disabled:hover {
-  background-color: var(--app-field-background);
-  border-color: var(--app-field-border);
-  box-shadow: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :is(.input-wrap, .phone-row, .ville-control, .categorie-select-wrap, .select-wrap, .price-input),
-  ion-input,
-  ion-textarea,
-  ion-select,
-  input,
-  textarea,
-  select {
-    transition-duration: 0.01ms !important;
-  }
+  opacity: 0.6;
 }
 
 input:-webkit-autofill,
 input:-webkit-autofill:focus,
 ion-input input:-webkit-autofill,
 ion-input input:-webkit-autofill:focus {
-  -webkit-text-fill-color: var(--ion-text-color);
+  -webkit-text-fill-color: var(--app-text);
   -webkit-box-shadow: 0 0 0 1000px var(--app-surface) inset;
   transition: background-color 9999s ease-out 0s;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   IONIC OVERRIDES
+   ═════════════════════════════════════════════════════════════════════════ */
+
+ion-skeleton-text {
+  --background: var(--app-skeleton-background);
+  --background-rgb: var(--app-skeleton-rgb);
+  border-radius: var(--app-radius-sm);
+}
+
+ion-back-button {
+  --color: var(--app-text);
+  --icon-font-size: 22px;
+}
+
+ion-toggle {
+  --track-background: var(--app-border-strong);
+  --track-background-checked: var(--app-primary);
+  --handle-background: #ffffff;
+  --handle-background-checked: #ffffff;
+}
+
+ion-refresher ion-refresher-content {
+  --color: var(--app-primary);
+}
+
+ion-searchbar {
+  --background: var(--app-field-background);
+  --color: var(--app-text);
+  --placeholder-color: var(--app-text-muted);
+  --icon-color: var(--app-text-muted);
+  --border-radius: var(--app-radius);
+  --box-shadow: none;
+}
+
+ion-modal {
+  --background: var(--app-bg);
+  --border-radius: var(--app-radius-xl);
+}
+
+ion-action-sheet {
+  --backdrop-opacity: 0.42;
+}
+ion-action-sheet .action-sheet-group {
+  background: var(--app-surface);
+  border-radius: var(--app-radius-xl) var(--app-radius-xl) 0 0;
+}
+ion-action-sheet .action-sheet-button {
+  color: var(--app-text);
+  font-family: var(--font-family-base);
+}
+
+ion-toast.success-toast {
+  --background: var(--md-secondary-container);
+  --color: var(--md-on-secondary-container);
+  --border-radius: var(--app-radius-md);
+  --box-shadow: var(--app-elevation-3);
+  font: var(--typescale-label-lg);
+}
+ion-toast.error-toast {
+  --background: var(--md-error-container);
+  --color: var(--md-on-error-container);
+  --border-radius: var(--app-radius-md);
+  --box-shadow: var(--app-elevation-3);
+  font: var(--typescale-label-lg);
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   UTILITAIRES
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.ratio-4-3 {
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  object-fit: cover;
+}
+
+.stack-8  { display: grid; gap: 8px; }
+.stack-12 { display: grid; gap: 12px; }
+.stack-16 { display: grid; gap: 16px; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

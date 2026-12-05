@@ -20,6 +20,8 @@ import '@ionic/vue/css/palettes/dark.class.css'
 
 /* Thème */
 import './theme/variables.css'
+import './theme/motion.css'       
+import './theme/m3-helpers.css'   
 import './theme/global.css'
 
 const pinia = createPinia()
