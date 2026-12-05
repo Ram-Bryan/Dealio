@@ -2,171 +2,70 @@
   <ion-page>
     <ion-content class="auth-page">
       <main class="auth-shell">
-        <!-- ============================ CONNEXION ============================ -->
-        <template v-if="mode === 'connexion'">
-          <section class="login-head">
-            <div class="login-logo">
-              <img src="/icon-app.png" alt="Dealio">
-            </div>
-            <h1>Bon retour sur Dealio</h1>
-            <p>Dealez les meilleures offres autour de vous.</p>
-          </section>
-
-          <form class="login-form" novalidate @submit.prevent="agirEmail">
-            <FormField
-              id="email"
-              v-model="email"
-              label="Adresse e-mail"
-              type="email"
-              placeholder="exemple@dealio.com"
-              :icon="mailOutline"
-              autocomplete="email"
-              :error="emailErreur"
-              @blur="validerEmail"
-            />
-
-            <FormField
-              id="password"
-              v-model="motDePasse"
-              label="Mot de passe"
-              type="password"
-              placeholder="Votre mot de passe"
-              :icon="lockClosedOutline"
-              autocomplete="current-password"
-              password-toggle
-              :error="passwordErreur"
-              @blur="validerMotDePasse"
-            >
-              <template #label-action>
-                <RouterLink class="label-action" to="/mot-de-passe-oublie">Mot de passe oublié ?</RouterLink>
-              </template>
-            </FormField>
-
-            <ErrorAlert :message="erreurGenerale" />
-
-            <PrimaryButton
-              type="submit"
-              label="Se connecter"
-              :loading="chargement"
-              :disabled="chargement || chargementGoogle"
-            />
-          </form>
-
-          <div class="separator"><span>ou continuer avec</span></div>
-
-          <button type="button" class="google-button" :disabled="chargementGoogle" @click="agirGoogle">
-            <img class="google-icon" src="/google-logo.svg" alt="">
-            <span>{{ chargementGoogle ? 'Connexion…' : 'Continuer avec Google' }}</span>
-          </button>
-
-          <p class="switch-mode">
-            Pas encore de compte ?
-            <button type="button" @click="changerMode">Créer un compte</button>
-          </p>
-        </template>
-
-        <!-- ============================ INSCRIPTION ============================ -->
-        <template v-else>
-          <header class="signup-brand">
-            <img src="/icon-app.png" alt="" class="signup-logo">
-            <span>Dealio</span>
-          </header>
-
-          <section class="signup-head">
-            <h1>Créer un compte</h1>
-            <p>Rejoignez Dealio, vendez et trouvez en quelques secondes.</p>
-          </section>
-
-          <form class="signup-form" novalidate @submit.prevent="agirEmail">
-            <FormField
-              id="nom"
-              v-model="nom"
-              label="Nom complet"
-              placeholder="Ex : Rakoto Jean"
-              :icon="personOutline"
-              autocomplete="name"
-              :error="nomErreur"
-              @blur="validerNom"
-            />
-
-            <TelephoneInput
-              v-model="telephone"
-              v-model:indicatif="codePays"
-              label="Téléphone"
-              :error="telephoneErreur"
-              hide-icon
-              @blur="validerTelephone"
-            />
-
-            <FormField
-              id="email-inscription"
-              v-model="email"
-              label="Adresse e-mail"
-              type="email"
-              placeholder="nom@exemple.com"
-              :icon="mailOutline"
-              autocomplete="email"
-              :error="emailErreur"
-              @blur="validerEmail"
-            />
-
-            <FormField
-              id="password-inscription"
-              v-model="motDePasse"
-              label="Mot de passe"
-              type="password"
-              placeholder="Minimum 6 caractères"
-              :icon="lockClosedOutline"
-              autocomplete="new-password"
-              password-toggle
-              :error="passwordErreur"
-              @blur="validerMotDePasse"
-            />
-
-            <ErrorAlert :message="erreurGenerale" />
-
-            <div class="submit-spacer">
-              <PrimaryButton
-                type="submit"
-                label="Créer mon compte"
-                :loading="chargement"
-                :disabled="chargement || chargementGoogle"
-              />
-            </div>
-
-            <div class="separator"><span>ou</span></div>
-
-            <button type="button" class="google-button" :disabled="chargementGoogle" @click="agirGoogle">
-              <img class="google-icon" src="/google-logo.svg" alt="">
-              <span>{{ chargementGoogle ? 'Connexion…' : "S'inscrire avec Google" }}</span>
-            </button>
-          </form>
-
-          <p class="switch-mode switch-mode--signup">
-            Vous avez déjà un compte ?
-            <button type="button" @click="changerMode">Se connecter</button>
-          </p>
-        </template>
+        <Transition
+          :name="transitionName"
+          mode="out-in"
+        >
+          <AuthLoginView
+            v-if="mode === 'connexion'"
+            key="connexion"
+            :email="email"
+            :mot-de-passe="motDePasse"
+            :email-erreur="emailErreur"
+            :password-erreur="passwordErreur"
+            :erreur-generale="erreurGenerale"
+            :chargement="chargement"
+            :chargement-google="chargementGoogle"
+            @update:email="email = $event"
+            @update:mot-de-passe="motDePasse = $event"
+            @submit="agirEmail"
+            @google="agirGoogle"
+            @switch-mode="changerMode"
+            @valider-email="validerEmail"
+            @valider-mot-de-passe="validerMotDePasse"
+          />
+          <AuthSignupView
+            v-else
+            key="inscription"
+            :nom="nom"
+            :telephone="telephone"
+            :code-pays="codePays"
+            :email="email"
+            :mot-de-passe="motDePasse"
+            :nom-erreur="nomErreur"
+            :telephone-erreur="telephoneErreur"
+            :email-erreur="emailErreur"
+            :password-erreur="passwordErreur"
+            :erreur-generale="erreurGenerale"
+            :chargement="chargement"
+            :chargement-google="chargementGoogle"
+            @update:nom="nom = $event"
+            @update:telephone="telephone = $event"
+            @update:code-pays="codePays = $event"
+            @update:email="email = $event"
+            @update:mot-de-passe="motDePasse = $event"
+            @submit="agirEmail"
+            @google="agirGoogle"
+            @switch-mode="changerMode"
+            @valider-nom="validerNom"
+            @valider-telephone="validerTelephone"
+            @valider-email="validerEmail"
+            @valider-mot-de-passe="validerMotDePasse"
+          />
+        </Transition>
       </main>
     </ion-content>
   </ion-page>
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { CountryCode } from 'libphonenumber-js/max'
 import type { User } from 'firebase/auth'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { IonPage, IonContent } from '@ionic/vue'
-import {
-  lockClosedOutline,
-  mailOutline,
-  personOutline,
-} from 'ionicons/icons'
-import FormField from '@/components/FormField.vue'
-import TelephoneInput from '@/components/TelephoneInput.vue'
-import PrimaryButton from '@/components/PrimaryButton.vue'
-import ErrorAlert from '@/components/ErrorAlert.vue'
+import AuthLoginView from '@/views/AuthLoginView.vue'
+import AuthSignupView from '@/views/AuthSignupView.vue'
 import { inscrire, connecter, envoyerLienVerification } from '@/services/auth'
 import { connecterGoogle } from '@/services/auth/google'
 import { proposerPermissionNotifications } from '@/services/notificationsSysteme'
@@ -175,7 +74,9 @@ import { analyserTelephone, normaliserTelephone } from '@/utils/telephone'
 
 const route = useRoute()
 const router = useRouter()
-const mode = ref(route.name === 'inscription' ? 'inscription' : 'connexion')
+const mode = computed(() => route.name === 'inscription' ? 'inscription' : 'connexion')
+const direction = ref<'left' | 'right'>('left')
+const transitionName = computed(() => `auth-slide-${direction.value}`)
 
 const nom = ref('')
 const telephone = ref('')
@@ -195,14 +96,17 @@ watch([telephone, codePays], () => {
   telephoneErreur.value = ''
 })
 
+watch(() => route.name, (name) => {
+  direction.value = name === 'inscription' ? 'left' : 'right'
+})
+
 function changerMode() {
-  mode.value = mode.value === 'inscription' ? 'connexion' : 'inscription'
   nomErreur.value = ''
   telephoneErreur.value = ''
   emailErreur.value = ''
   passwordErreur.value = ''
   erreurGenerale.value = ''
-  void router.replace(mode.value === 'inscription' ? '/inscription' : '/connexion')
+  void router.replace(mode.value === 'inscription' ? '/connexion' : '/inscription')
 }
 
 function numeroComplet(): string {
@@ -352,105 +256,26 @@ async function agirGoogle() {
   padding: calc(24px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));
 }
 
-/* ============================ CONNEXION ============================ */
-
-.login-head {
-  display: grid;
-  justify-items: center;
-  margin: 12px 0 28px;
-  text-align: center;
+.auth-slide-left-enter-active,
+.auth-slide-left-leave-active,
+.auth-slide-right-enter-active,
+.auth-slide-right-leave-active {
+  transition: opacity 180ms ease, transform 220ms ease;
 }
 
-.login-logo {
-  width: 86px;
-  height: 86px;
-  margin-bottom: 20px;
-  overflow: hidden;
-  border-radius: 24px;
-  box-shadow: 0 14px 34px rgba(30, 58, 138, 0.26);
+.auth-slide-left-enter-from,
+.auth-slide-right-leave-to {
+  opacity: 0;
+  transform: translateX(28px);
 }
 
-.login-logo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.auth-slide-left-leave-to,
+.auth-slide-right-enter-from {
+  opacity: 0;
+  transform: translateX(-28px);
 }
 
-.login-head h1 {
-  margin: 0 0 7px;
-  color: var(--app-text);
-  font-size: 29px;
-  font-weight: 800;
-  letter-spacing: -0.045em;
-  line-height: 1.1;
-}
-
-.login-head p {
-  max-width: 320px;
-  margin: 0;
-  color: var(--app-text-secondary);
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.login-form {
-  display: block;
-}
-
-/* ============================ INSCRIPTION ============================ */
-
-.signup-brand {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin-bottom: 18px;
-  color: var(--app-primary);
-  font-size: 21px;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-}
-
-.signup-logo {
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
-  object-fit: cover;
-  box-shadow: 0 5px 14px rgba(30, 58, 138, 0.22);
-}
-
-.signup-head {
-  margin: 4px 0 14px;
-}
-
-.signup-head h1 {
-  margin: 0 0 8px;
-  color: var(--app-text);
-  font-size: 29px;
-  font-weight: 800;
-  letter-spacing: -0.045em;
-  line-height: 1.1;
-}
-
-.signup-head p {
-  margin: 0;
-  color: var(--app-text-secondary);
-  font-size: 14px;
-  line-height: 1.55;
-}
-
-/* Formulaire sans card */
-.signup-form {
-  display: block;
-}
-
-.submit-spacer {
-  margin-top: 12px;
-}
-
-/* ============================ COMMUNS ============================ */
-
-.separator {
+:deep(.separator) {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -460,15 +285,15 @@ async function agirGoogle() {
   font-weight: 600;
 }
 
-.separator::before,
-.separator::after {
+:deep(.separator::before),
+:deep(.separator::after) {
   content: '';
   flex: 1;
   height: 1px;
   background: var(--app-border);
 }
 
-.google-button {
+:deep(.google-button) {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -488,24 +313,24 @@ async function agirGoogle() {
   -webkit-tap-highlight-color: transparent;
 }
 
-.google-button:active {
+:deep(.google-button:active) {
   transform: scale(0.985);
   background: var(--app-surface-muted);
 }
 
-.google-button:disabled {
+:deep(.google-button:disabled) {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
-.google-icon {
+:deep(.google-icon) {
   width: 21px;
   height: 21px;
-  object-fit: contain;
   flex-shrink: 0;
+  object-fit: contain;
 }
 
-.switch-mode {
+:deep(.switch-mode) {
   margin: 20px 0 0;
   color: var(--app-text-secondary);
   font-size: 14px;
@@ -513,11 +338,11 @@ async function agirGoogle() {
   text-align: center;
 }
 
-.switch-mode--signup {
+:deep(.switch-mode--signup) {
   margin-top: 16px;
 }
 
-.switch-mode button {
+:deep(.switch-mode button) {
   padding: 0 4px;
   border: 0;
   background: transparent;
@@ -528,12 +353,5 @@ async function agirGoogle() {
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
-}
-
-@media (max-width: 360px) {
-  .login-head h1,
-  .signup-head h1 {
-    font-size: 26px;
-  }
 }
 </style>

@@ -1,13 +1,14 @@
 <template>
   <ion-page>
     <ion-header class="app-header">
-      <ion-toolbar>
-        <ion-buttons slot="start">
-          <ion-back-button default-href="/connexion" text="" aria-label="Retour" />
-        </ion-buttons>
-        <ion-title class="center-title">Vérification de l'e-mail</ion-title>
-      </ion-toolbar>
-    </ion-header>
+  <ion-toolbar class="header-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button default-href="/connexion" text="" aria-label="Retour" />
+    </ion-buttons>
+
+    <ion-title class="center-title">Vérification de l'e-mail</ion-title>
+  </ion-toolbar>
+</ion-header>
 
     <ion-content class="verify-page">
       <main class="verify-shell">
@@ -165,13 +166,35 @@ async function seDeconnecter(): Promise<void> {
 </script>
 
 <style scoped>
+.header-toolbar {
+  position: relative;
+}
+
+/* Le titre est sorti du flux flex et centré sur TOUTE la toolbar */
 .center-title {
-  padding: 0 44px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: 65%;          /* évite de chevaucher le bouton retour sur petits écrans */
+  padding: 0;
+  margin: 0;
   color: var(--app-text);
   font-size: 17px;
   font-weight: 800;
   text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;    /* le titre ne bloque pas les clics */
 }
+
+.end-spacer ion-button {
+  opacity: 0;
+  pointer-events: none;
+}
+
 
 .verify-page {
   --background: var(--app-bg);
