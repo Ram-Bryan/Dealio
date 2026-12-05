@@ -4,9 +4,6 @@
       <ion-toolbar>
         <div class="fav-topbar">
           <h1>Favoris</h1>
-          <span v-if="favoris.favoris.length" class="count-pill">
-            {{ formaterNombre(favoris.favoris.length) }} annonce{{ favoris.favoris.length > 1 ? 's' : '' }} sauvegardée{{ favoris.favoris.length > 1 ? 's' : '' }}
-          </span>
         </div>
       </ion-toolbar>
     </ion-header>
@@ -26,7 +23,7 @@
           @action="router.push('/accueil')"
         />
 
-        <div v-else class="fav-list">
+        <TransitionGroup v-else name="fav-fade" tag="div" class="fav-list">
           <article
             v-for="favori in favoris.favoris"
             :key="favori.id"
@@ -63,11 +60,10 @@
                   <ion-icon :icon="locationOutline" aria-hidden="true" />
                   <span>{{ favori.villeNom }}</span>
                 </p>
-                <span class="fav-status">Disponible</span>
               </div>
             </div>
           </article>
-        </div>
+        </TransitionGroup>
       </main>
     </ion-content>
   </ion-page>
@@ -84,7 +80,6 @@ import ErrorAlert from '@/components/ErrorAlert.vue'
 import { useFavorisStore } from '@/stores/favoris'
 import { useCategories } from '@/composables/useCategories'
 import { formaterPrix } from '@/services/annonces'
-import { formaterNombre } from '@/utils/nombres'
 import { TYPES_TRANSACTION } from '@/constants/typesTransaction'
 import { messageErreurClient } from '@/utils/errors'
 import placeholder from '@/assets/images/placeholder-annonce.svg'
@@ -155,21 +150,6 @@ onMounted(async () => {
   letter-spacing: -0.04em;
 }
 
-.count-pill {
-  flex: 0 1 auto;
-  min-height: 30px;
-  padding: 0 12px;
-  border-radius: var(--app-radius-pill);
-  background: var(--app-primary-soft);
-  color: var(--app-primary);
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 30px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .fav-page {
   --background: var(--app-bg);
 }
@@ -181,6 +161,15 @@ onMounted(async () => {
 .fav-list {
   display: grid;
   gap: 18px;
+}
+
+.fav-list .fav-card.fav-fade-leave-active {
+  transition: opacity 600ms ease, transform 600ms ease;
+}
+
+.fav-list .fav-card.fav-fade-leave-to {
+  opacity: 0;
+  transform: translateX(56px);
 }
 
 .fav-card {
@@ -294,6 +283,7 @@ onMounted(async () => {
   font-weight: 800;
   letter-spacing: -0.025em;
   line-height: 1.3;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
@@ -350,17 +340,4 @@ onMounted(async () => {
   white-space: nowrap;
 }
 
-.fav-status {
-  flex: 0 0 auto;
-  color: var(--app-accent-strong);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-@media (max-width: 360px) {
-  .count-pill {
-    font-size: 10px;
-    padding: 0 9px;
-  }
-}
 </style>
