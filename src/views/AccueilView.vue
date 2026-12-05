@@ -169,20 +169,35 @@ function lancerRecherche(): void {
   rechercheValidee.value = recherche.value.trim()
 }
 
+let chargementEnCours: Promise<void> | null = null
+
 async function charger(reset = false) {
+  if (chargementEnCours) {
+    await chargementEnCours
+    return
+  }
+
   if (reset) { curseur = null; annonces.value = [] }
   chargement.value = reset
   erreur.value = ''
-  try {
-    const r: ResultatListe = await listerAnnonces(filtres.value, curseur ?? undefined)
-    annonces.value.push(...r.annonces)
-    curseur = r.curseur
-    fin.value = !r.curseur || r.annonces.length === 0
-  } catch (e) {
-    erreur.value = messageErreurClient(e, 'Impossible de charger les annonces')
-  } finally {
-    chargement.value = false
-  }
+
+  chargementEnCours = (async () => {
+    try {
+      const r: ResultatListe = await listerAnnonces(filtres.value, curseur ?? undefined)
+      const ids = new Set(annonces.value.map((annonce) => annonce.id))
+      const nouvelles = r.annonces.filter((annonce) => !ids.has(annonce.id))
+      annonces.value.push(...nouvelles)
+      curseur = r.curseur
+      fin.value = !r.curseur || r.annonces.length === 0
+    } catch (e) {
+      erreur.value = messageErreurClient(e, 'Impossible de charger les annonces')
+    } finally {
+      chargement.value = false
+    }
+  })()
+
+  await chargementEnCours
+  chargementEnCours = null
 }
 
 async function chargerPlus(e: CustomEvent) {
