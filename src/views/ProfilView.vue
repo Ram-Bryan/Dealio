@@ -4,19 +4,11 @@
       <ion-toolbar>
         <div class="profile-topbar">
           <h1>Profil</h1>
-          <button
-            type="button"
-            class="icon-button settings-button"
-            aria-label="Paramètres du compte"
-            @click="router.push('/profil/modifier')"
-          >
-            <ion-icon :icon="settingsOutline" />
-          </button>
         </div>
       </ion-toolbar>
     </ion-header>
 
-    <ion-content class="profile-content">
+    <ion-content class="profile-content" :scroll-y="false">
       <main class="page-main page-main--tab profile-main">
         <!-- Carte d'identité -->
         <section class="identity-card surface-card">
@@ -75,19 +67,6 @@
             <ion-icon :icon="chevronForwardOutline" class="menu-chevron" aria-hidden="true" />
           </RouterLink>
 
-          <a
-            :href="lienSupport"
-            class="menu-row"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span class="menu-icon menu-icon--support">
-              <ion-icon :icon="logoWhatsapp" />
-            </span>
-            <span class="menu-label">Aide &amp; Support WhatsApp</span>
-            <ion-icon :icon="chevronForwardOutline" class="menu-chevron" aria-hidden="true" />
-          </a>
-
           <div class="menu-row menu-row--toggle">
             <span class="menu-icon menu-icon--moon">
               <ion-icon :icon="moonOutline" />
@@ -125,7 +104,7 @@ import {
 import {
   callOutline, chevronForwardOutline, fileTrayFullOutline, heartOutline,
   logOutOutline, mailOutline, moonOutline, notificationsOutline,
-  pencilOutline, settingsOutline, logoWhatsapp,
+  pencilOutline,
 } from 'ionicons/icons'
 import { useAuthStore } from '@/stores/auth'
 import { useNotificationsStore } from '@/stores/notifications'
@@ -141,8 +120,6 @@ const notifications = useNotificationsStore()
 const theme = useThemeStore()
 const router = useRouter()
 const photoErreur = ref(false)
-
-const lienSupport = 'https://wa.me/261341234567?text=Bonjour%2C%20j%27ai%20besoin%20d%27aide%20sur%20Dealio'
 
 const nomAffiche = computed(
   () => auth.profil?.nom || auth.utilisateur?.displayName || 'Utilisateur Dealio',
@@ -232,41 +209,37 @@ async function supprimerCompteAction() {
   letter-spacing: -0.04em;
 }
 
-.settings-button {
-  border: 0;
-  background: transparent;
-  color: var(--app-text-secondary);
-}
-
-.settings-button ion-icon {
-  font-size: 24px;
+.profile-content {
+  --background: var(--app-bg);
+  --overflow: hidden;
 }
 
 .profile-main {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding-top: 16px;
+  gap: 10px;
+  padding-top: 10px;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom));
 }
 
 /* Carte d'identité */
 .identity-card {
-  padding: 18px;
+  padding: 14px;
 }
 
 .identity-head {
   display: flex;
   align-items: flex-start;
-  gap: 16px;
+  gap: 12px;
 }
 
 .avatar {
   position: relative;
   display: grid;
   place-items: center;
-  width: 78px;
-  height: 78px;
-  flex: 0 0 78px;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
   overflow: hidden;
   border-radius: 50%;
   background: var(--app-primary-soft-strong);
@@ -287,7 +260,7 @@ async function supprimerCompteAction() {
 .identity-copy {
   display: grid;
   flex: 1;
-  gap: 7px;
+  gap: 5px;
   min-width: 0;
   padding-top: 3px;
 }
@@ -296,7 +269,7 @@ async function supprimerCompteAction() {
   margin: 0 0 2px;
   overflow: hidden;
   color: var(--app-text);
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 800;
   letter-spacing: -0.035em;
   line-height: 1.15;
@@ -342,10 +315,10 @@ async function supprimerCompteAction() {
   justify-content: center;
   gap: 8px;
   width: 100%;
-  min-height: 48px;
-  margin-top: 18px;
+  min-height: 40px;
+  margin-top: 12px;
   border-top: 1px solid var(--app-border);
-  padding-top: 16px;
+  padding-top: 12px;
   color: var(--app-primary);
   font-size: 15px;
   font-weight: 800;
@@ -365,9 +338,9 @@ async function supprimerCompteAction() {
 .menu-row {
   display: flex;
   align-items: center;
-  gap: 14px;
-  min-height: 66px;
-  padding: 8px 12px;
+  gap: 10px;
+  min-height: 54px;
+  padding: 6px 10px;
   border-bottom: 1px solid var(--app-border);
   color: var(--app-text);
   text-decoration: none;
@@ -382,11 +355,11 @@ async function supprimerCompteAction() {
 .menu-icon {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
-  flex: 0 0 42px;
-  border-radius: 13px;
-  font-size: 21px;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 11px;
+  font-size: 19px;
 }
 
 .menu-icon--bell {
@@ -402,11 +375,6 @@ async function supprimerCompteAction() {
 .menu-icon--file {
   background: var(--app-primary-soft);
   color: var(--app-primary);
-}
-
-.menu-icon--support {
-  background: var(--app-accent-soft);
-  color: var(--app-accent-strong);
 }
 
 .menu-icon--moon {
@@ -466,8 +434,8 @@ async function supprimerCompteAction() {
   justify-content: center;
   gap: 9px;
   width: 100%;
-  min-height: 54px;
-  margin-top: 4px;
+  min-height: 46px;
+  margin-top: 0;
   border: 0;
   border-radius: var(--app-radius-md);
   background: var(--app-danger-surface);
@@ -493,7 +461,7 @@ async function supprimerCompteAction() {
 
 .delete-button {
   align-self: center;
-  padding: 8px 14px;
+  padding: 4px 14px;
   border: 0;
   background: transparent;
   color: var(--app-text-muted);

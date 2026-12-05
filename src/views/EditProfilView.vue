@@ -20,36 +20,17 @@
               <img v-if="photoProfil" :src="photoProfil" alt="">
               <span v-else>{{ initiale }}</span>
             </div>
-            <span class="avatar-check" aria-hidden="true">
-              <ion-icon :icon="checkmarkCircle" />
-            </span>
-          </div>
-
-          <div class="photo-actions">
             <button
               type="button"
-              class="photo-pill"
+              class="avatar-edit-button"
+              aria-label="Changer la photo de profil"
+              title="Changer la photo de profil"
               :disabled="chargement"
-              @click="choisir(CameraSource.Photos)"
-            >
-              <ion-icon :icon="imagesOutline" aria-hidden="true" />
-              Galerie
-            </button>
-            <button
-              type="button"
-              class="photo-pill"
-              :disabled="chargement"
-              @click="choisir(CameraSource.Camera)"
+              @click="choisirPhoto"
             >
               <ion-icon :icon="cameraOutline" aria-hidden="true" />
-              Caméra
             </button>
           </div>
-
-          <p class="photo-note">
-            <ion-icon :icon="informationCircleOutline" aria-hidden="true" />
-            Image compressée automatiquement (max 400 Ko)
-          </p>
         </section>
 
         <!-- Formulaire -->
@@ -73,21 +54,6 @@
             @blur="validerTelephone"
           />
 
-          <div class="email-field">
-            <div class="field-label">
-              <label for="email-verrouille">Adresse e-mail</label>
-              <span class="verified-pill">
-                <ion-icon :icon="checkmarkCircle" aria-hidden="true" />
-                Vérifiée
-              </span>
-            </div>
-            <div class="email-input">
-              <span id="email-verrouille" class="email-value">{{ emailProfil || 'Aucune adresse' }}</span>
-              <ion-icon :icon="lockClosedOutline" aria-hidden="true" />
-            </div>
-            <p class="field-hint">L'adresse e-mail vérifiée ne peut pas être modifiée.</p>
-          </div>
-
           <button type="submit" class="save-button" :disabled="chargement">
             <ion-spinner v-if="chargement" name="crescent" />
             <span v-else>Enregistrer les modifications</span>
@@ -107,12 +73,11 @@ import { useRouter } from 'vue-router'
 import { Capacitor } from '@capacitor/core'
 import {
   IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle,
-  IonContent, IonIcon, IonSpinner,
+  IonContent, IonIcon, IonSpinner, actionSheetController,
 } from '@ionic/vue'
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera'
 import {
-  cameraOutline, checkmarkCircle, imagesOutline, informationCircleOutline,
-  lockClosedOutline, personOutline,
+  cameraOutline, imagesOutline, personOutline,
 } from 'ionicons/icons'
 import FormField from '@/components/FormField.vue'
 import TelephoneInput from '@/components/TelephoneInput.vue'
@@ -134,7 +99,6 @@ const nomErreur = ref('')
 const telephoneErreur = ref('')
 const chargement = ref(false)
 const photoProfil = ref('')
-const emailProfil = computed(() => auth.utilisateur?.email || auth.profil?.email || '')
 
 watch([telephone, codePays], () => {
   telephoneErreur.value = ''
@@ -143,6 +107,25 @@ watch([telephone, codePays], () => {
 const initiale = computed(
   () => (nom.value || auth.profil?.nom || auth.utilisateur?.email || 'U').charAt(0).toUpperCase(),
 )
+
+async function choisirPhoto() {
+  const feuille = await actionSheetController.create({
+    header: 'Changer la photo de profil',
+    buttons: [
+      {
+        text: 'Importer une photo',
+        icon: imagesOutline,
+        handler: () => { void choisir(CameraSource.Photos) },
+      },
+      {
+        text: 'Prendre une photo',
+        icon: cameraOutline,
+        handler: () => { void choisir(CameraSource.Camera) },
+      },
+    ],
+  })
+  await feuille.present()
+}
 
 onMounted(() => {
   nom.value = auth.profil?.nom || auth.utilisateur?.displayName || ''
@@ -233,11 +216,17 @@ function annuler(): void {
 
 <style scoped>
 .center-title {
-  padding: 0 44px;
+  position: absolute;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 112px);
+  padding: 0;
   color: var(--app-text);
   font-size: 18px;
   font-weight: 800;
   text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
 }
 
 .edit-page {
@@ -286,7 +275,7 @@ function annuler(): void {
   object-fit: cover;
 }
 
-.avatar-check {
+.avatar-edit-button {
   position: absolute;
   right: 2px;
   bottom: 2px;
@@ -294,61 +283,21 @@ function annuler(): void {
   place-items: center;
   width: 32px;
   height: 32px;
+  padding: 0;
   border: 3px solid var(--app-bg);
   border-radius: 50%;
-  background: #006c49;
+  background: var(--app-primary);
   color: #ffffff;
   font-size: 19px;
-}
-
-.photo-actions {
-  display: flex;
-  gap: 10px;
-}
-
-.photo-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 42px;
-  padding: 0 22px;
-  border: 1px solid var(--app-border-strong);
-  border-radius: var(--app-radius-pill);
-  background: var(--app-surface);
-  color: var(--app-primary);
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 700;
   cursor: pointer;
-  transition: background 160ms ease, transform 160ms ease;
 }
 
-.photo-pill:active {
-  transform: scale(0.97);
-  background: var(--app-surface-muted);
-}
-
-.photo-pill:disabled {
+.avatar-edit-button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
 
-.photo-pill ion-icon {
-  font-size: 19px;
-}
-
-.photo-note {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin: 0;
-  color: var(--app-text-muted);
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.photo-note ion-icon {
+.avatar-edit-button ion-icon {
   font-size: 16px;
 }
 
@@ -359,55 +308,6 @@ function annuler(): void {
   border-radius: var(--app-radius-lg);
   background: var(--app-surface);
   box-shadow: var(--app-shadow-card);
-}
-
-.email-field {
-  margin-bottom: 18px;
-}
-
-.verified-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 24px;
-  padding: 0 10px;
-  border-radius: var(--app-radius-pill);
-  background: var(--app-accent-soft);
-  color: var(--app-accent-strong);
-  font-size: 11px;
-  font-weight: 800;
-}
-
-.verified-pill ion-icon {
-  font-size: 14px;
-}
-
-.email-input {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 52px;
-  padding: 0 14px;
-  border: 1px solid var(--app-field-border);
-  border-radius: var(--app-radius);
-  background: var(--app-surface-muted);
-}
-
-.email-value {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  color: var(--app-text-secondary);
-  font-size: 15px;
-  font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.email-input ion-icon {
-  flex: 0 0 auto;
-  color: var(--app-text-muted);
-  font-size: 19px;
 }
 
 .save-button {
