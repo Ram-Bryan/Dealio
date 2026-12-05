@@ -79,7 +79,7 @@
               v-for="notification in groupe.notifications"
               :key="notification.id"
               class="notif-card"
-              :class="{ 'notif-card--unread': estNonLue(notification.id) }"
+              :class="estNonLue(notification.id) ? 'notif-card--unread' : 'notif-card--read'"
               role="button"
               tabindex="0"
               @click="ouvrir(notification)"
@@ -325,7 +325,12 @@ function retour(): void {
 
 .notif-card--unread {
   border-color: var(--app-primary-soft-strong);
-  background: linear-gradient(180deg, var(--app-surface) 0%, var(--app-primary-soft) 240%);
+  background: var(--app-primary-soft);
+}
+
+.notif-card--read {
+  border-color: var(--app-border);
+  background: var(--app-surface);
 }
 
 .notif-icon {
@@ -381,6 +386,7 @@ function retour(): void {
   color: var(--app-text-secondary);
   font-size: 13px;
   line-height: 1.45;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
