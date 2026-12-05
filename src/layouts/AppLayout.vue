@@ -5,12 +5,16 @@
 
       <ion-tab-bar v-show="afficherBarre" slot="bottom" class="app-tab-bar">
         <ion-tab-button tab="accueil" href="/accueil">
-          <ion-icon :icon="homeOutline" />
+          <span class="tab-icon-wrap">
+            <ion-icon :icon="homeOutline" />
+          </span>
           <ion-label>Accueil</ion-label>
         </ion-tab-button>
 
         <ion-tab-button tab="favoris" href="/favoris">
-          <ion-icon :icon="heartOutline" />
+          <span class="tab-icon-wrap">
+            <ion-icon :icon="heartOutline" />
+          </span>
           <ion-label>Favoris</ion-label>
         </ion-tab-button>
 
@@ -18,11 +22,12 @@
           <span class="publish-circle" aria-hidden="true">
             <ion-icon :icon="add" />
           </span>
-          <ion-label>Publier</ion-label>
         </ion-tab-button>
 
         <ion-tab-button tab="mes-annonces" href="/mes-annonces">
-          <ion-icon :icon="listOutline" />
+          <span class="tab-icon-wrap">
+            <ion-icon :icon="listOutline" />
+          </span>
           <ion-label>Publiées</ion-label>
         </ion-tab-button>
 
@@ -121,7 +126,15 @@ ion-tab-button ion-label {
 
 .tab-icon-wrap {
   position: relative;
-  display: inline-flex;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+}
+
+.tab-icon-wrap ion-icon {
+  display: block;
 }
 
 .tab-dot {
@@ -141,21 +154,23 @@ ion-tab-button ion-label {
 }
 
 .publish-tab.tab-selected::part(native) {
-  background: var(--app-primary-soft);
+  background: transparent;
 }
 
 .publish-circle {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
-  border: 2px solid var(--app-primary);
+  width: 44px;
+  height: 44px;
+  border: 0;
   border-radius: 50%;
-  color: var(--app-primary);
+  background: var(--app-button-primary-background);
+  color: var(--app-button-primary-color);
+  box-shadow: var(--app-shadow-floating);
 }
 
 .publish-circle ion-icon {
-  font-size: 19px;
+  font-size: 24px;
 }
 
 @media (max-width: 360px) {
