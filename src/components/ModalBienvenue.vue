@@ -11,8 +11,7 @@
           <img src="/icon-app.png" alt="">
         </div>
 
-        <p class="welcome-eyebrow">Bienvenue sur Dealio</p>
-        <h1>Trouvez, échangez et concluez simplement</h1>
+        <h1>Bienvenue sur Dealio</h1>
         <p class="welcome-description">
           Publiez vos annonces, contactez les vendeurs ou acheteurs intéressés et suivez vos transactions depuis votre profil.
         </p>
@@ -134,6 +133,14 @@ async function terminer(): Promise<void> {
   width: 72px;
   height: 72px;
   margin-bottom: 14px;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.welcome-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .welcome-eyebrow {
