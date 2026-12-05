@@ -81,28 +81,11 @@
         />
 
         <div v-else class="feed-grid">
-          <AnnonceCard
+          <CarteAnnonce
             v-for="annonce in annoncesAffichees"
             :key="annonce.id"
-            variant="grid"
             :annonce="annonce"
-            @select="router.push(`/annonces/${annonce.id}`)"
-          >
-            <template #media-overlay>
-              <div class="favorite-slot">
-                <BoutonFavori
-                  :annonce-id="annonce.id"
-                  :titre="annonce.titre"
-                  :prix="annonce.prix"
-                  :periodicite="annonce.periodicite"
-                  :ville-nom="annonce.localisation.villeNom"
-                  :miniature="annonce.miniature"
-                  :type-transaction="annonce.typeTransaction"
-                  :categorie-id="annonce.categorieId"
-                />
-              </div>
-            </template>
-          </AnnonceCard>
+          />
         </div>
 
         <ion-infinite-scroll v-if="!fin && !rechercheValidee" @ion-infinite="chargerPlus">
@@ -137,8 +120,7 @@ import SkeletonLoading from '@/components/SkeletonLoading.vue'
 import ErrorMessage from '@/components/ErrorMessage.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import ModalFiltres from '@/components/ModalFiltres.vue'
-import AnnonceCard from '@/components/AnnonceCard.vue'
-import BoutonFavori from '@/components/BoutonFavori.vue'
+import CarteAnnonce from '@/components/CarteAnnonce.vue'
 import { listerAnnonces, type FiltresAnnonces, type ResultatListe } from '@/services/annonces'
 import { useCategories } from '@/composables/useCategories'
 import { useNotificationsStore } from '@/stores/notifications'
@@ -370,8 +352,9 @@ onMounted(async () => {
   height: 40px;
   padding: 0;
   border: 0;
-  background: transparent;
-  color: var(--app-text-muted);
+  border-radius: var(--app-radius);
+  background: var(--app-primary);
+  color: #ffffff;
   cursor: pointer;
 }
 
@@ -411,13 +394,6 @@ onMounted(async () => {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-}
-
-.favorite-slot {
-  position: absolute;
-  top: 9px;
-  right: 9px;
-  z-index: 2;
 }
 
 .home-results-count {
