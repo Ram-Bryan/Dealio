@@ -41,7 +41,7 @@
             @click="filtre = 'non-lues'"
           >
             Non lues
-            <span v-if="nonLues.length" class="chip-count">{{ nonLues.length }}</span>
+            <span v-if="nonLues.length" class="chip-count">{{ formaterNombre(nonLues.length) }}</span>
           </button>
           <button
             type="button"
@@ -118,6 +118,7 @@ import SkeletonLoading from '@/components/SkeletonLoading.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import { useNotificationsStore } from '@/stores/notifications'
 import { formaterDateRelative } from '@/services/annonces'
+import { formaterNombre } from '@/utils/nombres'
 import type { AvecId } from '@/types/common'
 import type { Notification } from '@/types/notification'
 

@@ -9,7 +9,11 @@
     @keydown.enter="ouvrir"
   >
     <div class="card-media">
-      <img :src="annonce.miniature || placeholder" :alt="annonce.titre" loading="lazy">
+      <img
+        :src="annonce.miniature || placeholder"
+        :alt="annonce.titre"
+        loading="lazy"
+      >
       <span
         class="type-badge"
         :class="annonce.typeTransaction === 'vente' ? 'badge-sale' : 'badge-rent'"
@@ -31,12 +35,20 @@
     </div>
 
     <div class="card-body">
-      <div class="card-meta">
-        <span class="card-category">{{ categorie }}</span>
-        <span v-if="date" class="card-date">{{ date }}</span>
+      <div class="card-title-row">
+        <h3 class="card-title">
+          {{ annonce.titre }}
+        </h3>
+        <span
+          v-if="date"
+          class="card-date"
+        >{{ date }}</span>
       </div>
 
-      <h3 class="card-title">{{ annonce.titre }}</h3>
+      <span
+        v-if="categorie"
+        class="card-category"
+      >{{ categorie }}</span>
 
       <p class="card-price">
         <span>{{ formaterPrix(annonce.prix) }}</span>
@@ -44,8 +56,11 @@
       </p>
 
       <p class="card-location">
-        <ion-icon :icon="locationOutline" aria-hidden="true" />
-        <span>{{ annonce.localisation.villeNom }}</span>
+        <ion-icon
+          :icon="locationOutline"
+          aria-hidden="true"
+        />
+        <span>{{ nomLocalite }}</span>
       </p>
     </div>
   </article>
@@ -61,6 +76,7 @@ import placeholder from '@/assets/images/placeholder-annonce.svg'
 import { TYPES_TRANSACTION } from '@/constants/typesTransaction'
 import { formaterDateRelative, formaterPrix } from '@/services/annonces'
 import { useCategories } from '@/composables/useCategories'
+import { nomLocaliteAffiche } from '@/utils/localisation'
 import type { Annonce } from '@/types/annonce'
 import type { AvecId } from '@/types/common'
 
@@ -73,10 +89,11 @@ const { nomCategorie } = useCategories()
 
 const categorie = computed(() => {
   const nom = nomCategorie(props.annonce.categorieId)
-  return nom ? `${nom} • ${TYPES_TRANSACTION[props.annonce.typeTransaction].libelle}` : TYPES_TRANSACTION[props.annonce.typeTransaction].libelle
+  return nom
 })
 
 const date = computed(() => formaterDateRelative(props.annonce.publieLe))
+const nomLocalite = computed(() => nomLocaliteAffiche(props.annonce.localisation.villeNom))
 
 function ouvrir(): void {
   void router.push(`/annonces/${props.annonce.id}`)
@@ -161,10 +178,9 @@ function ouvrir(): void {
   padding: 12px;
 }
 
-.card-meta {
+.card-title-row {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  align-items: flex-start;
   gap: 8px;
   min-width: 0;
 }
@@ -181,11 +197,14 @@ function ouvrir(): void {
 
 .card-date {
   flex: 0 0 auto;
+  margin-left: auto;
   color: var(--app-text-muted);
 }
 
 .card-title {
   display: -webkit-box;
+  flex: 1;
+  min-width: 0;
   margin: 0;
   overflow: hidden;
   color: var(--app-text);
@@ -195,6 +214,10 @@ function ouvrir(): void {
   line-height: 1.3;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+}
+
+.card-category {
+  margin-bottom: 6px;
 }
 
 .card-price {

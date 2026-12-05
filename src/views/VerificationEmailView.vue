@@ -53,7 +53,7 @@
           >
             <ion-icon :icon="refreshOutline" aria-hidden="true" />
             <span v-if="chargementRenvoi">Envoi…</span>
-            <span v-else-if="attenteRenvoi > 0">Renvoyer le lien ({{ attenteRenvoi }}s)</span>
+            <span v-else-if="attenteRenvoi > 0">Renvoyer le lien ({{ formaterNombre(attenteRenvoi) }}s)</span>
             <span v-else>Renvoyer le lien</span>
           </button>
         </section>
@@ -85,6 +85,7 @@ import {
 } from '@/services/auth'
 import { useAuthStore } from '@/stores/auth'
 import { messageErreurClient } from '@/utils/errors'
+import { formaterNombre } from '@/utils/nombres'
 
 const router = useRouter()
 const authStore = useAuthStore()

@@ -55,7 +55,7 @@
               <ion-icon :icon="notificationsOutline" />
             </span>
             <span class="menu-label">Notifications</span>
-            <span v-if="notifications.nombre > 0" class="menu-badge">{{ notifications.nombre }}</span>
+            <span v-if="notifications.nombre > 0" class="menu-badge">{{ formaterNombre(notifications.nombre) }}</span>
             <ion-icon :icon="chevronForwardOutline" class="menu-chevron" aria-hidden="true" />
           </RouterLink>
 
@@ -133,6 +133,7 @@ import { useThemeStore } from '@/stores/theme'
 import { deconnecter as fermer } from '@/services/auth'
 import { supprimerCompte } from '@/services/utilisateurs'
 import { formaterTelephoneNational } from '@/utils/telephone'
+import { formaterNombre } from '@/utils/nombres'
 import type { CountryCode } from 'libphonenumber-js/max'
 
 const auth = useAuthStore()

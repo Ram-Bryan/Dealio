@@ -38,7 +38,7 @@
           />
           <div class="report-meta">
             <span :class="{ 'meta-error': Boolean(erreur) }">{{ erreur || 'Entre 5 et 500 caractères' }}</span>
-            <span>{{ motif.length }} / 500</span>
+            <span>{{ formaterNombre(motif.length) }} / {{ formaterNombre(500) }}</span>
           </div>
 
           <div class="confidential-note">
@@ -72,6 +72,7 @@ import { closeOutline, flagOutline, imageOutline, lockClosedOutline } from 'ioni
 import ErrorAlert from '@/components/ErrorAlert.vue'
 import { signalerAnnonce } from '@/services/signalements'
 import { messageErreurClient } from '@/utils/errors'
+import { formaterNombre } from '@/utils/nombres'
 
 const props = defineProps<{ annonceId: string; annonceTitre: string; annonceMiniature?: string }>()
 const emit = defineEmits<{ (e: 'close'): void }>()

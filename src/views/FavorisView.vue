@@ -5,7 +5,7 @@
         <div class="fav-topbar">
           <h1>Favoris</h1>
           <span v-if="favoris.favoris.length" class="count-pill">
-            {{ favoris.favoris.length }} annonce{{ favoris.favoris.length > 1 ? 's' : '' }} sauvegardée{{ favoris.favoris.length > 1 ? 's' : '' }}
+            {{ formaterNombre(favoris.favoris.length) }} annonce{{ favoris.favoris.length > 1 ? 's' : '' }} sauvegardée{{ favoris.favoris.length > 1 ? 's' : '' }}
           </span>
         </div>
       </ion-toolbar>
@@ -84,6 +84,7 @@ import ErrorAlert from '@/components/ErrorAlert.vue'
 import { useFavorisStore } from '@/stores/favoris'
 import { useCategories } from '@/composables/useCategories'
 import { formaterPrix } from '@/services/annonces'
+import { formaterNombre } from '@/utils/nombres'
 import { TYPES_TRANSACTION } from '@/constants/typesTransaction'
 import { messageErreurClient } from '@/utils/errors'
 import placeholder from '@/assets/images/placeholder-annonce.svg'

@@ -75,7 +75,7 @@
                 :class="{ 'dot--active': index === photoIndex }"
               />
             </span>
-            <span class="counter">{{ photoIndex + 1 }}/{{ photosTriees.length }}</span>
+            <span class="counter">{{ formaterNombre(photoIndex + 1) }}/{{ formaterNombre(photosTriees.length) }}</span>
           </div>
         </section>
 
@@ -296,6 +296,7 @@ import { TYPES_TRANSACTION } from '@/constants/typesTransaction'
 import { useAuthStore } from '@/stores/auth'
 import { useCategories } from '@/composables/useCategories'
 import { normaliserTelephone } from '@/utils/telephone'
+import { formaterNombre } from '@/utils/nombres'
 import ModalSignalement from '@/components/ModalSignalement.vue'
 import ErrorMessage from '@/components/ErrorMessage.vue'
 import BoutonFavori from '@/components/BoutonFavori.vue'

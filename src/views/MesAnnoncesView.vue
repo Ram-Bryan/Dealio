@@ -27,7 +27,7 @@
             @click="onglet = 'actives'"
           >
             Actives
-            <span class="segment-count">{{ actives.length }}</span>
+            <span class="segment-count">{{ formaterNombre(actives.length) }}</span>
           </button>
           <button
             type="button"
@@ -38,7 +38,7 @@
             @click="onglet = 'conclues'"
           >
             Vendues ou Louées
-            <span class="segment-count">{{ conclues.length }}</span>
+            <span class="segment-count">{{ formaterNombre(conclues.length) }}</span>
           </button>
         </div>
 
@@ -136,6 +136,7 @@ import {
 import SkeletonLoading from '@/components/SkeletonLoading.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import { listerMesAnnonces, changerStatut, formaterPrix } from '@/services/annonces'
+import { formaterNombre } from '@/utils/nombres'
 import { TYPES_TRANSACTION } from '@/constants/typesTransaction'
 import { useCategories } from '@/composables/useCategories'
 import placeholder from '@/assets/images/placeholder-annonce.svg'

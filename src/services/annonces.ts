@@ -10,7 +10,7 @@ import type { Statut } from '@/constants/statuts'
 import { lireProfil } from '@/services/utilisateurs'
 
 export interface FiltresAnnonces {
-  categorieId?: string
+  categorieIds?: string[]
   typeTransaction?: 'vente' | 'location'
   villeId?: string
   villeNom?: string
@@ -55,7 +55,7 @@ function validerAnnonce(formulaire: AnnonceFormulaire): void {
 export async function listerAnnonces(filtres: FiltresAnnonces = {}, curseur?: DocumentSnapshot, pageSize = 12): Promise<ResultatListe> {
   try {
     const contraintes = [where('statut', '==', 'publie')]
-    if (filtres.categorieId) contraintes.push(where('categorieId', '==', filtres.categorieId))
+    if (filtres.categorieIds?.length) contraintes.push(where('categorieId', 'in', filtres.categorieIds))
     if (filtres.typeTransaction) contraintes.push(where('typeTransaction', '==', filtres.typeTransaction))
     if (filtres.villeId) contraintes.push(where('localisation.villeId', '==', filtres.villeId))
     if (filtres.prixMin !== undefined) contraintes.push(where('prix', '>=', filtres.prixMin))
@@ -193,8 +193,10 @@ export async function supprimerMesAnnonces(): Promise<void> {
   await batch.commit()
 }
 
+import { formaterNombre } from '@/utils/nombres'
+
 export function formaterPrix(prix: number): string {
-  return `${new Intl.NumberFormat('fr-FR').format(prix)} Ar`
+  return `${formaterNombre(prix)} Ar`
 }
 
 export function formaterDateRelative(date: unknown): string {

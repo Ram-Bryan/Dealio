@@ -22,24 +22,20 @@
       </ion-refresher>
 
       <main class="page-main page-main--tab home-main">
-        <div class="search-shell">
-          <ion-icon :icon="searchOutline" class="search-icon" aria-hidden="true" />
-          <input
-            v-model="recherche"
-            type="search"
-            class="search-input"
-            placeholder="Rechercher à Madagascar (villa, 4x4, iPhone…)"
-            aria-label="Rechercher une annonce"
-          >
-          <button
-            v-if="recherche"
-            type="button"
-            class="clear-search"
-            aria-label="Effacer la recherche"
-            @click="recherche = ''"
-          >
-            <ion-icon :icon="closeCircleOutline" />
-          </button>
+        <div class="search-controls">
+          <div class="search-shell">
+            <input
+              v-model="recherche"
+              type="search"
+              class="search-input"
+              placeholder="Rechercher des lieux ou des noms d'annonces"
+              aria-label="Rechercher une annonce"
+              @keydown.enter.prevent="lancerRecherche"
+            >
+            <button type="button" class="search-submit" aria-label="Rechercher" @click="lancerRecherche">
+              <ion-icon :icon="searchOutline" />
+            </button>
+          </div>
           <button
             type="button"
             class="filter-button"
@@ -52,7 +48,7 @@
         </div>
 
         <div class="chip-row category-row" aria-label="Filtrer par catégorie">
-          <button type="button" class="chip" :class="{ 'chip--active': !filtres.categorieId }" @click="filtrerCategorie(null)">
+          <button type="button" class="chip" :class="{ 'chip--active': !filtres.categorieIds?.length }" @click="filtrerCategorie(null)">
             Tout
           </button>
           <button
@@ -60,20 +56,12 @@
             :key="categorie.id"
             type="button"
             class="chip"
-            :class="{ 'chip--active': filtres.categorieId === categorie.id }"
+            :class="{ 'chip--active': filtres.categorieIds?.includes(categorie.id) }"
             @click="filtrerCategorie(categorie.id)"
           >
             {{ categorie.libelle }}
           </button>
         </div>
-
-        <header class="feed-heading">
-          <h1>À la une</h1>
-          <span class="pill pill--primary">
-            <ion-icon :icon="locationOutline" />
-            {{ filtres.villeNom || 'Madagascar' }}
-          </span>
-        </header>
 
         <SkeletonLoading v-if="chargement" variant="cards" :lignes="3" />
 
@@ -82,25 +70,21 @@
         <EmptyState
           v-else-if="!annoncesAffichees.length"
           titre="Aucune annonce"
-          :message="recherche ? 'Aucun résultat pour cette recherche. Essayez un autre mot-clé.' : 'Il n’y a encore aucune annonce à découvrir.'"
+          :message="rechercheValidee ? 'Aucun résultat pour cette recherche. Essayez un autre mot-clé.' : 'Il n’y a encore aucune annonce à découvrir.'"
           action-label="Créer une annonce"
           :icon-name="searchOutline"
           @action="router.push('/publier')"
         />
 
-        <template v-else>
-          <CarteAnnonce :annonce="annoncesAffichees[0]" featured />
+        <div v-else class="feed-grid">
+          <CarteAnnonce
+            v-for="annonce in annoncesAffichees"
+            :key="annonce.id"
+            :annonce="annonce"
+          />
+        </div>
 
-          <div class="feed-grid">
-            <CarteAnnonce
-              v-for="annonce in annoncesAffichees.slice(1)"
-              :key="annonce.id"
-              :annonce="annonce"
-            />
-          </div>
-        </template>
-
-        <ion-infinite-scroll v-if="!fin && !recherche" @ion-infinite="chargerPlus">
+        <ion-infinite-scroll v-if="!fin && !rechercheValidee" @ion-infinite="chargerPlus">
           <ion-infinite-scroll-content />
         </ion-infinite-scroll>
       </main>
@@ -126,7 +110,7 @@ import {
   IonInfiniteScroll, IonInfiniteScrollContent,
 } from '@ionic/vue'
 import {
-  closeCircleOutline, locationOutline, notificationsOutline, optionsOutline, searchOutline,
+  notificationsOutline, optionsOutline, searchOutline,
 } from 'ionicons/icons'
 import SkeletonLoading from '@/components/SkeletonLoading.vue'
 import ErrorMessage from '@/components/ErrorMessage.vue'
@@ -149,16 +133,17 @@ const chargement = ref(true)
 const erreur = ref('')
 const fin = ref(false)
 const recherche = ref('')
+const rechercheValidee = ref('')
 let curseur: DocumentSnapshot | null = null
 const ouvrirFiltres = ref(false)
 const filtres = ref<FiltresAnnonces>({})
 
 const filtresActifs = computed(() =>
-  Boolean(filtres.value.categorieId || filtres.value.typeTransaction || filtres.value.villeId || filtres.value.prixMin !== undefined || filtres.value.prixMax !== undefined),
+  Boolean(filtres.value.categorieIds?.length || filtres.value.typeTransaction || filtres.value.villeId || filtres.value.prixMin !== undefined || filtres.value.prixMax !== undefined),
 )
 
 const annoncesAffichees = computed(() => {
-  const terme = normaliser(recherche.value.trim())
+  const terme = normaliser(rechercheValidee.value)
   if (!terme) return annonces.value
   return annonces.value.filter((annonce) => {
     const contenu = normaliser([
@@ -173,6 +158,10 @@ const annoncesAffichees = computed(() => {
 
 function normaliser(valeur: string): string {
   return valeur.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('fr')
+}
+
+function lancerRecherche(): void {
+  rechercheValidee.value = recherche.value.trim()
 }
 
 async function charger(reset = false) {
@@ -203,8 +192,15 @@ async function rafraichir(e: CustomEvent) {
 
 async function filtrerCategorie(categorieId: string | null) {
   const prochain: FiltresAnnonces = { ...filtres.value }
-  if (categorieId) prochain.categorieId = categorieId
-  else delete prochain.categorieId
+  if (!categorieId) {
+    delete prochain.categorieIds
+  } else {
+    const selection = new Set(prochain.categorieIds ?? [])
+    if (selection.has(categorieId)) selection.delete(categorieId)
+    else selection.add(categorieId)
+    if (selection.size) prochain.categorieIds = [...selection]
+    else delete prochain.categorieIds
+  }
   filtres.value = prochain
   await charger(true)
 }
@@ -217,6 +213,8 @@ async function appliquerFiltres(nouveauxFiltres: FiltresAnnonces) {
 
 async function reinitialiserFiltres() {
   filtres.value = {}
+  recherche.value = ''
+  rechercheValidee.value = ''
   ouvrirFiltres.value = false
   await charger(true)
 }
@@ -298,8 +296,16 @@ onMounted(async () => {
 }
 
 /* Barre de recherche */
+.search-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
 .search-shell {
   display: flex;
+  flex: 1;
   align-items: center;
   gap: 8px;
   min-height: 54px;
@@ -308,12 +314,6 @@ onMounted(async () => {
   border-radius: var(--app-radius-lg);
   background: var(--app-surface);
   box-shadow: var(--app-shadow-card);
-}
-
-.search-icon {
-  flex: 0 0 auto;
-  color: var(--app-text-muted);
-  font-size: 20px;
 }
 
 .search-input {
@@ -339,21 +339,22 @@ onMounted(async () => {
   display: none;
 }
 
-.clear-search {
+.search-submit {
   display: grid;
+  flex: 0 0 auto;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--app-text-muted);
+  border-radius: var(--app-radius);
+  background: var(--app-primary);
+  color: #ffffff;
   cursor: pointer;
 }
 
-.clear-search ion-icon {
-  font-size: 19px;
+.search-submit ion-icon {
+  font-size: 20px;
 }
 
 .filter-button {
@@ -384,27 +385,6 @@ onMounted(async () => {
   padding: 0 16px 2px;
 }
 
-.feed-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 4px;
-}
-
-.feed-heading h1 {
-  margin: 0;
-  font-size: 25px;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-}
-
-.feed-heading .pill {
-  max-width: 52%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .feed-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -423,4 +403,4 @@ onMounted(async () => {
     grid-template-columns: 1fr;
   }
 }
-</style>
+</style>  

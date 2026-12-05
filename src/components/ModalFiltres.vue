@@ -1,5 +1,13 @@
 <template>
-  <ion-modal :is-open="isOpen" class="filters-modal" @did-dismiss="emit('close')">
+  <ion-modal
+    :is-open="isOpen"
+    class="filters-modal"
+    :breakpoints="[0, 0.55, 1]"
+    :initial-breakpoint="1"
+    :handle="true"
+    handle-behavior="cycle"
+    @did-dismiss="emit('close')"
+  >
     <ion-header class="app-header">
       <ion-toolbar>
         <ion-buttons slot="start">
@@ -14,11 +22,25 @@
       </ion-toolbar>
     </ion-header>
 
-    <ion-content class="filters-content">
+    <ion-content class="filters-content" :scroll-y="true">
       <main class="filters-main">
         <section class="filter-section">
           <h2>Catégorie</h2>
-          <CategorieSelect v-model="categorieId" allow-clear />
+          <div v-if="chargementCategories" class="category-state">Chargement des catégories…</div>
+          <div v-else class="category-options" role="group" aria-label="Choisir les catégories">
+            <button
+              v-for="categorie in categories"
+              :key="categorie.id"
+              type="button"
+              class="chip category-option"
+              :class="{ 'chip--active': categorieIds.includes(categorie.id) }"
+              :aria-pressed="categorieIds.includes(categorie.id)"
+              @click="basculerCategorie(categorie.id)"
+            >
+              <span>{{ categorie.libelle }}</span>
+            </button>
+          </div>
+          <p v-if="erreurCategories" class="category-error">{{ erreurCategories }}</p>
         </section>
 
         <section class="filter-section">
@@ -73,14 +95,15 @@ import {
   IonContent, IonInput, IonFooter,
 } from '@ionic/vue'
 import { closeOutline } from 'ionicons/icons'
-import CategorieSelect from '@/components/CategorieSelect.vue'
 import VilleSelect, { type VilleSelection } from '@/components/VilleSelect.vue'
 import ErrorAlert from '@/components/ErrorAlert.vue'
 import type { FiltresAnnonces } from '@/services/annonces'
+import { useCategories } from '@/composables/useCategories'
 
 const props = defineProps<{ isOpen: boolean; filtres: FiltresAnnonces }>()
 const emit = defineEmits<{ close: []; appliquer: [filtres: FiltresAnnonces]; reinitialiser: [] }>()
-const categorieId = ref<string | null>(props.filtres.categorieId ?? null)
+const { categories, chargement: chargementCategories, erreur: erreurCategories, charger: chargerCategories } = useCategories()
+const categorieIds = ref<string[]>(props.filtres.categorieIds ?? [])
 const typeTransaction = ref<'vente' | 'location' | undefined>(props.filtres.typeTransaction)
 const ville = ref<VilleSelection | null>(props.filtres.villeId
   ? { villeId: props.filtres.villeId, villeNom: props.filtres.villeNom ?? '' }
@@ -89,9 +112,11 @@ const prixMin = ref(props.filtres.prixMin?.toString() ?? '')
 const prixMax = ref(props.filtres.prixMax?.toString() ?? '')
 const erreur = ref('')
 
+void chargerCategories()
+
 watch(() => props.isOpen, (ouvert) => {
   if (!ouvert) return
-  categorieId.value = props.filtres.categorieId ?? null
+  categorieIds.value = [...(props.filtres.categorieIds ?? [])]
   typeTransaction.value = props.filtres.typeTransaction
   ville.value = props.filtres.villeId
     ? { villeId: props.filtres.villeId, villeNom: props.filtres.villeNom ?? '' }
@@ -100,6 +125,12 @@ watch(() => props.isOpen, (ouvert) => {
   prixMax.value = props.filtres.prixMax?.toString() ?? ''
   erreur.value = ''
 })
+
+function basculerCategorie(categorieId: string): void {
+  categorieIds.value = categorieIds.value.includes(categorieId)
+    ? categorieIds.value.filter((id) => id !== categorieId)
+    : [...categorieIds.value, categorieId]
+}
 
 function nombreEntier(valeur: string): number | undefined {
   if (!valeur.trim()) return undefined
@@ -120,7 +151,7 @@ function appliquer() {
     return
   }
   emit('appliquer', {
-    ...(categorieId.value ? { categorieId: categorieId.value } : {}),
+    categorieIds: [...categorieIds.value],
     ...(typeTransaction.value ? { typeTransaction: typeTransaction.value } : {}),
     ...(ville.value ? { villeId: ville.value.villeId, villeNom: ville.value.villeNom } : {}),
     ...(min !== undefined ? { prixMin: min } : {}),
@@ -129,7 +160,7 @@ function appliquer() {
 }
 
 function reinitialiser() {
-  categorieId.value = null
+  categorieIds.value = []
   typeTransaction.value = undefined
   ville.value = null
   prixMin.value = ''
@@ -142,6 +173,7 @@ function reinitialiser() {
 <style scoped>
 .filters-modal {
   --border-radius: var(--app-radius-xl) var(--app-radius-xl) 0 0;
+  --width: min(640px, 100%);
   --height: 92%;
   --max-height: 92%;
   align-items: flex-end;
@@ -154,18 +186,46 @@ function reinitialiser() {
 .filters-main {
   width: min(640px, 100%);
   margin: 0 auto;
-  padding: 18px 16px 24px;
+  padding: 20px 12px 28px;
 }
 
 .filter-section {
-  margin-bottom: 24px;
+  margin-bottom: 32px;
 }
 
 .filter-section h2 {
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   font-size: 14px;
   font-weight: 800;
   letter-spacing: -0.01em;
+}
+
+.category-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.category-option {
+  min-height: 38px;
+  padding: 0 14px;
+}
+
+.category-option.chip--active {
+  color: #ffffff;
+}
+
+.category-state,
+.category-error {
+  margin: 0;
+  color: var(--app-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.category-error {
+  margin-top: 8px;
+  color: var(--app-danger);
 }
 
 .reset-button {

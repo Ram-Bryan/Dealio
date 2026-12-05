@@ -23,7 +23,7 @@
               <h2>Photos du bien</h2>
               <p>Ajoutez jusqu'à 4 photos claires</p>
             </div>
-            <span class="photo-count">{{ photos.length }}/4</span>
+            <span class="photo-count">{{ formaterNombre(photos.length) }}/{{ formaterNombre(4) }}</span>
           </header>
 
           <div class="photo-grid">
@@ -165,7 +165,7 @@
           <div class="field description-field">
             <div class="field-label">
               <label for="description">Description</label>
-              <span class="description-count">{{ description.length }} / 500</span>
+              <span class="description-count">{{ formaterNombre(description.length) }} / {{ formaterNombre(500) }}</span>
             </div>
             <textarea
               id="description"
@@ -216,6 +216,7 @@ import { usePhotoPicker } from '@/composables/usePhotoPicker'
 import { PERIODICITES, PERIODICITES_IDS, type Periodicite } from '@/constants/periodicites'
 import { creerAnnonce, modifierAnnonce, lireAnnonce, lireAnnonceCache } from '@/services/annonces'
 import { estAnnulation, messageErreurClient } from '@/utils/errors'
+import { formaterNombre } from '@/utils/nombres'
 import { useAuthStore } from '@/stores/auth'
 import type { Annonce, PhotoAnnonce } from '@/types/annonce'
 
