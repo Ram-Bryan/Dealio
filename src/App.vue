@@ -40,20 +40,7 @@
 
     <ion-router-outlet v-else />
 
-    <Transition name="splash">
-      <div v-if="afficherSplash" class="splash-screen" aria-hidden="true">
-        <div class="splash-center">
-          <div class="splash-logo">
-            <img src="/icon-app.png" alt="" />
-          </div>
-          <span class="splash-wordmark">Dealio</span>
-        </div>
-        <div class="splash-footer">
-          <div class="splash-progress"><span /></div>
-          <span class="splash-version">v1.0.0</span>
-        </div>
-      </div>
-    </Transition>
+    <ModalBienvenue />
   </ion-app>
 </template>
 
@@ -62,6 +49,7 @@ import { onMounted, onUnmounted, ref } from 'vue'
 import { Network } from '@capacitor/network'
 import { IonApp, IonIcon, IonRouterOutlet, IonSpinner } from '@ionic/vue'
 import { cloudOfflineOutline, refreshOutline } from 'ionicons/icons'
+import ModalBienvenue from '@/components/ModalBienvenue.vue'
 
 const horsConnexion = ref(!navigator.onLine)
 const verificationConnexion = ref(false)

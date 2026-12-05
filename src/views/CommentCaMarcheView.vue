@@ -38,6 +38,13 @@
             </div>
           </li>
         </ol>
+
+        <div class="notification-note">
+          <ion-icon :icon="notificationsOutline" aria-hidden="true" />
+          <p>
+            Pour recevoir les notifications de Dealio, autorisez-les dans les paramètres de votre téléphone et ne pas restreindre l’application. Désactivez aussi les modes économie d’énergie ou restriction des notifications si nécessaire.
+          </p>
+        </div>
       </main>
     </ion-content>
   </ion-page>
@@ -46,7 +53,7 @@
 <script setup lang="ts">
 import { IonPage, IonHeader, IonToolbar, IonButtons, IonButton, IonIcon, IonTitle, IonContent } from '@ionic/vue'
 import { useRouter } from 'vue-router'
-import { arrowBackOutline } from 'ionicons/icons'
+import { arrowBackOutline, notificationsOutline } from 'ionicons/icons'
 
 const router = useRouter()
 </script>
@@ -125,5 +132,28 @@ const router = useRouter()
   color: var(--app-text-secondary);
   font-size: 14px;
   line-height: 1.55;
+}
+
+.notification-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 24px;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--app-primary-soft);
+}
+
+.notification-note ion-icon {
+  flex: 0 0 auto;
+  color: var(--app-primary);
+  font-size: 20px;
+}
+
+.notification-note p {
+  margin: 0;
+  color: var(--app-text);
+  font-size: 14px;
+  line-height: 1.4;
 }
 </style>

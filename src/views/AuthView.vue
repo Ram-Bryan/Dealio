@@ -71,7 +71,6 @@ import AuthLoginView from '@/views/AuthLoginView.vue'
 import AuthSignupView from '@/views/AuthSignupView.vue'
 import { inscrire, connecter, envoyerLienVerification } from '@/services/auth'
 import { connecterGoogle } from '@/services/auth/google'
-import { proposerPermissionNotifications } from '@/services/notificationsSysteme'
 import { messageErreurClient } from '@/utils/errors'
 import { analyserTelephone, normaliserTelephone } from '@/utils/telephone'
 
@@ -177,7 +176,6 @@ async function finirConnexion(user: User | null) {
     return
   }
   await router.replace(String(route.query.redirection || '/accueil'))
-  await proposerPermissionNotifications()
 }
 
 async function agirEmail() {

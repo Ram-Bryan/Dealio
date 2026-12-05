@@ -14,19 +14,25 @@ async function confirmerPermission(source: PermissionPhoto): Promise<boolean> {
   if (permanente.value === 'true' || sessionStorage.getItem(cle(source, 'session')) === 'true') return false
 
   const alerte = await alertController.create({
-    header: source === 'camera' ? 'Accès à la caméra' : 'Accès aux photos',
+    header: source === 'camera' ? 'Autoriser la caméra' : 'Autoriser les photos',
     message: source === 'camera'
-      ? 'Dealio a besoin de la caméra pour prendre une photo de votre annonce ou de votre profil.'
-      : 'Dealio a besoin d’accéder à vos photos pour en choisir une pour votre annonce ou votre profil.',
+      ? 'Dealio utilise la caméra uniquement lorsque vous prenez une photo pour une annonce ou votre profil.'
+      : 'Dealio accède à vos photos uniquement lorsque vous choisissez une image pour une annonce ou votre profil.',
     buttons: [
-      { text: 'Pas maintenant', role: 'cancel', handler: () => sessionStorage.setItem(cle(source, 'session'), 'true') },
-      { text: 'Autoriser', handler: () => undefined },
-      { text: 'Ne plus demander', handler: () => { void Preferences.set({ key: cle(source, 'permanente'), value: 'true' }) } },
+      {
+        text: 'Pas maintenant',
+        role: 'cancel',
+        handler: () => { void sessionStorage.setItem(cle(source, 'session'), 'true') },
+      },
+      {
+        text: 'Autoriser',
+        role: 'confirm',
+      },
     ],
   })
   await alerte.present()
   const { role } = await alerte.onDidDismiss()
-  return role !== 'cancel'
+  return role === 'confirm'
 }
 
 export async function demanderPermissionPhoto(source: PermissionPhoto): Promise<void> {
