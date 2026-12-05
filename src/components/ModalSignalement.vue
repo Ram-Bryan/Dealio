@@ -5,25 +5,11 @@
           <div class="sheet-handle" aria-hidden="true" />
 
           <header class="report-heading">
-            <div class="report-icon" aria-hidden="true">
-              <ion-icon :icon="flagOutline" />
-            </div>
             <h1 id="report-title">Signaler l'annonce</h1>
             <button type="button" class="close-button" aria-label="Fermer" @click="fermer">
               <ion-icon :icon="closeOutline" />
             </button>
           </header>
-
-          <div class="report-preview">
-            <div class="preview-thumb">
-              <img v-if="annonceMiniature" :src="annonceMiniature" alt="">
-              <ion-icon v-else :icon="imageOutline" aria-hidden="true" />
-            </div>
-            <div class="preview-copy">
-              <span>Annonce concernée</span>
-              <strong>{{ annonceTitre }}</strong>
-            </div>
-          </div>
 
           <label class="report-label" for="motif">Motif du signalement</label>
           <textarea
@@ -41,11 +27,6 @@
             <span>{{ formaterNombre(motif.length) }} / {{ formaterNombre(500) }}</span>
           </div>
 
-          <div class="confidential-note">
-            <ion-icon :icon="lockClosedOutline" aria-hidden="true" />
-            <p>Votre signalement est strictement confidentiel. L'auteur de l'annonce ne sera pas informé de votre identité.</p>
-          </div>
-
           <ErrorAlert v-if="erreurEnvoi" :message="erreurEnvoi" />
 
           <footer class="report-actions">
@@ -57,7 +38,7 @@
               @click="envoyer"
             >
               <ion-spinner v-if="chargement" name="crescent" />
-              <span v-else>Envoyer le signalement</span>
+              <span v-else>Enregistrer</span>
             </button>
           </footer>
         </section>
@@ -68,13 +49,13 @@
 <script setup lang="ts">
 import { nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { IonIcon, IonSpinner, toastController } from '@ionic/vue'
-import { closeOutline, flagOutline, imageOutline, lockClosedOutline } from 'ionicons/icons'
+import { closeOutline } from 'ionicons/icons'
 import ErrorAlert from '@/components/ErrorAlert.vue'
 import { signalerAnnonce } from '@/services/signalements'
 import { messageErreurClient } from '@/utils/errors'
 import { formaterNombre } from '@/utils/nombres'
 
-const props = defineProps<{ annonceId: string; annonceTitre: string; annonceMiniature?: string }>()
+const props = defineProps<{ annonceId: string }>()
 const emit = defineEmits<{ (e: 'close'): void }>()
 
 const motif = ref('')
@@ -169,18 +150,6 @@ async function envoyer() {
   margin-bottom: 16px;
 }
 
-.report-icon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  background: var(--app-danger-surface);
-  color: var(--app-danger);
-  font-size: 21px;
-}
-
 .report-heading h1 {
   flex: 1;
   margin: 0;
@@ -205,56 +174,6 @@ async function envoyer() {
 
 .close-button ion-icon {
   font-size: 24px;
-}
-
-.report-preview {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px;
-  margin-bottom: 18px;
-  border-radius: var(--app-radius-md);
-  background: var(--app-primary-soft);
-}
-
-.preview-thumb {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  flex: 0 0 auto;
-  overflow: hidden;
-  border-radius: var(--app-radius-sm);
-  background: var(--app-surface);
-  color: var(--app-primary);
-  font-size: 22px;
-}
-
-.preview-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.preview-copy {
-  display: grid;
-  gap: 3px;
-  min-width: 0;
-}
-
-.preview-copy span {
-  color: var(--app-text-secondary);
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.preview-copy strong {
-  overflow: hidden;
-  color: var(--app-text);
-  font-size: 15px;
-  font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .report-label {
@@ -303,30 +222,6 @@ async function envoyer() {
 
 .meta-error {
   color: var(--app-danger);
-}
-
-.confidential-note {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 14px;
-  margin-bottom: 16px;
-  border-radius: var(--app-radius-md);
-  background: var(--app-primary-soft);
-  color: var(--app-primary);
-}
-
-.confidential-note ion-icon {
-  flex: 0 0 auto;
-  margin-top: 1px;
-  font-size: 20px;
-}
-
-.confidential-note p {
-  margin: 0;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.5;
 }
 
 .report-actions {

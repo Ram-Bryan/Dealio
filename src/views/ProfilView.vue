@@ -67,6 +67,14 @@
             <ion-icon :icon="chevronForwardOutline" class="menu-chevron" aria-hidden="true" />
           </RouterLink>
 
+          <RouterLink to="/comment-ca-marche" class="menu-row">
+            <span class="menu-icon menu-icon--help">
+              <ion-icon :icon="helpCircleOutline" />
+            </span>
+            <span class="menu-label">Comment fonctionne Dealio ?</span>
+            <ion-icon :icon="chevronForwardOutline" class="menu-chevron" aria-hidden="true" />
+          </RouterLink>
+
           <div class="menu-row menu-row--toggle">
             <span class="menu-icon menu-icon--moon">
               <ion-icon :icon="moonOutline" />
@@ -103,7 +111,7 @@ import {
 } from '@ionic/vue'
 import {
   callOutline, chevronForwardOutline, fileTrayFullOutline, heartOutline,
-  logOutOutline, mailOutline, moonOutline, notificationsOutline,
+  helpCircleOutline, logOutOutline, mailOutline, moonOutline, notificationsOutline,
   pencilOutline,
 } from 'ionicons/icons'
 import { useAuthStore } from '@/stores/auth'
@@ -338,9 +346,9 @@ async function supprimerCompteAction() {
 .menu-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 54px;
-  padding: 6px 10px;
+  gap: 8px;
+  min-height: 48px;
+  padding: 4px 10px;
   border-bottom: 1px solid var(--app-border);
   color: var(--app-text);
   text-decoration: none;
@@ -355,11 +363,11 @@ async function supprimerCompteAction() {
 .menu-icon {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  flex: 0 0 36px;
-  border-radius: 11px;
-  font-size: 19px;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border-radius: 10px;
+  font-size: 18px;
 }
 
 .menu-icon--bell {
@@ -373,6 +381,11 @@ async function supprimerCompteAction() {
 }
 
 .menu-icon--file {
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+}
+
+.menu-icon--help {
   background: var(--app-primary-soft);
   color: var(--app-primary);
 }

@@ -6,9 +6,6 @@
           <ion-back-button :default-href="retourHref" text="" aria-label="Retour" />
         </ion-buttons>
         <ion-title class="center-title">{{ mode ? "Modifier l'annonce" : "Publier une annonce" }}</ion-title>
-        <ion-buttons v-if="!mode" slot="end">
-          <ion-button class="clear-button" @click="effacer">Effacer</ion-button>
-        </ion-buttons>
       </ion-toolbar>
     </ion-header>
 
@@ -16,99 +13,38 @@
       <main class="publish-main">
         <ErrorAlert :message="erreur" />
 
-        <!-- Photos -->
-        <section class="publish-card">
-          <header class="card-heading">
-            <div>
-              <h2>Photos du bien</h2>
-              <p>Ajoutez jusqu'à 4 photos claires</p>
-            </div>
-            <span class="photo-count">{{ formaterNombre(photos.length) }}/{{ formaterNombre(4) }}</span>
-          </header>
-
-          <div class="photo-grid">
-            <div v-for="photo in photos" :key="photo.ordre" class="photo-card">
-              <img :src="photo.donnees" alt="Photo de l'annonce">
+        <section class="publish-card type-card">
+          <div class="type-section">
+            <h2 class="block-label">Type d'annonce</h2>
+            <div class="type-toggle" role="radiogroup" aria-label="Type d'annonce">
               <button
                 type="button"
-                class="remove-photo"
-                aria-label="Retirer la photo"
-                @click="retirer(photo.ordre)"
+                role="radio"
+                class="type-option"
+                :class="{ 'type-option--active': type === 'vente' }"
+                :aria-checked="type === 'vente'"
+                @click="changerType('vente')"
               >
-                <ion-icon :icon="closeOutline" />
+                <ion-icon :icon="pricetagOutline" aria-hidden="true" />
+                Vente
               </button>
-              <span v-if="photo.ordre === 0" class="cover-badge">Couverture</span>
-            </div>
-
-            <button
-              v-if="photos.length < 4"
-              type="button"
-              class="add-photo"
-              aria-label="Ajouter une photo"
-              @click="ouvrirChoixPhoto"
-            >
-              <span class="add-photo-icon">
-                <ion-icon :icon="cameraOutline" />
-                <ion-icon :icon="add" class="add-plus" />
-              </span>
-              <span>Ajouter</span>
-            </button>
-
-            <div
-              v-for="slot in placeholders"
-              :key="`slot-${slot}`"
-              class="photo-placeholder"
-              aria-hidden="true"
-            >
-              <ion-icon :icon="imageOutline" />
+              <button
+                type="button"
+                role="radio"
+                class="type-option"
+                :class="{ 'type-option--active': type === 'location' }"
+                :aria-checked="type === 'location'"
+                @click="changerType('location')"
+              >
+                <ion-icon :icon="linkOutline" aria-hidden="true" />
+                Location
+              </button>
             </div>
           </div>
 
-          <ion-action-sheet
-            :is-open="photoSheetOuvert"
-            header="Ajouter une photo"
-            :buttons="photoSheetButtons"
-            @did-dismiss="photoSheetOuvert = false"
-          />
         </section>
 
-        <!-- Type -->
-        <section class="publish-card">
-          <h2 class="block-label">Type d'annonce</h2>
-          <div class="type-toggle" role="radiogroup" aria-label="Type d'annonce">
-            <button
-              type="button"
-              role="radio"
-              class="type-option"
-              :class="{ 'type-option--active': type === 'vente' }"
-              :aria-checked="type === 'vente'"
-              @click="changerType('vente')"
-            >
-              <ion-icon :icon="pricetagOutline" aria-hidden="true" />
-              Vente
-            </button>
-            <button
-              type="button"
-              role="radio"
-              class="type-option"
-              :class="{ 'type-option--active': type === 'location' }"
-              :aria-checked="type === 'location'"
-              @click="changerType('location')"
-            >
-              <ion-icon :icon="linkOutline" aria-hidden="true" />
-              Location
-            </button>
-          </div>
-        </section>
-
-        <!-- Détails -->
         <section class="publish-card details-card">
-          <CategorieSelect
-            v-model="categorieId"
-            :error="categorieErreur"
-            @blur="validerCategorie"
-          />
-
           <FormField
             id="titre"
             v-model="titre"
@@ -117,6 +53,33 @@
             :error="titreErreur"
             @blur="validerTitre"
           />
+
+          <CategorieSelect
+            v-model="categorieId"
+            :error="categorieErreur"
+            @blur="validerCategorie"
+          />
+
+          <div class="field description-field">
+            <div class="field-label">
+              <label for="description">Description</label>
+              <span class="description-count">{{ formaterNombre(description.length) }} / {{ formaterNombre(500) }}</span>
+            </div>
+            <textarea
+              id="description"
+              v-model="description"
+              rows="5"
+              maxlength="500"
+              placeholder="Décrivez votre bien en détail (état, équipements, accès, disponibilité…)"
+              :aria-invalid="Boolean(descriptionErreur)"
+              @blur="validerDescription"
+            />
+            <p v-if="descriptionErreur" class="field-error">{{ descriptionErreur }}</p>
+          </div>
+
+          <div class="ville-wrap">
+            <VilleSelect v-model="ville" :error="villeErreur" @blur="validerVille" />
+          </div>
 
           <div class="field">
             <label for="prix">Prix</label>
@@ -158,26 +121,51 @@
             <p v-if="periodiciteErreur" class="field-error">{{ periodiciteErreur }}</p>
           </div>
 
-          <div class="ville-wrap">
-            <VilleSelect v-model="ville" :error="villeErreur" @blur="validerVille" />
-          </div>
+        </section>
 
-          <div class="field description-field">
-            <div class="field-label">
-              <label for="description">Description</label>
-              <span class="description-count">{{ formaterNombre(description.length) }} / {{ formaterNombre(500) }}</span>
+        <section class="publish-card photo-section">
+            <header class="card-heading">
+              <div>
+                <h2 class="block-label">Photos du bien</h2>
+                <p>Ajoutez jusqu'à 4 photos claires</p>
+              </div>
+              <span class="photo-count">{{ formaterNombre(photos.length) }}/{{ formaterNombre(4) }}</span>
+            </header>
+
+            <div class="photo-grid">
+              <div v-for="photo in photos" :key="photo.ordre" class="photo-card">
+                <img :src="photo.donnees" alt="Photo de l'annonce">
+                <button
+                  type="button"
+                  class="remove-photo"
+                  aria-label="Retirer la photo"
+                  @click="retirer(photo.ordre)"
+                >
+                  <ion-icon :icon="closeOutline" />
+                </button>
+                <span v-if="photo.ordre === 0" class="cover-badge">Couverture</span>
+              </div>
+
+              <button
+                v-if="photos.length < 4"
+                type="button"
+                class="add-photo"
+                aria-label="Ajouter une photo"
+                @click="ouvrirChoixPhoto"
+              >
+                <span class="add-photo-icon">
+                  <ion-icon :icon="cameraOutline" />
+                </span>
+                <span>Ajouter</span>
+              </button>
             </div>
-            <textarea
-              id="description"
-              v-model="description"
-              rows="5"
-              maxlength="500"
-              placeholder="Décrivez votre bien en détail (état, équipements, accès, disponibilité…)"
-              :aria-invalid="Boolean(descriptionErreur)"
-              @blur="validerDescription"
+
+            <ion-action-sheet
+              :is-open="photoSheetOuvert"
+              header="Ajouter une photo"
+              :buttons="photoSheetButtons"
+              @did-dismiss="photoSheetOuvert = false"
             />
-            <p v-if="descriptionErreur" class="field-error">{{ descriptionErreur }}</p>
-          </div>
         </section>
 
         <button
@@ -205,7 +193,7 @@ import {
   IonContent, IonIcon, IonActionSheet, IonSpinner, toastController,
 } from '@ionic/vue'
 import {
-  add, cameraOutline, chevronDownOutline, closeOutline, cloudUploadOutline,
+  cameraOutline, chevronDownOutline, closeOutline, cloudUploadOutline,
   imageOutline, linkOutline, pricetagOutline,
 } from 'ionicons/icons'
 import FormField from '@/components/FormField.vue'
@@ -252,10 +240,6 @@ const { ajouterDepuisCamera, ajouterDepuisGalerie, retirer } = picker
 
 const retourHref = computed(() =>
   mode ? `/annonces/${String(route.params.id)}` : '/accueil',
-)
-
-const placeholders = computed(() =>
-  Math.max(0, 3 - photos.value.length - (photos.value.length < 4 ? 1 : 0)),
 )
 
 onMounted(async () => {
@@ -371,32 +355,14 @@ function validerVille(): void {
   villeErreur.value = ville.value ? '' : 'Sélectionnez une ville.'
 }
 
-function effacer(): void {
-  titre.value = ''
-  description.value = ''
-  categorieId.value = null
-  ville.value = null
-  type.value = 'vente'
-  prix.value = ''
-  periodicite.value = undefined
-  erreur.value = ''
-  titreErreur.value = ''
-  descriptionErreur.value = ''
-  prixErreur.value = ''
-  periodiciteErreur.value = ''
-  villeErreur.value = ''
-  categorieErreur.value = ''
-  picker.reinitialiser([])
-}
-
 async function defilerPremiereErreur(): Promise<void> {
   await nextTick()
   const cible = titreErreur.value ? '#titre'
-    : descriptionErreur.value ? '#description'
-      : villeErreur.value ? '.ville-control'
-        : prixErreur.value ? '#prix'
-          : periodiciteErreur.value ? '#periodicite'
-            : !categorieId.value ? '.categorie-chips'
+    : categorieErreur.value || !categorieId.value ? '.categorie-chips'
+      : descriptionErreur.value ? '#description'
+        : villeErreur.value ? '.ville-control'
+          : prixErreur.value ? '#prix'
+            : periodiciteErreur.value ? '#periodicite'
               : null
 
   if (!cible) return
@@ -492,18 +458,18 @@ async function publier() {
 
 <style scoped>
 .center-title {
-  padding: 0 40px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 112px);
+  padding: 0;
   color: var(--app-text);
   font-size: 18px;
   font-weight: 800;
   text-align: center;
-}
-
-.clear-button {
-  --color: var(--app-primary);
-  font-size: 13px;
-  font-weight: 700;
-  text-transform: none;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 
 .publish-page {
@@ -513,35 +479,47 @@ async function publier() {
 .publish-main {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 22px;
   width: min(640px, 100%);
   margin: 0 auto;
-  padding: 14px 16px calc(104px + env(safe-area-inset-bottom));
+  padding: 20px 16px calc(104px + env(safe-area-inset-bottom));
 }
 
 .publish-card {
-  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 22px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-lg);
   background: var(--app-surface);
   box-shadow: var(--app-shadow-card);
 }
 
+.type-section {
+  display: grid;
+  gap: 12px;
+}
+
 /* Photos */
+.photo-section {
+  gap: 18px;
+}
+
 .card-heading {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 14px;
+  margin-bottom: 0;
 }
 
 .card-heading h2 {
-  margin: 0 0 3px;
+  margin: 0 0 7px;
   color: var(--app-text);
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: -0.025em;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .card-heading p {
@@ -570,7 +548,6 @@ async function publier() {
 }
 
 .photo-card,
-.photo-placeholder,
 .add-photo {
   position: relative;
   aspect-ratio: 1;
@@ -622,15 +599,6 @@ async function publier() {
   backdrop-filter: blur(6px);
 }
 
-.photo-placeholder {
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--app-border);
-  background: var(--app-surface-muted);
-  color: var(--app-text-muted);
-  font-size: 25px;
-}
-
 .add-photo {
   display: flex;
   flex-direction: column;
@@ -658,23 +626,15 @@ async function publier() {
 }
 
 .add-photo-icon {
-  position: relative;
   display: grid;
   place-items: center;
   color: var(--app-primary);
   font-size: 27px;
 }
 
-.add-plus {
-  position: absolute;
-  top: -3px;
-  right: -7px;
-  font-size: 14px;
-}
-
 /* Type */
 .block-label {
-  margin: 0 0 10px;
+  margin: 0;
   color: var(--app-text);
   font-size: 14px;
   font-weight: 700;
@@ -724,7 +684,7 @@ async function publier() {
 
 /* Détails */
 .details-card :deep(.categorie-field) {
-  margin-bottom: 18px;
+  margin-bottom: 0;
 }
 
 .details-card :deep(.categorie-chips .chip) {
@@ -732,7 +692,7 @@ async function publier() {
 }
 
 .field {
-  margin-bottom: 16px;
+  margin-bottom: 0;
 }
 
 .field > label {
@@ -800,14 +760,10 @@ async function publier() {
 
 .price-suffix {
   flex: 0 0 auto;
-  min-height: 30px;
-  padding: 0 12px;
-  border-radius: var(--app-radius-pill);
-  background: var(--app-accent-soft);
-  color: var(--app-accent-strong);
+  padding: 0 4px;
+  color: var(--app-text-secondary);
   font-size: 12px;
-  font-weight: 800;
-  line-height: 30px;
+  font-weight: 600;
 }
 
 .native-select-wrap {
@@ -856,7 +812,7 @@ async function publier() {
 }
 
 .ville-wrap {
-  margin-bottom: 16px;
+  margin-bottom: 0;
 }
 
 .description-field textarea {

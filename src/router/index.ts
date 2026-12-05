@@ -14,6 +14,7 @@ import FavorisView from '@/views/FavorisView.vue'
 import ProfilView from '@/views/ProfilView.vue'
 import EditProfilView from '@/views/EditProfilView.vue'
 import NotificationsView from '@/views/NotificationsView.vue'
+import CommentCaMarcheView from '@/views/CommentCaMarcheView.vue'
 
 const routes: RouteRecordRaw[] = [
   { path: '/', redirect: '/accueil' },
@@ -100,6 +101,12 @@ const routes: RouteRecordRaw[] = [
         name: 'notifications',
         component: NotificationsView,
         meta: { requiresAuth: true, titre: 'Notifications' },
+      },
+      {
+        path: 'comment-ca-marche',
+        name: 'comment-ca-marche',
+        component: CommentCaMarcheView,
+        meta: { requiresAuth: true, titre: 'Comment fonctionne Dealio ?' },
       },
     ],
   },
