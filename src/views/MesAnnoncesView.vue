@@ -70,6 +70,8 @@
 
             <!-- Contenu -->
             <div class="card-content">
+              <h2 class="card-title">{{ annonce.titre }}</h2>
+
               <div class="card-header">
                 <span class="card-category">{{ categorie(annonce) }}</span>
                 <span
@@ -79,8 +81,6 @@
                   {{ TYPES_TRANSACTION[annonce.typeTransaction].libelle }}
                 </span>
               </div>
-
-              <h2 class="card-title">{{ annonce.titre }}</h2>
 
               <p class="card-price">
                 {{ formaterPrix(annonce.prix) }}<small v-if="annonce.periodicite">/{{ annonce.periodicite }}</small>
@@ -127,12 +127,12 @@
 
               <button
                 type="button"
-                class="action action--danger"
+                class="action action--danger action--icon"
                 aria-label="Supprimer l'annonce"
+                title="Supprimer l'annonce"
                 @click="supprimer(annonce)"
               >
                 <ion-icon :icon="trashOutline" aria-hidden="true" />
-                <span>Supprimer</span>
               </button>
             </div>
           </article>
@@ -388,8 +388,8 @@ async function confirmerSuppression(annonce: AvecId<Annonce>) {
 }
 
 .status-pill--done {
-  background: var(--app-amber-soft);
-  color: var(--app-amber);
+  background: var(--app-badge-success-background);
+  color: var(--app-badge-success-color);
 }
 
 .card-content {
@@ -402,7 +402,7 @@ async function confirmerSuppression(annonce: AvecId<Annonce>) {
 .card-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 8px;
   min-width: 0;
 }
@@ -421,9 +421,9 @@ async function confirmerSuppression(annonce: AvecId<Annonce>) {
 
 .transaction-badge {
   flex: 0 0 auto;
-  padding: 4px 8px;
+  padding: 5px 10px;
   border-radius: var(--app-radius-pill);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   line-height: 1;
 }
@@ -499,7 +499,7 @@ async function confirmerSuppression(annonce: AvecId<Annonce>) {
 /* Actions */
 .card-actions {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 32px;
   gap: 8px;
   min-width: 0;
   padding-top: 12px;
@@ -545,13 +545,20 @@ async function confirmerSuppression(annonce: AvecId<Annonce>) {
 }
 
 .action--confirm {
-  background: var(--app-accent-soft);
-  color: var(--app-accent-strong);
+  background: var(--app-button-primary-background);
+  color: var(--app-button-primary-color);
 }
 
 .action--danger {
   background: var(--app-danger-surface);
   color: #c1121f;
+}
+
+.action--icon {
+  width: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
 }
 
 .ion-palette-dark .action--danger {
@@ -565,16 +572,10 @@ async function confirmerSuppression(annonce: AvecId<Annonce>) {
     gap: 12px;
   }
 
-  .action span {
-    display: none;
-  }
-
   .action {
-    gap: 0;
-  }
-
-  .action ion-icon {
-    font-size: 18px;
+    gap: 4px;
+    padding: 0 4px;
+    font-size: 10px;
   }
 }
 </style>

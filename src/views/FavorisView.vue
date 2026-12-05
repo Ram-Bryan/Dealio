@@ -50,8 +50,8 @@
             </div>
 
             <div class="fav-body">
-              <span class="fav-category">{{ categorie(favori.categorieId, favori.typeTransaction) }}</span>
               <h2 class="fav-title">{{ favori.titre }}</h2>
+              <span class="fav-category">{{ categorie(favori.categorieId) }}</span>
               <p class="fav-price">
                 {{ formaterPrix(favori.prix) }}<small v-if="favori.periodicite">/{{ favori.periodicite }}</small>
               </p>
@@ -90,10 +90,8 @@ const favoris = useFavorisStore()
 const { nomCategorie, charger: chargerCategories } = useCategories()
 const erreur = ref('')
 
-function categorie(categorieId?: string, typeTransaction?: TypeTransaction): string {
-  const nom = nomCategorie(categorieId)
-  const type = typeTransaction ? TYPES_TRANSACTION[typeTransaction].libelle : 'Annonce'
-  return nom ? `${nom} • ${type}` : type
+function categorie(categorieId?: string): string {
+  return nomCategorie(categorieId) || 'Annonce'
 }
 
 function typeBadgeLabel(typeTransaction?: TypeTransaction): string {
@@ -269,6 +267,7 @@ onMounted(async () => {
 
 .fav-category {
   display: block;
+  margin: 0 0 6px;
   color: var(--app-text-secondary);
   font-size: 12px;
   font-weight: 600;
@@ -276,7 +275,7 @@ onMounted(async () => {
 
 .fav-title {
   display: -webkit-box;
-  margin: 4px 0 6px;
+  margin: 0 0 4px;
   overflow: hidden;
   color: var(--app-text);
   font-size: 17px;

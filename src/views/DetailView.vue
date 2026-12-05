@@ -100,10 +100,10 @@
             <span class="pill" :class="data.annonce.typeTransaction === 'vente' ? 'pill--amber' : 'pill--primary'">
               {{ TYPES_TRANSACTION[data.annonce.typeTransaction].libelle }}
             </span>
-            <span v-if="categorie" class="pill">{{ categorie }}</span>
           </div>
 
           <h1 class="detail-title">{{ data.annonce.titre }}</h1>
+          <span v-if="categorie" class="detail-category app-badge app-badge--category">{{ categorie }}</span>
 
           <p class="detail-price">
             {{ formaterPrix(data.annonce.prix) }}<small v-if="data.annonce.periodicite">/{{ data.annonce.periodicite }}</small>
@@ -626,6 +626,12 @@ async function republierAnnonce() {
   font-weight: 800;
   letter-spacing: -0.035em;
   line-height: 1.25;
+}
+
+.detail-category {
+  display: inline-flex;
+  margin: 0 0 12px;
+  padding: 4px 9px;
 }
 
 .detail-price {

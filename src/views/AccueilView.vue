@@ -348,13 +348,13 @@ onMounted(async () => {
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border: 0;
-  border-radius: var(--app-radius);
-  background: var(--app-primary);
-  color: #ffffff;
+  border-radius: 0;
+  background: transparent;
+  color: var(--app-text-secondary);
   cursor: pointer;
 }
 

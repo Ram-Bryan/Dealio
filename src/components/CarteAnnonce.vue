@@ -9,11 +9,7 @@
     @keydown.enter="ouvrir"
   >
     <div class="card-media">
-      <img
-        :src="annonce.miniature || placeholder"
-        :alt="annonce.titre"
-        loading="lazy"
-      >
+      <img :src="annonce.miniature || placeholder" :alt="annonce.titre" loading="lazy">
       <span
         class="type-badge"
         :class="annonce.typeTransaction === 'vente' ? 'badge-sale' : 'badge-rent'"
@@ -36,19 +32,11 @@
 
     <div class="card-body">
       <div class="card-title-row">
-        <h3 class="card-title">
-          {{ annonce.titre }}
-        </h3>
-        <span
-          v-if="date"
-          class="card-date"
-        >{{ date }}</span>
+        <h3 class="card-title">{{ annonce.titre }}</h3>
+        <span v-if="date" class="card-date">{{ date }}</span>
       </div>
 
-      <span
-        v-if="categorie"
-        class="card-category"
-      >{{ categorie }}</span>
+      <span v-if="categorie" class="card-category">{{ categorie }}</span>
 
       <p class="card-price">
         <span>{{ formaterPrix(annonce.prix) }}</span>
@@ -56,10 +44,7 @@
       </p>
 
       <p class="card-location">
-        <ion-icon
-          :icon="locationOutline"
-          aria-hidden="true"
-        />
+        <ion-icon :icon="locationOutline" aria-hidden="true" />
         <span>{{ nomLocalite }}</span>
       </p>
     </div>
