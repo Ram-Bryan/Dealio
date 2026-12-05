@@ -1,85 +1,394 @@
+/* ============================================================================
+   Dealio v3 — Design Tokens (Material Design 3)
+   Light + Dark. Tokens M3 stricts + aliases --app-* pour compat rétro.
+   ============================================================================ */
+
 :root {
-  --ion-color-primary: #2563eb;
-  --ion-color-primary-rgb: 37, 99, 235;
+  /* ═══════════════════════════════════════════════════════════════════════
+     MATÉRIAL 3 — RÔLES SYSTÈME (LIGHT)
+     ═══════════════════════════════════════════════════════════════════════ */
+
+  /* Primary — Bleu profond signature */
+  --md-primary: #1e3a8a;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #dce1ff;
+  --md-on-primary-container: #00164e;
+  --md-primary-fixed: #dce1ff;
+  --md-primary-fixed-dim: #b6c4ff;
+  --md-on-primary-fixed: #00164e;
+  --md-on-primary-fixed-variant: #264191;
+  --md-inverse-primary: #b6c4ff;
+
+  /* Secondary — Vert émeraude (confiance) */
+  --md-secondary: #006c49;
+  --md-on-secondary: #ffffff;
+  --md-secondary-container: #6cf8bb;
+  --md-on-secondary-container: #002113;
+  --md-secondary-fixed: #6ffbbe;
+  --md-secondary-fixed-dim: #4edea3;
+  --md-on-secondary-fixed: #002113;
+  --md-on-secondary-fixed-variant: #005236;
+
+  /* Tertiary — Ambre chaleureux (Vente) */
+  --md-tertiary: #7a5900;
+  --md-on-tertiary: #ffffff;
+  --md-tertiary-container: #ffddb8;
+  --md-on-tertiary-container: #261900;
+  --md-tertiary-fixed: #ffddb8;
+  --md-tertiary-fixed-dim: #ffb95f;
+  --md-on-tertiary-fixed: #261900;
+  --md-on-tertiary-fixed-variant: #5c3800;
+
+  /* Error */
+  --md-error: #ba1a1a;
+  --md-on-error: #ffffff;
+  --md-error-container: #ffdad6;
+  --md-on-error-container: #410002;
+
+  /* Surface — Échelle d'élévation M3 */
+  --md-surface: #f8f9ff;
+  --md-surface-dim: #d3e4fe;
+  --md-surface-bright: #f8f9ff;
+  --md-surface-container-lowest: #ffffff;
+  --md-surface-container-low: #eff4ff;
+  --md-surface-container: #e5eeff;
+  --md-surface-container-high: #dce9ff;
+  --md-surface-container-highest: #d3e4fe;
+  --md-surface-variant: #d3e4fe;
+  --md-surface-tint: #4059aa;
+
+  /* On-Surface / Outline */
+  --md-on-surface: #0b1c30;
+  --md-on-surface-variant: #444651;
+  --md-outline: #757682;
+  --md-outline-variant: #c5c5d3;
+
+  /* Inverse */
+  --md-inverse-surface: #213145;
+  --md-inverse-on-surface: #eaf1ff;
+
+  /* Background */
+  --md-background: #f8f9ff;
+  --md-on-background: #0b1c30;
+
+  /* ═══════════════════════════════════════════════════════════════════════
+     PALETTE IONIC — mapping M3
+     ═══════════════════════════════════════════════════════════════════════ */
+
+  --ion-color-primary: var(--md-primary);
+  --ion-color-primary-rgb: 30, 58, 138;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #1d4ed8;
-  --ion-color-primary-tint: #3b82f6;
+  --ion-color-primary-shade: #1a337a;
+  --ion-color-primary-tint: #355096;
+
+  --ion-color-secondary: var(--md-secondary);
+  --ion-color-secondary-rgb: 0, 108, 73;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-shade: #005f40;
+  --ion-color-secondary-tint: #1a7b59;
+
+  --ion-color-tertiary: var(--md-tertiary);
+  --ion-color-tertiary-rgb: 122, 89, 0;
+  --ion-color-tertiary-contrast: #ffffff;
+
+  --ion-color-success: var(--md-secondary);
+  --ion-color-success-rgb: 0, 108, 73;
+  --ion-color-success-contrast: #ffffff;
 
   --ion-color-warning: #f59e0b;
-  --ion-color-success: #16a34a;
-  --ion-color-danger: #dc2626;
+  --ion-color-warning-rgb: 245, 158, 11;
+  --ion-color-warning-contrast: #3e2400;
 
-  --ion-background-color: #f3f4f6;
-  --ion-text-color: #111827;
-  --ion-font-family: system-ui, -apple-system, 'Roboto', sans-serif;
+  --ion-color-danger: var(--md-error);
+  --ion-color-danger-rgb: 186, 26, 26;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-shade: #a41717;
+  --ion-color-danger-tint: #c13131;
 
-  /* custom tokens */
-  --app-surface: #ffffff;
-  --app-border: #e5e7eb;
-  --app-text-secondary: #6b7280;
-  --app-radius: 12px;
-  --app-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --ion-background-color: var(--md-surface);
+  --ion-background-color-rgb: 248, 249, 255;
+  --ion-text-color: var(--md-on-surface);
+  --ion-text-color-rgb: 11, 28, 48;
+  --ion-font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --ion-toolbar-background: var(--md-surface-container-lowest);
+  --ion-tab-bar-background: var(--md-surface-container-lowest);
+  --ion-item-background: var(--md-surface-container-lowest);
+
+  /* ═══════════════════════════════════════════════════════════════════════
+     ALIASES APP — COMPAT RÉTRO
+     Toutes les vues/composants existants continuent de fonctionner.
+     ═══════════════════════════════════════════════════════════════════════ */
+
+  /* Surfaces */
+  --app-bg: var(--md-surface);
+  --app-bg-tint: var(--md-surface-container-low);
+  --app-surface: var(--md-surface-container-lowest);
+  --app-surface-muted: var(--md-surface-container-low);
+  --app-surface-strong: var(--md-surface-container);
+  --app-border: var(--md-outline-variant);
+  --app-border-strong: var(--md-outline);
+
+  /* Texte */
+  --app-text: var(--md-on-surface);
+  --app-text-secondary: var(--md-on-surface-variant);
+  --app-text-muted: var(--md-outline);
+
+  /* Brand */
+  --app-primary: var(--md-primary);
+  --app-primary-deep: var(--md-on-primary-container);
+  --app-primary-soft: var(--md-primary-container);
+  --app-primary-soft-strong: var(--md-primary-fixed-dim);
+  --app-accent: var(--md-secondary);
+  --app-accent-strong: var(--md-on-secondary-container);
+  --app-accent-soft: var(--md-secondary-container);
+  --app-amber: #b45309;
+  --app-amber-soft: var(--md-tertiary-container);
+  --app-whatsapp: #25d366;
+  --app-whatsapp-strong: #1ebe5b;
+  --app-danger: var(--md-error);
+  --app-danger-soft: var(--md-error-container);
+  --app-danger-surface: var(--md-error-container);
+
+  /* Geometry — échelle M3 stricte */
+  --app-radius-xs: 8px;
+  --app-radius-sm: 12px;
+  --app-radius: 16px;
+  --app-radius-md: 16px;
+  --app-radius-lg: 24px;
+  --app-radius-xl: 28px;
+  --app-radius-pill: 999px;
   --app-space: 16px;
-  --app-field-background: #f7f8fa;
-  --app-field-background-hover: #eff4ff;
-  --app-field-border: #e5e7eb;
-  --app-field-border-hover: rgba(var(--ion-color-primary-rgb), 0.45);
-  --app-field-focus-shadow: 0 1px 5px rgba(var(--ion-color-primary-rgb), 0.12);
-  --app-skeleton-background: #e5e7eb;
-  --app-skeleton-rgb: 229, 231, 235;
-  --app-badge-background: #f2f3f6;
-  --app-badge-color: #4b5563;
-  --app-badge-category-background: rgba(255, 255, 255, 0.96);
-  --app-badge-category-color: #111827;
-  --app-badge-success-background: #ecfdf5;
-  --app-badge-success-color: #047857;
-  --app-badge-danger-background: #fef2f2;
-  --app-badge-danger-color: #b91c1c;
-  --app-button-secondary-background: #f2f3f6;
-  --app-button-secondary-pressed: #e5e7ed;
-  --app-button-secondary-color: #111827;
-  --app-button-outline-background: var(--app-surface);
-  --app-button-outline-pressed: #eff6ff;
-  --app-button-outline-color: #374151;
-  --app-button-outline-border: #d1d5db;
-  --app-button-primary-outline-border: var(--ion-color-primary);
-  --app-button-primary-background: var(--ion-color-primary);
-  --app-button-primary-pressed: var(--ion-color-primary-shade);
-  --app-button-primary-color: var(--ion-color-primary-contrast);
+
+  /* Elevation M3 */
+  --app-elevation-0: none;
+  --app-elevation-1: 0 1px 2px rgba(11, 28, 48, 0.06), 0 1px 3px 1px rgba(11, 28, 48, 0.04);
+  --app-elevation-2: 0 1px 2px rgba(11, 28, 48, 0.08), 0 2px 6px 2px rgba(11, 28, 48, 0.06);
+  --app-elevation-3: 0 4px 8px 3px rgba(11, 28, 48, 0.08), 0 1px 3px rgba(11, 28, 48, 0.10);
+  --app-elevation-4: 0 6px 10px 4px rgba(11, 28, 48, 0.08), 0 2px 3px rgba(11, 28, 48, 0.10);
+  --app-elevation-5: 0 8px 12px 6px rgba(11, 28, 48, 0.10), 0 4px 4px rgba(11, 28, 48, 0.10);
+
+  /* Shadows app — mappées sur M3 */
+  --app-shadow-card: var(--app-elevation-1);
+  --app-shadow-floating: var(--app-elevation-3);
+  --app-shadow-dock: 0 -2px 6px rgba(11, 28, 48, 0.06), 0 -1px 3px rgba(11, 28, 48, 0.04);
+  --app-shadow: var(--app-shadow-card);
+
+  /* Form controls */
+  --app-field-background: var(--md-surface-container-lowest);
+  --app-field-background-hover: var(--md-surface-container-low);
+  --app-field-border: var(--md-outline-variant);
+  --app-field-border-hover: var(--md-outline);
+  --app-field-focus-shadow: 0 0 0 4px rgba(30, 58, 138, 0.10);
+  --app-skeleton-background: var(--md-surface-container);
+  --app-skeleton-rgb: 229, 238, 255;
+
+  /* Badges */
+  --app-badge-background: var(--md-surface-container);
+  --app-badge-color: var(--md-on-surface-variant);
+  --app-badge-category-background: var(--md-primary-container);
+  --app-badge-category-color: var(--md-on-primary-container);
+  --app-badge-success-background: var(--md-secondary-container);
+  --app-badge-success-color: var(--md-on-secondary-container);
+  --app-badge-danger-background: var(--md-error-container);
+  --app-badge-danger-color: var(--md-on-error-container);
+  --app-badge-warning-background: var(--md-tertiary-container);
+  --app-badge-warning-color: var(--md-on-tertiary-container);
+
+  /* Buttons */
+  --app-button-secondary-background: var(--md-secondary-container);
+  --app-button-secondary-pressed: var(--md-secondary-fixed-dim);
+  --app-button-secondary-color: var(--md-on-secondary-container);
+  --app-button-outline-background: var(--md-surface-container-lowest);
+  --app-button-outline-pressed: var(--md-surface-container-low);
+  --app-button-outline-color: var(--md-primary);
+  --app-button-outline-border: var(--md-outline-variant);
+  --app-button-primary-outline-border: var(--md-primary);
+  --app-button-primary-background: var(--md-primary);
+  --app-button-primary-pressed: var(--md-on-primary-container);
+  --app-button-primary-color: var(--md-on-primary);
+
+  /* Motion — courbes M3 */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-decelerate: cubic-bezier(0, 0, 0, 1);
+  --ease-accelerate: cubic-bezier(0.3, 0, 1, 1);
+  --duration-short: 150ms;
+  --duration-medium: 250ms;
+  --duration-long: 400ms;
+  --duration-emphasized: 500ms;
+
+  /* Typescale M3 — rôles complets */
+  --font-family-base: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --typescale-display-lg: 700 57px/64px var(--font-family-base);
+  --typescale-display-md: 700 45px/52px var(--font-family-base);
+  --typescale-display-sm: 700 36px/44px var(--font-family-base);
+
+  --typescale-headline-lg: 700 32px/40px var(--font-family-base);
+  --typescale-headline-md: 700 28px/36px var(--font-family-base);
+  --typescale-headline-sm: 600 24px/32px var(--font-family-base);
+
+  --typescale-title-lg: 600 22px/28px var(--font-family-base);
+  --typescale-title-md: 600 16px/24px var(--font-family-base);
+  --typescale-title-sm: 500 14px/20px var(--font-family-base);
+
+  --typescale-body-lg: 400 16px/24px var(--font-family-base);
+  --typescale-body-md: 400 14px/20px var(--font-family-base);
+  --typescale-body-sm: 400 12px/16px var(--font-family-base);
+
+  --typescale-label-lg: 600 14px/20px var(--font-family-base);
+  --typescale-label-md: 600 12px/16px var(--font-family-base);
+  --typescale-label-sm: 500 11px/16px var(--font-family-base);
 }
 
+/* ═════════════════════════════════════════════════════════════════════════
+   DARK MODE (M3 — conversion complète)
+   ═════════════════════════════════════════════════════════════════════════ */
+
 .ion-palette-dark {
-  --ion-background-color: #111318;
-  --ion-text-color: #f1f3f7;
-  --app-surface: #1b1f27;
-  --app-border: #303641;
-  --app-text-secondary: #a4adba;
-  --app-shadow: 0 4px 18px rgba(0, 0, 0, 0.2);
-  --app-field-background: #222731;
-  --app-field-background-hover: #292f3b;
-  --app-field-border: #3a424f;
-  --app-field-border-hover: rgba(var(--ion-color-primary-rgb), 0.55);
-  --app-field-focus-shadow: 0 1px 5px rgba(var(--ion-color-primary-rgb), 0.2);
-  --app-skeleton-background: #303641;
-  --app-skeleton-rgb: 48, 54, 65;
-  --app-badge-background: #303641;
-  --app-badge-color: #d0d5dd;
-  --app-badge-category-background: rgba(27, 31, 39, 0.94);
-  --app-badge-category-color: #f1f3f7;
-  --app-badge-success-background: #123c2a;
-  --app-badge-success-color: #86efac;
-  --app-badge-danger-background: #442126;
-  --app-badge-danger-color: #fca5a5;
-  --app-button-secondary-background: #292f39;
-  --app-button-secondary-pressed: #343c49;
-  --app-button-secondary-color: #f1f3f7;
-  --app-button-outline-background: #222731;
-  --app-button-outline-pressed: #2b3442;
-  --app-button-outline-color: #e1e6ee;
-  --app-button-outline-border: #526077;
-  --app-button-primary-outline-border: var(--ion-color-primary);
-  --app-button-primary-background: var(--ion-color-primary);
-  --app-button-primary-pressed: var(--ion-color-primary-shade);
-  --app-button-primary-color: var(--ion-color-primary-contrast);
+  /* Primary */
+  --md-primary: #b6c4ff;
+  --md-on-primary: #002978;
+  --md-primary-container: #1e3a8a;
+  --md-on-primary-container: #dce1ff;
+  --md-primary-fixed: #dce1ff;
+  --md-primary-fixed-dim: #b6c4ff;
+  --md-on-primary-fixed: #00164e;
+  --md-on-primary-fixed-variant: #b6c4ff;
+  --md-inverse-primary: #1e3a8a;
+
+  /* Secondary */
+  --md-secondary: #4edea3;
+  --md-on-secondary: #003824;
+  --md-secondary-container: #005236;
+  --md-on-secondary-container: #6cf8bb;
+  --md-secondary-fixed: #6ffbbe;
+  --md-secondary-fixed-dim: #4edea3;
+  --md-on-secondary-fixed: #002113;
+  --md-on-secondary-fixed-variant: #4edea3;
+
+  /* Tertiary */
+  --md-tertiary: #ffb95f;
+  --md-on-tertiary: #3e2400;
+  --md-tertiary-container: #5c3800;
+  --md-on-tertiary-container: #ffddb8;
+  --md-tertiary-fixed: #ffddb8;
+  --md-tertiary-fixed-dim: #ffb95f;
+  --md-on-tertiary-fixed: #261900;
+  --md-on-tertiary-fixed-variant: #ffb95f;
+
+  /* Error */
+  --md-error: #ffb4ab;
+  --md-on-error: #690005;
+  --md-error-container: #93000a;
+  --md-on-error-container: #ffdad6;
+
+  /* Surface */
+  --md-surface: #0b1c30;
+  --md-surface-dim: #0b1c30;
+  --md-surface-bright: #2a3a52;
+  --md-surface-container-lowest: #071528;
+  --md-surface-container-low: #111e33;
+  --md-surface-container: #182741;
+  --md-surface-container-high: #22314c;
+  --md-surface-container-highest: #2d3c58;
+  --md-surface-variant: #444651;
+  --md-surface-tint: #b6c4ff;
+
+  /* On-surface */
+  --md-on-surface: #dce9ff;
+  --md-on-surface-variant: #c5c5d3;
+  --md-outline: #8f9099;
+  --md-outline-variant: #444651;
+
+  /* Inverse */
+  --md-inverse-surface: #dce9ff;
+  --md-inverse-on-surface: #213145;
+
+  /* Background */
+  --md-background: #0b1c30;
+  --md-on-background: #dce9ff;
+
+  /* Ionic palette */
+  --ion-background-color: var(--md-surface);
+  --ion-background-color-rgb: 11, 28, 48;
+  --ion-text-color: var(--md-on-surface);
+  --ion-text-color-rgb: 220, 233, 255;
+  --ion-toolbar-background: var(--md-surface-container-low);
+  --ion-tab-bar-background: var(--md-surface-container-low);
+  --ion-item-background: var(--md-surface-container-low);
+  --ion-color-primary: var(--md-primary);
+  --ion-color-primary-rgb: 182, 196, 255;
+  --ion-color-primary-contrast: #002978;
+  --ion-color-secondary: var(--md-secondary);
+  --ion-color-secondary-contrast: #003824;
+  --ion-color-danger: var(--md-error);
+  --ion-color-danger-contrast: #690005;
+
+  /* Aliases app */
+  --app-bg: var(--md-surface);
+  --app-bg-tint: var(--md-surface-container-low);
+  --app-surface: var(--md-surface-container-low);
+  --app-surface-muted: var(--md-surface-container);
+  --app-surface-strong: var(--md-surface-container-high);
+  --app-border: var(--md-outline-variant);
+  --app-border-strong: var(--md-outline);
+  --app-text: var(--md-on-surface);
+  --app-text-secondary: var(--md-on-surface-variant);
+  --app-text-muted: var(--md-outline);
+  --app-primary: var(--md-primary);
+  --app-primary-deep: var(--md-on-primary-container);
+  --app-primary-soft: var(--md-primary-container);
+  --app-primary-soft-strong: var(--md-primary-fixed-dim);
+  --app-accent: var(--md-secondary);
+  --app-accent-strong: var(--md-on-secondary-container);
+  --app-accent-soft: var(--md-secondary-container);
+  --app-amber: #ffc46b;
+  --app-amber-soft: var(--md-tertiary-container);
+  --app-danger: var(--md-error);
+  --app-danger-soft: var(--md-error-container);
+  --app-danger-surface: var(--md-error-container);
+
+  --app-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.30), 0 1px 3px 1px rgba(0, 0, 0, 0.20);
+  --app-elevation-2: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 6px 2px rgba(0, 0, 0, 0.22);
+  --app-elevation-3: 0 4px 8px 3px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.30);
+  --app-elevation-4: 0 6px 10px 4px rgba(0, 0, 0, 0.38), 0 2px 3px rgba(0, 0, 0, 0.30);
+  --app-elevation-5: 0 8px 12px 6px rgba(0, 0, 0, 0.40), 0 4px 4px rgba(0, 0, 0, 0.30);
+
+  --app-shadow-card: var(--app-elevation-1);
+  --app-shadow-floating: var(--app-elevation-3);
+  --app-shadow-dock: 0 -2px 6px rgba(0, 0, 0, 0.25), 0 -1px 3px rgba(0, 0, 0, 0.18);
+
+  --app-field-background: var(--md-surface-container-lowest);
+  --app-field-background-hover: var(--md-surface-container);
+  --app-field-border: var(--md-outline-variant);
+  --app-field-border-hover: var(--md-outline);
+  --app-field-focus-shadow: 0 0 0 4px rgba(182, 196, 255, 0.18);
+  --app-skeleton-background: var(--md-surface-container);
+  --app-skeleton-rgb: 24, 39, 65;
+
+  --app-badge-background: var(--md-surface-container);
+  --app-badge-color: var(--md-on-surface-variant);
+  --app-badge-category-background: var(--md-primary-container);
+  --app-badge-category-color: var(--md-on-primary-container);
+  --app-badge-success-background: var(--md-secondary-container);
+  --app-badge-success-color: var(--md-on-secondary-container);
+  --app-badge-danger-background: var(--md-error-container);
+  --app-badge-danger-color: var(--md-on-error-container);
+  --app-badge-warning-background: var(--md-tertiary-container);
+  --app-badge-warning-color: var(--md-on-tertiary-container);
+
+  --app-button-secondary-background: var(--md-secondary-container);
+  --app-button-secondary-pressed: var(--md-secondary-fixed-dim);
+  --app-button-secondary-color: var(--md-on-secondary-container);
+  --app-button-outline-background: var(--md-surface-container-low);
+  --app-button-outline-pressed: var(--md-surface-container);
+  --app-button-outline-color: var(--md-primary);
+  --app-button-outline-border: var(--md-outline-variant);
+  --app-button-primary-outline-border: var(--md-primary);
+  --app-button-primary-background: var(--md-primary);
+  --app-button-primary-pressed: var(--md-primary-fixed-dim);
+  --app-button-primary-color: var(--md-on-primary);
 }
